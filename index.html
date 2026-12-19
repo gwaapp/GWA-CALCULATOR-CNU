@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College GWA Calculator (1st to 4th Year)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            maroon: {
+              900: '#4A121C',
+              800: '#6B1D2B',
+              700: '#822536',
+              600: '#9C3144',
+              100: '#F5E8EA',
+              50: '#FAF7F8',
+            },
+            blush: {
+              100: '#EFE5E7',
+              50: '#FAF7F8',
+            },
+            gold: {
+              600: '#B5891B',
+              500: '#D4A52A',
+              100: '#FDF6E7',
+              200: '#F6E6BD',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth custom scrollbar and subtle transitions */
+    body {
+      background-color: #FAF7F8;
+      color: #2C1E21;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .accordion-content {
+      transition: max-height 0.25s ease-out, opacity 0.2s ease-out;
+    }
+    /* Remove number input spinner arrows for cleaner typing */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Academic Header -->
+  <header class="bg-maroon-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gold-100 text-maroon-800 flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">College GWA Calculator</h1>
+            <p class="text-xs text-rose-100/90">1st Year to 4th Year &bull; Auto-Saved Academic Tracker</p>
+          </div>
+        </div>
+
+        <!-- Live Header Badge + Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="bg-maroon-900/70 border border-white/15 rounded-xl px-3.5 py-1.5 flex items-center gap-3">
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-rose-200 font-semibold">Cumulative GWA</span>
+              <span id="headerGwa" class="text-base sm:text-lg font-extrabold text-gold-100 tabular-nums">—</span>
+            </div>
+            <div class="h-7 w-px bg-white/15"></div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-wider text-rose-200 font-semibold">Graded Units</span>
+              <span id="headerUnits" class="text-sm sm:text-base font-bold text-white tabular-nums">0.0</span>
+            </div>
+          </div>
+
+          <button onclick="manualSave()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition border border-white/15 cursor-pointer" title="Save to browser storage">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            Save
+          </button>
+
+          <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold-100 hover:bg-gold-200 text-maroon-900 text-xs font-bold transition shadow-sm cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-100 text-xs font-semibold transition border border-rose-300/20 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 -mb-px" aria-label="Main Tabs">
+        <button id="tabBtnInput" onclick="switchTab('input')" class="px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 bg-blush-50 text-maroon-800 border-b-2 border-gold-500 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          All Semesters Input
+        </button>
+        <button id="tabBtnSummary" onclick="switchTab('summary')" class="px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 text-rose-100 hover:bg-white/10 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Overall Summary
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: ALL SEMESTERS INPUT -->
+    <section id="tabInput" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-blush-100 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full bg-gold-100 text-gold-600 text-xs font-bold shrink-0">i</span>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Enter your subjects, units, and final grades below. <strong class="text-maroon-800">Leave Final Grade blank</strong> for non-academic subjects like NSTP to exclude them from GWA. Typed decimals like <code class="px-1.5 py-0.5 rounded bg-blush-50 text-maroon-800 font-semibold">1.3</code> are preserved cleanly.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="toggleAllSemesters(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blush-50 hover:bg-blush-100 text-maroon-800 border border-blush-100 transition cursor-pointer">Expand All</button>
+          <button onclick="toggleAllSemesters(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blush-50 hover:bg-blush-100 text-maroon-800 border border-blush-100 transition cursor-pointer">Collapse All</button>
+        </div>
+      </div>
+
+      <!-- Semester Accordion Cards Container -->
+      <div id="semestersContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: OVERALL SUMMARY -->
+    <section id="tabSummary" class="tab-panel hidden space-y-6">
+
+      <!-- Prominent Cumulative GWA Highlight Card -->
+      <div class="bg-gradient-to-br from-maroon-800 to-maroon-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg border border-maroon-700/50">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-gold-100/90 mb-1">Final Cumulative GWA</p>
+            <div class="flex items-baseline gap-4 flex-wrap">
+              <span id="summaryFinalGwa" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-white">—</span>
+              <span id="summaryHonorsBadge" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold bg-white/15 text-gold-100 border border-white/20">
+                No Data Entered
+              </span>
+            </div>
+            <p id="summarySubtext" class="text-sm text-rose-100/90 mt-2">Enter grades on the "All Semesters Input" tab to calculate your cumulative standing.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 shrink-0">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <span class="block text-[11px] uppercase tracking-wider text-rose-200 font-semibold">Included Sems</span>
+              <span id="summarySemCount" class="text-xl sm:text-2xl font-bold text-white tabular-nums mt-1 block">0 of 8</span>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <span class="block text-[11px] uppercase tracking-wider text-rose-200 font-semibold">Total Units</span>
+              <span id="summaryTotalUnits" class="text-xl sm:text-2xl font-bold text-white tabular-nums mt-1 block">0.0</span>
+            </div>
+            <div class="bg-gold-100 text-maroon-900 rounded-2xl p-4 col-span-2 sm:col-span-1">
+              <span class="block text-[11px] uppercase tracking-wider text-maroon-800/80 font-bold">Dean's List Status</span>
+              <span id="summaryDlStatus" class="text-base sm:text-lg font-extrabold mt-1 block">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Summary Table -->
+      <div class="bg-white border border-blush-100 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 bg-maroon-50 border-b border-blush-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-maroon-800">Academic Year &amp; Semester Summary</h2>
+            <p class="text-xs text-gray-500">Only semesters with entered grades are included in totals and GWA calculations.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-blush-100/70 text-maroon-900 text-xs uppercase tracking-wider">
+                <th class="px-4 py-3.5 font-bold border-b border-blush-100">Semester</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100">Total Units</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100">Total Grade × Unit</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100">Semester GWA</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100">Status</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-l border-blush-100 bg-gold-100/70">Year GWA</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100 bg-gold-100/70">Year Total Units</th>
+                <th class="px-4 py-3.5 font-bold text-center border-b border-blush-100 bg-gold-100/70">Dean's Lister (Year)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-blush-100"></tbody>
+            <tfoot id="summaryTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Latin Honors Reference Table -->
+      <div class="bg-white border border-blush-100 rounded-2xl shadow-sm overflow-hidden max-w-2xl">
+        <div class="px-6 py-3.5 bg-gold-100 border-b border-gold-200">
+          <h3 class="text-sm font-bold text-maroon-800">Latin Honors Reference Scale</h3>
+        </div>
+        <div class="divide-y divide-blush-100">
+          <div class="flex items-center justify-between px-6 py-3 text-sm">
+            <span class="font-semibold text-maroon-900">Summa Cum Laude</span>
+            <span class="px-3 py-1 rounded-full bg-gold-100 text-maroon-800 font-bold text-xs tabular-nums">1.00 – 1.24</span>
+          </div>
+          <div class="flex items-center justify-between px-6 py-3 text-sm">
+            <span class="font-semibold text-maroon-900">Magna Cum Laude</span>
+            <span class="px-3 py-1 rounded-full bg-maroon-100 text-maroon-800 font-bold text-xs tabular-nums">1.25 – 1.49</span>
+          </div>
+          <div class="flex items-center justify-between px-6 py-3 text-sm">
+            <span class="font-semibold text-maroon-900">Cum Laude</span>
+            <span class="px-3 py-1 rounded-full bg-blush-100 text-maroon-800 font-bold text-xs tabular-nums">1.50 – 1.74</span>
+          </div>
+          <div class="flex items-center justify-between px-6 py-3 text-sm bg-gray-50/70">
+            <span class="text-gray-600">Dean's Lister Cutoff (per Academic Year)</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs tabular-nums">&lt; 1.75</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-blush-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-maroon-800 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900">Reset All Data?</h3>
+      </div>
+      <p class="text-sm text-gray-600 mb-6">
+        This will clear all entered subjects, units, and grades across all 8 semesters and restore the default 10 blank rows per semester.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 transition cursor-pointer">Cancel</button>
+        <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-sm font-bold bg-maroon-800 hover:bg-maroon-900 text-white transition cursor-pointer">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="bg-maroon-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-gold-500/30 flex items-center gap-2 toast-enter">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <footer class="mt-auto py-5 text-center text-xs text-gray-500 border-t border-blush-100 bg-white">
+    College GWA Calculator (1st to 4th Year) &bull; All data is saved locally in your browser.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'college_gwa_calculator_v1';
+
+    const SEMESTER_DEFS = [
+      { id: 'y1s1', year: 1, yearLabel: '1st Year', semLabel: '1st Semester', title: '1st Year — 1st Semester' },
+      { id: 'y1s2', year: 1, yearLabel: '1st Year', semLabel: '2nd Semester', title: '1st Year — 2nd Semester' },
+      { id: 'y2s1', year: 2, yearLabel: '2nd Year', semLabel: '1st Semester', title: '2nd Year — 1st Semester' },
+      { id: 'y2s2', year: 2, yearLabel: '2nd Year', semLabel: '2nd Semester', title: '2nd Year — 2nd Semester' },
+      { id: 'y3s1', year: 3, yearLabel: '3rd Year', semLabel: '1st Semester', title: '3rd Year — 1st Semester' },
+      { id: 'y3s2', year: 3, yearLabel: '3rd Year', semLabel: '2nd Semester', title: '3rd Year — 2nd Semester' },
+      { id: 'y4s1', year: 4, yearLabel: '4th Year', semLabel: '1st Semester', title: '4th Year — 1st Semester' },
+      { id: 'y4s2', year: 4, yearLabel: '4th Year', semLabel: '2nd Semester', title: '4th Year — 2nd Semester' },
+    ];
+
+    function createEmptyRow(index) {
+      return {
+        code: '',
+        title: '',
+        units: '3',
+        grade: ''
+      };
+    }
+
+    function createDefaultState() {
+      const data = {};
+      SEMESTER_DEFS.forEach((sem, idx) => {
+        data[sem.id] = {
+          expanded: idx === 0, // Only 1st Year 1st Sem expanded initially
+          rows: Array.from({ length: 10 }, (_, i) => createEmptyRow(i))
+        };
+      });
+      return data;
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Ensure all semesters exist
+          SEMESTER_DEFS.forEach((sem, idx) => {
+            if (!parsed[sem.id] || !Array.isArray(parsed[sem.id].rows)) {
+              parsed[sem.id] = {
+                expanded: idx === 0,
+                rows: Array.from({ length: 10 }, (_, i) => createEmptyRow(i))
+              };
+            }
+          });
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function manualSave() {
+      saveState();
+      showToast('All grades saved to your browser!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Calculation helpers
+    function parseNum(val) {
+      if (val === '' || val === null || val === undefined) return NaN;
+      const num = parseFloat(val);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function calcSemesterStats(semId) {
+      const rows = state[semId].rows;
+      let totalUnits = 0;
+      let totalWeighted = 0;
+      let gradedCount = 0;
+
+      rows.forEach((r) => {
+        const u = parseNum(r.units);
+        const g = parseNum(r.grade);
+        if (!isNaN(g) && g > 0 && !isNaN(u) && u > 0) {
+          totalUnits += u;
+          totalWeighted += u * g;
+          gradedCount += 1;
+        }
+      });
+
+      const included = gradedCount > 0 && totalUnits > 0;
+      const gwa = included ? totalWeighted / totalUnits : null;
+
+      return {
+        totalUnits,
+        totalWeighted,
+        gradedCount,
+        included,
+        gwa
+      };
+    }
+
+    function getHonorsRange(gwa) {
+      if (gwa === null || isNaN(gwa)) return { label: 'No Data Entered', badgeClass: 'bg-white/15 text-gold-100 border-white/20' };
+      if (gwa < 1.25) return { label: 'Summa Cum Laude Range', badgeClass: 'bg-gold-100 text-maroon-900 border-gold-200' };
+      if (gwa < 1.50) return { label: 'Magna Cum Laude Range', badgeClass: 'bg-rose-100 text-maroon-900 border-rose-200' };
+      if (gwa < 1.75) return { label: 'Cum Laude Range', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200' };
+      return { label: 'Regular Standing', badgeClass: 'bg-white/20 text-white border-white/25' };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      const tabInput = document.getElementById('tabInput');
+      const tabSummary = document.getElementById('tabSummary');
+      const btnInput = document.getElementById('tabBtnInput');
+      const btnSummary = document.getElementById('tabBtnSummary');
+
+      if (tab === 'input') {
+        tabInput.classList.remove('hidden');
+        tabSummary.classList.add('hidden');
+        btnInput.className = 'px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 bg-blush-50 text-maroon-800 border-b-2 border-gold-500 cursor-pointer';
+        btnSummary.className = 'px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 text-rose-100 hover:bg-white/10 cursor-pointer';
+      } else {
+        tabInput.classList.add('hidden');
+        tabSummary.classList.remove('hidden');
+        btnSummary.className = 'px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 bg-blush-50 text-maroon-800 border-b-2 border-gold-500 cursor-pointer';
+        btnInput.className = 'px-5 py-3 text-sm font-semibold rounded-t-xl transition flex items-center gap-2 text-rose-100 hover:bg-white/10 cursor-pointer';
+        renderSummary();
+      }
+    }
+
+    // Render Tab 1 Semesters
+    function renderSemesters() {
+      const container = document.getElementById('semestersContainer');
+      container.innerHTML = SEMESTER_DEFS.map((sem) => {
+        const semState = state[sem.id];
+        const stats = calcSemesterStats(sem.id);
+        const expanded = semState.expanded;
+
+        const rowsHtml = semState.rows.map((row, idx) => {
+          const u = parseNum(row.units);
+          const g = parseNum(row.grade);
+          const weighted = (!isNaN(u) && !isNaN(g) && g > 0 && u > 0) ? (u * g).toFixed(1) : '0.0';
+
+          return `
+            <tr class="hover:bg-maroon-50/50 transition-colors">
+              <td class="px-3 py-2 text-center text-xs font-semibold text-gray-400 w-10">${idx + 1}</td>
+              <td class="px-2 py-2 min-w-[120px]">
+                <input
+                  type="text"
+                  value="${escapeHtml(row.code)}"
+                  placeholder="Subject ${idx + 1}"
+                  oninput="updateCell('${sem.id}', ${idx}, 'code', this.value)"
+                  class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-blush-100 bg-white focus:outline-none focus:ring-2 focus:ring-maroon-800/20 focus:border-maroon-800 transition"
+                />
+              </td>
+              <td class="px-2 py-2 min-w-[190px]">
+                <input
+                  type="text"
+                  value="${escapeHtml(row.title)}"
+                  placeholder="Subject title (optional)"
+                  oninput="updateCell('${sem.id}', ${idx}, 'title', this.value)"
+                  class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-blush-100 bg-white focus:outline-none focus:ring-2 focus:ring-maroon-800/20 focus:border-maroon-800 transition"
+                />
+              </td>
+              <td class="px-2 py-2 w-24">
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value="${escapeHtml(row.units)}"
+                  oninput="updateCell('${sem.id}', ${idx}, 'units', this.value)"
+                  class="w-full px-2.5 py-1.5 text-sm text-center font-medium rounded-lg border border-blush-100 bg-white focus:outline-none focus:ring-2 focus:ring-maroon-800/20 focus:border-maroon-800 transition tabular-nums"
+                />
+              </td>
+              <td class="px-2 py-2 w-28">
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="5"
+                  value="${escapeHtml(row.grade)}"
+                  placeholder="e.g. 1.3"
+                  oninput="updateCell('${sem.id}', ${idx}, 'grade', this.value)"
+                  class="w-full px-2.5 py-1.5 text-sm text-center font-semibold text-maroon-800 rounded-lg border border-blush-100 bg-gold-100/35 focus:outline-none focus:ring-2 focus:ring-maroon-800/20 focus:border-maroon-800 focus:bg-white transition tabular-nums"
+                />
+              </td>
+              <td class="px-3 py-2 text-center font-semibold text-sm text-gray-700 w-28 tabular-nums" id="weighted_${sem.id}_${idx}">${weighted}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white border border-blush-100 rounded-2xl shadow-sm overflow-hidden">
+            <!-- Accordion Header -->
+            <button
+              type="button"
+              onclick="toggleSemester('${sem.id}')"
+              class="w-full px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left bg-maroon-50 hover:bg-blush-100/50 transition cursor-pointer"
+            >
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-maroon-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  Y${sem.year}
+                </span>
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-maroon-900">${sem.title}</h2>
+                  <p class="text-[11px] text-gray-500">${semState.rows.length} subject rows</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 sm:gap-4 pl-11 sm:pl-0">
+                <div class="flex items-center gap-2 text-xs">
+                  <span id="badge_status_${sem.id}" class="px-2.5 py-1 rounded-full font-semibold ${stats.included ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500'}">
+                    ${stats.included ? 'Included' : 'No data yet'}
+                  </span>
+                  <span id="badge_gwa_${sem.id}" class="px-2.5 py-1 rounded-full font-bold tabular-nums ${stats.included ? 'bg-gold-100 text-maroon-800 border border-gold-200' : 'bg-gray-100 text-gray-400'}">
+                    GWA: ${stats.included ? stats.gwa.toFixed(4) : '—'}
+                  </span>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-maroon-800 transition-transform ${expanded ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            <!-- Accordion Body -->
+            <div class="${expanded ? 'block' : 'hidden'} border-t border-blush-100">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-blush-50 text-maroon-800 text-[11px] uppercase tracking-wider border-b border-blush-100">
+                      <th class="px-3 py-2.5 text-center font-bold">#</th>
+                      <th class="px-2 py-2.5 font-bold">Subject Code</th>
+                      <th class="px-2 py-2.5 font-bold">Subject Title</th>
+                      <th class="px-2 py-2.5 text-center font-bold">Units</th>
+                      <th class="px-2 py-2.5 text-center font-bold">Final Grade</th>
+                      <th class="px-3 py-2.5 text-center font-bold">Grade × Unit</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-blush-100/70">
+                    ${rowsHtml}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-gold-100/60 border-t-2 border-blush-100 text-sm">
+                      <td colspan="3" class="px-4 py-3 font-bold text-maroon-900">
+                        Semester Subtotal
+                        <span class="block sm:inline sm:ml-2 text-xs font-normal text-gray-600">(Leave Final Grade blank for NSTP/non-academic subjects)</span>
+                      </td>
+                      <td class="px-2 py-3 text-center font-extrabold text-maroon-900 tabular-nums" id="sub_units_${sem.id}">${stats.totalUnits.toFixed(1)}</td>
+                      <td class="px-2 py-3 text-center font-extrabold text-maroon-800 tabular-nums" id="sub_gwa_${sem.id}">${stats.included ? stats.gwa.toFixed(4) : '—'}</td>
+                      <td class="px-3 py-3 text-center font-extrabold text-maroon-900 tabular-nums" id="sub_weighted_${sem.id}">${stats.totalWeighted.toFixed(1)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="px-4 py-3 bg-blush-50/70 border-t border-blush-100 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="addSubjectRow('${sem.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-maroon-800 hover:bg-maroon-900 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Add Subject
+                </button>
+
+                <button
+                  type="button"
+                  onclick="clearSemester('${sem.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer"
+                >
+                  Clear Semester
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCell(semId, rowIdx, field, value) {
+      state[semId].rows[rowIdx][field] = value;
+      saveState();
+
+      // Update row weighted cell cleanly without re-rendering input focus
+      const row = state[semId].rows[rowIdx];
+      const u = parseNum(row.units);
+      const g = parseNum(row.grade);
+      const weighted = (!isNaN(u) && !isNaN(g) && g > 0 && u > 0) ? (u * g).toFixed(1) : '0.0';
+      const weightedEl = document.getElementById(`weighted_${semId}_${rowIdx}`);
+      if (weightedEl) weightedEl.textContent = weighted;
+
+      // Update semester subtotal & badges
+      const stats = calcSemesterStats(semId);
+      const subUnitsEl = document.getElementById(`sub_units_${semId}`);
+      const subGwaEl = document.getElementById(`sub_gwa_${semId}`);
+      const subWeightedEl = document.getElementById(`sub_weighted_${semId}`);
+      const badgeStatus = document.getElementById(`badge_status_${semId}`);
+      const badgeGwa = document.getElementById(`badge_gwa_${semId}`);
+
+      if (subUnitsEl) subUnitsEl.textContent = stats.totalUnits.toFixed(1);
+      if (subGwaEl) subGwaEl.textContent = stats.included ? stats.gwa.toFixed(4) : '—';
+      if (subWeightedEl) subWeightedEl.textContent = stats.totalWeighted.toFixed(1);
+
+      if (badgeStatus) {
+        badgeStatus.textContent = stats.included ? 'Included' : 'No data yet';
+        badgeStatus.className = `px-2.5 py-1 rounded-full font-semibold ${stats.included ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500'}`;
+      }
+      if (badgeGwa) {
+        badgeGwa.textContent = `GWA: ${stats.included ? stats.gwa.toFixed(4) : '—'}`;
+        badgeGwa.className = `px-2.5 py-1 rounded-full font-bold tabular-nums ${stats.included ? 'bg-gold-100 text-maroon-800 border border-gold-200' : 'bg-gray-100 text-gray-400'}`;
+      }
+
+      updateHeaderTotals();
+    }
+
+    function toggleSemester(semId) {
+      state[semId].expanded = !state[semId].expanded;
+      saveState();
+      renderSemesters();
+    }
+
+    function toggleAllSemesters(expand) {
+      SEMESTER_DEFS.forEach((sem) => {
+        state[sem.id].expanded = expand;
+      });
+      saveState();
+      renderSemesters();
+    }
+
+    function addSubjectRow(semId) {
+      state[semId].rows.push(createEmptyRow(state[semId].rows.length));
+      saveState();
+      renderSemesters();
+      updateHeaderTotals();
+    }
+
+    function clearSemester(semId) {
+      state[semId].rows = Array.from({ length: 10 }, (_, i) => createEmptyRow(i));
+      saveState();
+      renderSemesters();
+      updateHeaderTotals();
+      renderSummary();
+      showToast('Semester cleared.');
+    }
+
+    function updateHeaderTotals() {
+      let grandUnits = 0;
+      let grandWeighted = 0;
+      SEMESTER_DEFS.forEach((sem) => {
+        const s = calcSemesterStats(sem.id);
+        if (s.included) {
+          grandUnits += s.totalUnits;
+          grandWeighted += s.totalWeighted;
+        }
+      });
+
+      const headerGwa = document.getElementById('headerGwa');
+      const headerUnits = document.getElementById('headerUnits');
+      if (grandUnits > 0) {
+        headerGwa.textContent = (grandWeighted / grandUnits).toFixed(4);
+      } else {
+        headerGwa.textContent = '—';
+      }
+      headerUnits.textContent = grandUnits.toFixed(1);
+    }
+
+    // Render Tab 2 Overall Summary
+    function renderSummary() {
+      const tbody = document.getElementById('summaryTableBody');
+      const tfoot = document.getElementById('summaryTableFoot');
+
+      let grandUnits = 0;
+      let grandWeighted = 0;
+      let includedSemCount = 0;
+      let dlYearCount = 0;
+
+      const rowsHtml = [];
+
+      for (let year = 1; year <= 4; year++) {
+        const s1 = SEMESTER_DEFS.find((s) => s.year === year && s.semLabel === '1st Semester');
+        const s2 = SEMESTER_DEFS.find((s) => s.year === year && s.semLabel === '2nd Semester');
+        const st1 = calcSemesterStats(s1.id);
+        const st2 = calcSemesterStats(s2.id);
+
+        if (st1.included) {
+          grandUnits += st1.totalUnits;
+          grandWeighted += st1.totalWeighted;
+          includedSemCount += 1;
+        }
+        if (st2.included) {
+          grandUnits += st2.totalUnits;
+          grandWeighted += st2.totalWeighted;
+          includedSemCount += 1;
+        }
+
+        const yearUnits = st1.totalUnits + st2.totalUnits;
+        const yearWeighted = st1.totalWeighted + st2.totalWeighted;
+        const yearIncluded = yearUnits > 0;
+        const yearGwa = yearIncluded ? yearWeighted / yearUnits : null;
+        const isDl = yearIncluded && yearGwa < 1.75;
+        if (isDl) dlYearCount += 1;
+
+        const dlBadge = !yearIncluded
+          ? '<span class="text-xs text-gray-400">—</span>'
+          : isDl
+            ? '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-gold-100 text-maroon-900 border border-gold-200">Dean\'s Lister</span>'
+            : '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">Not Qualified</span>';
+
+        rowsHtml.push(`
+          <tr class="hover:bg-blush-50/50 transition-colors">
+            <td class="px-4 py-3 font-semibold text-maroon-900">${s1.title}</td>
+            <td class="px-4 py-3 text-center tabular-nums ${st1.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${st1.included ? st1.totalUnits.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums ${st1.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${st1.included ? st1.totalWeighted.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums font-bold ${st1.included ? 'text-maroon-800' : 'text-gray-400'}">${st1.included ? st1.gwa.toFixed(4) : '—'}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${st1.included ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500'}">
+                ${st1.included ? 'Included' : 'No data yet'}
+              </span>
+            </td>
+            <td rowspan="2" class="px-4 py-3 text-center align-middle border-l border-blush-100 bg-gold-100/25 tabular-nums font-extrabold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
+              ${yearIncluded ? yearGwa.toFixed(4) : '—'}
+            </td>
+            <td rowspan="2" class="px-4 py-3 text-center align-middle bg-gold-100/25 tabular-nums font-semibold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
+              ${yearIncluded ? yearUnits.toFixed(1) : '—'}
+            </td>
+            <td rowspan="2" class="px-4 py-3 text-center align-middle bg-gold-100/25">
+              ${dlBadge}
+            </td>
+          </tr>
+          <tr class="hover:bg-blush-50/50 transition-colors">
+            <td class="px-4 py-3 font-semibold text-maroon-900">${s2.title}</td>
+            <td class="px-4 py-3 text-center tabular-nums ${st2.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${st2.included ? st2.totalUnits.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums ${st2.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${st2.included ? st2.totalWeighted.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums font-bold ${st2.included ? 'text-maroon-800' : 'text-gray-400'}">${st2.included ? st2.gwa.toFixed(4) : '—'}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${st2.included ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500'}">
+                ${st2.included ? 'Included' : 'No data yet'}
+              </span>
+            </td>
+          </tr>
+        `);
+      }
+
+      tbody.innerHTML = rowsHtml.join('');
+
+      const overallGwa = grandUnits > 0 ? grandWeighted / grandUnits : null;
+      const honors = getHonorsRange(overallGwa);
+
+      tfoot.innerHTML = `
+        <tr class="bg-maroon-800 text-white font-bold text-sm">
+          <td class="px-4 py-3.5">OVERALL TOTAL</td>
+          <td class="px-4 py-3.5 text-center tabular-nums">${grandUnits.toFixed(1)}</td>
+          <td class="px-4 py-3.5 text-center tabular-nums">${grandWeighted.toFixed(1)}</td>
+          <td class="px-4 py-3.5 text-center tabular-nums text-gold-100 text-base">${overallGwa !== null ? overallGwa.toFixed(4) : '—'}</td>
+          <td class="px-4 py-3.5 text-center text-xs">${includedSemCount} of 8 Semesters</td>
+          <td colspan="2" class="px-4 py-3.5 text-center text-xs border-l border-white/15">Dean's Lister Years</td>
+          <td class="px-4 py-3.5 text-center tabular-nums text-gold-100">${dlYearCount} Year(s)</td>
+        </tr>
+      `;
+
+      // Update Highlight Card
+      document.getElementById('summaryFinalGwa').textContent = overallGwa !== null ? overallGwa.toFixed(4) : '—';
+      const badgeEl = document.getElementById('summaryHonorsBadge');
+      badgeEl.textContent = honors.label;
+      badgeEl.className = `inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-bold border ${honors.badgeClass}`;
+
+      document.getElementById('summarySemCount').textContent = `${includedSemCount} of 8`;
+      document.getElementById('summaryTotalUnits').textContent = grandUnits.toFixed(1);
+      document.getElementById('summaryDlStatus').textContent =
+        overallGwa === null ? '—' : overallGwa < 1.75 ? 'Eligible' : 'Regular';
+      document.getElementById('summarySubtext').textContent =
+        overallGwa === null
+          ? 'Enter grades on the "All Semesters Input" tab to calculate your cumulative standing.'
+          : `Calculated from ${includedSemCount} included semester(s) totaling ${grandUnits.toFixed(1)} graded units.`;
+    }
+
+    // Export to CSV
+    function exportToCSV() {
+      const lines = ['Semester,Subject #,Subject Code,Subject Title,Units,Final Grade,Grade x Unit'];
+
+      SEMESTER_DEFS.forEach((sem) => {
+        const rows = state[sem.id].rows;
+        rows.forEach((r, idx) => {
+          const hasAny = r.code || r.title || r.grade;
+          if (!hasAny) return;
+          const u = parseNum(r.units);
+          const g = parseNum(r.grade);
+          const weighted = (!isNaN(u) && !isNaN(g) && g > 0 && u > 0) ? (u * g).toFixed(1) : '0.0';
+          lines.push([
+            `"${sem.title}"`,
+            idx + 1,
+            `"${(r.code || '').replace(/"/g, '""')}"`,
+            `"${(r.title || '').replace(/"/g, '""')}"`,
+            r.units || '',
+            r.grade || '',
+            weighted
+          ].join(','));
+        });
+      });
+
+      lines.push('');
+      lines.push('SUMMARY');
+      lines.push('Semester,Total Units,Total Grade x Unit,Semester GWA,Status');
+
+      let grandUnits = 0;
+      let grandWeighted = 0;
+      SEMESTER_DEFS.forEach((sem) => {
+        const s = calcSemesterStats(sem.id);
+        if (s.included) {
+          grandUnits += s.totalUnits;
+          grandWeighted += s.totalWeighted;
+        }
+        lines.push([
+          `"${sem.title}"`,
+          s.included ? s.totalUnits.toFixed(1) : '',
+          s.included ? s.totalWeighted.toFixed(1) : '',
+          s.included ? s.gwa.toFixed(4) : '',
+          s.included ? 'Included' : 'No data yet'
+        ].join(','));
+      });
+
+      const overallGwa = grandUnits > 0 ? (grandWeighted / grandUnits).toFixed(4) : '';
+      lines.push(`"OVERALL TOTAL",${grandUnits.toFixed(1)},${grandWeighted.toFixed(1)},${overallGwa},""`);
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'College_GWA_Calculator_Export.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV successfully!');
+    }
+
+    // Reset Modal handlers
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetAll() {
+      state = createDefaultState();
+      saveState();
+      renderSemesters();
+      updateHeaderTotals();
+      renderSummary();
+      closeResetModal();
+      showToast('All data has been reset.');
+    }
+
+    // Initialize app
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSemesters();
+      updateHeaderTotals();
+      renderSummary();
+    });
+  </script>
+</body>
+</html>
