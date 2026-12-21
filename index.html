@@ -6108,7 +6108,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       h("div", { class: "fb-done", role: "status" },
         h("div", { class: "fb-check" }, checkIcon()),
         h("div", { class: "gc-sh-title", id: "fbTitle", text: queued ? "Feedback saved" : "Thank you!" }),
-        h("p", { class: "gc-sh-text", text: queued ? "You appear to be offline. Your feedback will be sent automatically when your connection returns." : "Your feedback was sent to the MyGWA team. We read every message." })),
+        h("p", { class: "gc-sh-text", text: queued ? "You appear to be offline. Your feedback will be sent automatically when your connection returns." : "Your feedback was sent successfully. Thank you for sharing it." })),
       codeBox,
       h("button", { type: "button", class: "gc-btn", text: "Done", onclick: closeFeedback }));
   }
@@ -6695,7 +6695,7 @@ function showReplies() {
     ...Object.entries(tReplies).map(e => [e[0], e[1], fresh.has("t:" + e[0]) || tUnseen(e)])].sort((a, b) => b[1].ts - a[1].ts);
   updateBadge();
   $("anReplies").replaceChildren(...list.map(([id, r, isNew]) => noteCard({
-    kind: "reply", p: "Normal", title: "Reply from the MyGWA team", body: r.text, quote: r.about, isNew,
+    kind: "reply", p: "Normal", title: "Reply from the moderator", body: r.text, quote: r.about, isNew,
     metas: [["Replied " + ago(r.ts)]] })));
 }
 function markSeen() {
@@ -6753,35 +6753,73 @@ $("ntCodeForm").onsubmit = async ev => {
 watchTickets();
 window.mygwaFeed = () => { fresh.clear(); freshAnn.clear(); feed(); showReplies(); markSeen(); };
 setInterval(() => { feed(); updateBadge(); }, 60000);   // announcements expire while the app is open
+let rpSending = false;
+let rpHasExistingReply = false;
 window.mygwaReply = async item => {
   target = item;
-  $("rpAbout").textContent = item.message; $("rpText").value = ""; $("rpNote").textContent = "";
+  rpSending = false;
+  rpHasExistingReply = false;
+  $("rpAbout").textContent = item.message;
+  $("rpText").value = "";
+  $("rpNote").textContent = "";
+  $("rpSend").disabled = false;
+  $("rpSend").textContent = "Send reply";
   $("rp").showModal();
   try {
     const old = (await get(child(root, `feedbackReplies/${item.uid}/${item.id}`))).val();
-    if (old && target === item && !$("rpText").value) { $("rpText").value = old.text; $("rpNote").textContent = "Already replied. Sending again updates it."; }
-  } catch { $("rpNote").textContent = "Publish the new database rules to send replies."; }
+    if (old && target === item) {
+      rpHasExistingReply = true;
+      $("rpText").value = old.text || "";
+      $("rpNote").textContent = "A reply already exists. Sending an update will replace it, not create another reply.";
+      $("rpSend").textContent = "Update reply";
+    }
+  } catch {
+    $("rpNote").textContent = "Publish the new database rules to send replies.";
+  }
 };
 $("rpClose").onclick = () => $("rp").close();
 $("rpSend").onclick = async () => {
-  const text = $("rpText").value.trim(); if (!text || !target) return;
+  if (rpSending || !target) return;
+  const text = $("rpText").value.trim();
+  if (!text) return;
+  if (rpHasExistingReply && !confirm("A reply already exists for this feedback. Replace the existing reply with this text?")) return;
+
+  rpSending = true;
+  const sendTarget = target;
   $("rpSend").disabled = true;
+  $("rpSend").textContent = "Sending…";
+  $("rpNote").textContent = "Sending your reply. Please wait and don't click again.";
+  let saved = false;
   try {
-    const owner = (await get(child(root, `feedback/items/${target.id}/uid`))).val();
-    if (owner && owner !== target.uid) throw Object.assign(new Error("uid mismatch"), { code: "uid-mismatch" });
-    const path = `feedbackReplies/${target.uid}/${target.id}`;
-    const upd = { [path]: { text, about: target.message.slice(0, 200), ts: serverTimestamp() } };
-    if (target.ticket) upd["guestReplies/" + target.ticket] = { text, about: target.message.slice(0, 200), ts: serverTimestamp() };
+    const owner = (await get(child(root, `feedback/items/${sendTarget.id}/uid`))).val();
+    if (owner && owner !== sendTarget.uid) throw Object.assign(new Error("uid mismatch"), { code: "uid-mismatch" });
+    const path = `feedbackReplies/${sendTarget.uid}/${sendTarget.id}`;
+    const upd = { [path]: { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp() } };
+    if (sendTarget.ticket) upd["guestReplies/" + sendTarget.ticket] = { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp() };
     await update(root, upd);
+    saved = true;
     const back = (await get(child(root, path))).val();
     $("rpNote").textContent = back && back.text === text
-      ? "Reply sent and saved." + (target.ticket ? " The guest can see it with their reply code." : target.who === "Guest" ? " This older guest feedback has no reply code, so they only see it on the browser they used." : "")
-      : "Sent, but it could not be read back. Please check the database.";
+      ? "Reply sent and saved." + (sendTarget.ticket ? " The guest can see it with their reply code." : sendTarget.who === "Guest" ? " This older guest feedback has no reply code, so they only see it on the browser they used." : "")
+      : "The reply was submitted, but it could not be verified. Don't send it again yet; check the feedback inbox first.";
   } catch (e) {
     console.warn("Reply failed:", e);
-    $("rpNote").textContent = "Not sent (" + ((e && e.code) || "error") + ")." + (e && e.code === "PERMISSION_DENIED" ? " The database rules rejected it. Make sure the latest rules are published and you are signed in as the admin." : "");
+    $("rpNote").textContent = saved
+      ? "The reply may already have been saved. Check the feedback inbox before trying again."
+      : "Not sent (" + ((e && e.code) || "error") + ")." + (e && e.code === "PERMISSION_DENIED" ? " The database rules rejected it. Make sure the latest rules are published and you are signed in as the admin." : "");
   }
-  $("rpSend").disabled = false;
+
+  // Keep the control locked after a successful write (or an uncertain read-back)
+  // so a second click cannot accidentally submit the same reply again.
+  if (saved) {
+    rpHasExistingReply = true;
+    $("rpSend").textContent = "Sent";
+    $("rpSend").disabled = true;
+  } else {
+    rpSending = false;
+    $("rpSend").textContent = rpHasExistingReply ? "Update reply" : "Send reply";
+    $("rpSend").disabled = false;
+  }
 };
 async function onAuth(u) {
   const turn = ++seq;
