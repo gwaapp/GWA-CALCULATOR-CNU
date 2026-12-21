@@ -1159,6 +1159,16 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
 .an-box,.an-card{background:var(--gc-card);border:1px solid var(--gc-line);border-radius:20px;padding:16px;margin-bottom:12px}
 .an-card{border-left:6px solid #b89a9f;overflow-wrap:anywhere}.an-card[data-p=Important]{border-left-color:#e0a82a}.an-card[data-p=Urgent]{border-left-color:#d0213f}
 .an-card p{white-space:pre-wrap;margin:6px 0}.an-card small{color:var(--gc-muted)}
+.an-empty{text-align:center;padding:42px 20px;border-radius:26px;border:2px dashed #e0b13a;background:linear-gradient(160deg,var(--gc-card),var(--gc-soft))}
+.an-empty b{display:block;font-size:19px;color:var(--gc-name);margin:14px 0 4px}
+.an-bell{width:92px;height:92px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:#fbe7a8;animation:anRing 2.8s ease-in-out infinite,anGlow 2.8s ease-out infinite;transform-origin:50% 20%}
+@keyframes anRing{0%,50%,100%{transform:rotate(0)}8%,24%{transform:rotate(14deg)}16%,32%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}}
+@keyframes anGlow{0%{box-shadow:0 0 0 0 rgba(224,177,58,.55)}70%,100%{box-shadow:0 0 0 22px rgba(224,177,58,0)}}
+@media(prefers-reduced-motion:reduce){.an-bell{animation:none}}
+.sb-open,#sb [data-go="notif"]{position:relative}
+.sb-open[data-n]::after,#sb [data-go="notif"][data-n]::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#e0243f;color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center}
+#sb [data-go="notif"][data-n]::after{top:14px;right:14px}
+#rpAbout{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;margin:8px 0;opacity:.75}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1512,24 +1522,22 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
     </dialog>
 
     <section id="tabNotif" class="tab-panel hidden an"><h2>Notifications</h2>
-      <label for="anMine">My school</label>
-      <div class="an-school"><input id="anMine" list="anUniList" maxlength="80" placeholder="Type your school" autocomplete="off"><span id="anSaved" role="status" hidden>Saved ✓</span><button type="button" id="anSchoolBtn">Save</button></div>
-      <datalist id="anUniList"></datalist><p id="anMineNote" role="alert"></p>
-      <div id="anFeed" role="status">Loading…</div></section>
+      <div id="anReplies"></div><div id="anFeed" role="status">Loading…</div></section>
     <section id="tabAnnounce" class="tab-panel hidden an"><h2>Manage Announcements</h2>
       <div class="an-box" id="anForm">
         <label>Title<input id="anTitle" maxlength="100"></label>
         <label>Message<textarea id="anMsg" rows="5" maxlength="2000"></textarea></label>
         <label>Priority<select id="anPri"><option>Normal</option><option>Important</option><option>Urgent</option></select></label>
         <label>Expires<input id="anExp" type="datetime-local"></label>
-        <label>Audience<select id="anAud"><option value="all">All users</option><option value="selected">Selected universities</option></select></label>
-        <div id="anUniBox" hidden><div id="anUnis"></div><input id="anNewUni" maxlength="80" placeholder="University name" aria-label="New university"><button type="button" id="anAddUni">Add university</button></div>
         <div id="anPrev"></div>
         <button type="button" id="anPreview">Preview</button><button type="button" id="anDraft">Save draft</button><button type="button" id="anPublish" disabled>Publish</button><button type="button" id="anClear">New</button>
         <p id="anStatus" role="status"></p>
       </div>
       <h3>All announcements</h3><div id="anList"></div>
     </section>
+    <dialog id="rp" class="fw-dlg"><h3>Reply to feedback</h3><p id="rpAbout"></p>
+      <textarea id="rpText" rows="5" maxlength="1000" aria-label="Your reply"></textarea><p id="rpNote" role="status"></p>
+      <div class="fw-row"><button type="button" class="fw-btn alt" id="rpClose">Close</button><button type="button" class="fw-btn" id="rpSend">Send reply</button></div></dialog>
     <dialog id="sb" aria-label="Menu">
       <button type="button" data-go="dashboard">Home</button>
       <button type="button" data-go="notif">Notifications</button>
@@ -6002,7 +6010,7 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
         const v = c.val();
         if (v && typeof v.message === "string") {
           fbItems.set(c.key, {
-            id: c.key, type: FB_LABELS[v.type] ? v.type : "comment", message: v.message,
+            id: c.key, uid: v.uid, type: FB_LABELS[v.type] ? v.type : "comment", message: v.message,
             ts: typeof v.ts === "number" ? v.ts : 0, read: v.read === true,
             who: v.accountType === "guest" ? "Guest" : "Google account"
           });
@@ -6069,6 +6077,9 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
         btn.type = "button"; btn.addEventListener("click", () => markFeedbackRead([it.id]));
         actions.append(btn); card.append(actions);
       }
+      const reply = fbEl("button", "fb-read-btn", "Reply");
+      reply.type = "button"; reply.onclick = () => { markFeedbackRead([it.id]); window.mygwaReply?.(it); };
+      card.append(reply);
       list.append(card);
     });
   }
@@ -6303,15 +6314,12 @@ onAuth(window.mygwaFirebaseUser || null);
 </script>
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getDatabase, ref, child, push, update, set, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getDatabase, ref, child, push, update, set, get, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $ = id => document.getElementById(id);
 const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app"), root = ref(db);
-let pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
+let replies = {}, target = null, pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
 const btn = (text, fn) => { const b = el("button", text); b.type = "button"; b.onclick = fn; return b; };
-const mine = () => { try { return localStorage.getItem("mygwa_university") || ""; } catch { return ""; } };
-const norm = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
-const forMe = a => Object.keys(a.universities || {}).some(id => norm(unis[id]) === norm(mine()));
 const rank = { Urgent: 2, Important: 1, Normal: 0 };
 function card(a) {
   const c = el("article", "", "an-card"); c.dataset.p = a.priority;
@@ -6319,35 +6327,28 @@ function card(a) {
   return c;
 }
 function feed() {
-  const list = Object.values(pub).filter(a => a.expiresAt > Date.now() && (a.audience === "all" || forMe(a)))
+  const list = Object.values(pub).filter(a => a.expiresAt > Date.now())
     .sort((a, b) => rank[b.priority] - rank[a.priority] || b.updatedAt - a.updatedAt);
-  $("anFeed").replaceChildren(...(list.length ? list.map(card) : [el("p", "No announcements right now.")]));
+  $("anFeed").replaceChildren(...(list.length ? list.map(card) : (Object.keys(replies).length ? [] : [empty()])));
 }
-function universities() {
-  const entries = Object.entries(unis), picked = chosen();
-  $("anUniList").replaceChildren(...entries.map(([, n]) => new Option(n)));
-  $("anUnis").replaceChildren(...entries.map(([id, n]) => {
-    const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = id; c.checked = !!picked[id];
-    l.append(c, " " + n); return l;
-  }));
+function empty() {
+  const box = el("div", "", "an-empty"), bell = el("div", "🔔", "an-bell");
+  bell.setAttribute("aria-hidden", "true");
+  box.append(bell, el("b", "You’re all caught up!"), el("p", "No new announcements yet. New ones will show up here."));
+  return box;
 }
-const chosen = () => Object.fromEntries([...$("anUnis").querySelectorAll("input:checked")].map(c => [c.value, true]));
 function read() {
   const a = { title: $("anTitle").value.trim(), message: $("anMsg").value.trim(), priority: $("anPri").value,
-    expiresAt: new Date($("anExp").value).getTime(), audience: $("anAud").value, updatedAt: serverTimestamp() };
-  if (a.audience === "selected") a.universities = chosen();
-  const bad = !a.title || !a.message ? "Add a title and a message." : !a.expiresAt ? "Set an expiration date." :
-    a.universities && !Object.keys(a.universities).length ? "Pick at least one university." : "";
+    expiresAt: new Date($("anExp").value).getTime(), audience: "all", updatedAt: serverTimestamp() };
+  const bad = !a.title || !a.message ? "Add a title and a message." : !a.expiresAt ? "Set an expiration date." : "";
   $("anStatus").textContent = bad;
   return bad ? null : a;
 }
 function fill(id, a) {
   editing = id;
   $("anTitle").value = a?.title || ""; $("anMsg").value = a?.message || ""; $("anPri").value = a?.priority || "Normal";
-  $("anAud").value = a?.audience || "all"; $("anUniBox").hidden = $("anAud").value !== "selected";
   const d = a ? new Date(a.expiresAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
   $("anExp").value = d;
-  $("anUnis").querySelectorAll("input").forEach(c => c.checked = !!a?.universities?.[c.value]);
   $("anPrev").replaceChildren(); $("anPublish").disabled = true; $("anStatus").textContent = a ? "Editing: " + a.title : "";
 }
 async function save(id, data, publish, done) {
@@ -6377,32 +6378,59 @@ $("anDraft").onclick = () => submit(false);
 $("anPublish").onclick = () => submit(true);
 $("anClear").onclick = () => fill(null);
 $("anPreview").onclick = () => { const a = read(); if (!a) return; $("anPrev").replaceChildren(card(a)); $("anPublish").disabled = false; };
-$("anForm").oninput = () => { $("anPublish").disabled = true; $("anPrev").replaceChildren(); $("anUniBox").hidden = $("anAud").value !== "selected"; };
-$("anAddUni").onclick = async () => {
-  const name = $("anNewUni").value.trim(); if (name.length < 2) return;
-  try { await set(push(child(root, "universities")), name); $("anNewUni").value = ""; }
-  catch { $("anStatus").textContent = "Couldn’t add the university. Check that the new rules are published."; }
-};
-function showSchool(saved) {
-  $("anMine").readOnly = saved; $("anSaved").hidden = !saved;
-  $("anSchoolBtn").textContent = saved ? "Edit" : "Save";
-}
-$("anMine").value = mine(); showSchool(!!mine());
-$("anSchoolBtn").onclick = () => {
-  $("anMineNote").textContent = "";
-  if ($("anMine").readOnly) { showSchool(false); $("anMine").focus(); return; }
-  const value = $("anMine").value.trim();
-  try { localStorage.setItem("mygwa_university", value); } catch { $("anMineNote").textContent = "Couldn’t save on this device."; return; }
-  $("anMine").value = value; showSchool(!!value); feed();
-};
-$("anMine").onkeydown = e => { if (e.key === "Enter" && !$("anMine").readOnly) $("anSchoolBtn").click(); };
+$("anForm").oninput = () => { $("anPublish").disabled = true; $("anPrev").replaceChildren(); };
 onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed(); }, () => { $("anFeed").textContent = "Announcements couldn’t load."; });
-onValue(child(root, "universities"), s => { unis = s.val() || {}; universities(); feed(); });
 
-window.mygwaFeed = feed;
+
+const onNotif = () => !$("tabNotif").classList.contains("hidden");
+const fresh = new Set();
+function showReplies() {
+  const list = Object.entries(replies).sort((a, b) => b[1].ts - a[1].ts);
+  const unseen = list.filter(([, r]) => !r.seen).length;
+  [document.querySelector(".sb-open"), document.querySelector('#sb [data-go="notif"]')].forEach(b => {
+    if (!b) return;
+    if (unseen) b.dataset.n = unseen > 9 ? "9+" : unseen; else delete b.dataset.n;
+  });
+  $("anReplies").replaceChildren(...list.map(([id, r]) => {
+    const c = el("article", "", "an-card"); c.dataset.p = "Important";
+    c.append(el("b", "Reply to your feedback" + (fresh.has(id) || !r.seen ? " (new)" : "")), el("p", r.text),
+      el("small", "You wrote: " + r.about + " · " + new Date(r.ts).toLocaleDateString()));
+    return c;
+  }));
+}
+function markSeen() {
+  const uid = window.mygwaFirebaseUser?.uid; if (!uid || !onNotif()) return;
+  Object.entries(replies).forEach(([id, r]) => {
+    if (r.seen) return;
+    fresh.add(id);
+    set(child(root, `feedbackReplies/${uid}/${id}/seen`), true).catch(e => console.warn("Reply not marked seen:", e));
+  });
+}
+window.mygwaFeed = () => { fresh.clear(); feed(); showReplies(); markSeen(); };
+window.mygwaReply = async item => {
+  target = item;
+  $("rpAbout").textContent = item.message; $("rpText").value = ""; $("rpNote").textContent = "";
+  $("rp").showModal();
+  try {
+    const old = (await get(child(root, `feedbackReplies/${item.uid}/${item.id}`))).val();
+    if (old && target === item && !$("rpText").value) { $("rpText").value = old.text; $("rpNote").textContent = "Already replied. Sending again updates it."; }
+  } catch { $("rpNote").textContent = "Publish the new database rules to send replies."; }
+};
+$("rpClose").onclick = () => $("rp").close();
+$("rpSend").onclick = async () => {
+  const text = $("rpText").value.trim(); if (!text || !target) return;
+  $("rpSend").disabled = true;
+  try {
+    await set(child(root, `feedbackReplies/${target.uid}/${target.id}`), { text, about: target.message.slice(0, 200), ts: serverTimestamp() });
+    $("rpNote").textContent = "Reply sent.";
+  } catch { $("rpNote").textContent = "Not sent. Check that the new rules are published."; }
+  $("rpSend").disabled = false;
+};
 async function onAuth(u) {
   const turn = ++seq;
-  stops.forEach(f => f()); stops = []; mod = false; all = {}; $("sbAnn").hidden = true; manage(); fill(null);
+  stops.forEach(f => f()); stops = []; mod = false; all = {}; replies = {}; fresh.clear(); showReplies(); feed(); $("rp").close();
+  if (u) stops.push(onValue(child(root, "feedbackReplies/" + u.uid), s => { if (turn !== seq) return; replies = s.val() || {}; showReplies(); feed(); markSeen(); }, () => {}));
+  $("sbAnn").hidden = true; manage(); fill(null);
   if (u && !u.isAnonymous) {
     // Only moderators are allowed to read this list, so a successful read is the server's own verdict.
     stops.push(onValue(child(root, "announcements/all"), s => {
