@@ -1112,7 +1112,7 @@ body.gc-active main{padding-top:calc(10px + env(safe-area-inset-top))!important}
 #tabWall{max-width:900px;margin-inline:auto;color:var(--gc-ink)}
 .fw-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .fw-head h2{font:800 24px Georgia,serif;color:var(--gc-name)}
-.fw-btn{padding:10px 16px;border-radius:999px;background:#762333;color:#fff;font-weight:800;font-size:13px;border:1px solid #e0b13a}
+button.fw-btn{min-height:42px;padding:10px 16px;border-radius:999px;background:#762333;color:#fff;font-weight:800;font-size:13px;border:1px solid #e0b13a}
 .fw-btn.alt{background:var(--gc-soft);color:var(--gc-ink)}.fw-btn:disabled{opacity:.5}
 #tabWall [hidden],.fw-dlg [hidden]{display:none!important}
 #fwBoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;padding:18px 14px;margin:8px 0 14px;border-radius:22px;border:6px solid #8a5a3c;background:#d9b48c radial-gradient(#b98d64 1px,transparent 1.5px) 0 0/11px 11px;min-height:200px}
@@ -6143,7 +6143,7 @@ $("fwPost").onclick = async () => {
       ["limits/" + user.uid]: { last: serverTimestamp(), post: id }
     });
     $("fwText").value = ""; $("fwCount").textContent = "0"; $("fwCompose").close();
-  } catch { $("fwErr").textContent = "Not posted. Wait 30 seconds between notes, then try again."; }
+  } catch (e) { console.error("Freedom Wall post:", e); $("fwErr").textContent = /permission/i.test(e.code || e.message) ? "Not posted: the database refused it. Wait 30 seconds and retry. If it still fails, the Wall rules may not be published." : "Not posted. Check your connection and try again."; }
   busy = false; $("fwPost").disabled = false;
 };
 $("fwReport").onclick = async () => {
