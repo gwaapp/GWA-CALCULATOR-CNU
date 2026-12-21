@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyGWA — College GWA Tracker</title>
+  <!-- PWA / installable app (all paths are relative, so any GitHub Pages sub-path works) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6B1D2B" />
+  <meta name="application-name" content="MyGWA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MyGWA" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVDNW2K0K7"></script>
   <script>
@@ -1170,6 +1180,57 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
 #sb [data-go="notif"][data-n]::after{top:14px;right:14px}
 #rpAbout{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;margin:8px 0;opacity:.75}
 </style>
+<style id="mygwa-notif-ui">
+/* ===== Notifications page ===== */
+.nt-head{margin-bottom:16px}
+.an .nt-head h2{margin-bottom:2px}
+.nt-sub{font-size:14px;color:var(--gc-muted,#7a6068)}
+.nt-sub b{color:var(--gc-name,#6b1d2b);font-weight:800}
+.nt-list{display:flex;flex-direction:column;gap:12px}
+.nt-card{position:relative;display:flex;gap:14px;padding:16px;border:1px solid var(--gc-line,#ecdde0);border-radius:18px;background:var(--gc-card,#fff);overflow-wrap:anywhere}
+.nt-card[data-new]{border-color:#e0b13a;box-shadow:0 0 0 3px rgba(224,177,58,.18)}
+.nt-ic{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--gc-soft,#f5e8ea);color:#762333}
+.nt-ic svg{width:21px;height:21px}
+.nt-card[data-p="Urgent"] .nt-ic{background:#d0213f;color:#fff}
+.nt-card[data-p="Important"] .nt-ic{background:#fbe7a8;color:#5a3d00}
+.nt-card[data-kind="reply"] .nt-ic{background:#762333;color:#fde9a8}
+.nt-body{min-width:0;flex:1}
+.nt-top{display:flex;align-items:flex-start;gap:8px}
+.an .nt-title{margin:0;flex:1;font:800 16px/1.3 Georgia,serif;color:var(--gc-name,#6b1d2b)}
+.nt-new{flex:none;font-size:11px;font-weight:800;line-height:1;padding:4px 9px;border-radius:999px;background:#e0243f;color:#fff}
+.nt-msg{margin:6px 0 0;white-space:pre-wrap;font-size:14.5px;line-height:1.55;color:var(--gc-ink,#2b1a20)}
+.nt-quote{margin:10px 0 0;padding:8px 12px;border-left:3px solid #e0b13a;border-radius:0 10px 10px 0;background:var(--gc-soft,#f5e8ea);font-size:13px;color:var(--gc-muted,#7a6068)}
+.nt-quote small{display:block;margin-bottom:2px;font-weight:700}
+.nt-quote span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.nt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:12.5px;color:var(--gc-muted,#7a6068)}
+.nt-chip{font-weight:800;padding:2px 10px;border-radius:999px;background:var(--gc-soft,#f5e8ea);color:var(--gc-name,#6b1d2b)}
+.nt-card[data-p="Urgent"] .nt-chip{background:#fde3e8;color:#a3122b}
+.nt-card[data-p="Important"] .nt-chip{background:#fbe7a8;color:#5a3d00}
+html[data-theme="dark"] .nt-ic{color:#f0b8c6}
+html[data-theme="dark"] .nt-card[data-p="Urgent"] .nt-chip{background:#4a1520;color:#ffb3c0}
+html[data-theme="dark"] .nt-card[data-p="Important"] .nt-chip,html[data-theme="dark"] .nt-card[data-p="Important"] .nt-ic{background:#3a2a0c;color:#ffe7a0}
+html[data-theme="dark"] .nt-card[data-kind="reply"] .nt-ic{background:#a63a50;color:#fff}
+.an-empty{border-style:solid;border-width:1px;border-color:var(--gc-line,#ecdde0);background:var(--gc-card,#fff)}
+.an-bell{width:72px;height:72px;font-size:0;animation:none!important;background:var(--gc-soft,#f5e8ea);color:#762333}
+.an-bell svg{width:34px;height:34px}
+@media(max-width:380px){.nt-card{padding:14px;gap:11px}.nt-ic{flex-basis:38px;width:38px;height:38px}}
+
+/* ===== Unread badge on the sidebar (menu) icon and the Notifications menu item ===== */
+.sb-open[data-n]::after{top:-6px;right:-6px;min-width:20px;height:20px;line-height:20px;box-shadow:0 0 0 2px #6b1d2b,0 4px 10px -2px rgba(224,36,63,.65);animation:ntPop .35s cubic-bezier(.22,1,.36,1)}
+#sb [data-go="notif"]{display:flex!important;align-items:center;gap:10px}
+#sb [data-go="notif"][data-n]::after{position:static;margin-left:auto;top:auto;right:auto;animation:ntPop .35s cubic-bezier(.22,1,.36,1)}
+@keyframes ntPop{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sb-open[data-n]::after,#sb [data-go="notif"][data-n]::after{animation:none}}
+
+/* ===== Moderator account: no "Send feedback" buttons (the moderator reads feedback, not sends it) ===== */
+body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-footer-link{display:none!important}
+
+/* ===== Install / offline helpers ===== */
+#pwaToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:99998;max-width:min(92vw,420px);padding:12px 16px;border-radius:14px;background:#4a121c;color:#fff;font:600 13.5px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#pwaToast.on{opacity:1;transform:translate(-50%,0)}
+#pwaOffline{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:99997;transform:translateX(-50%);max-width:92vw;padding:7px 14px;border-radius:999px;background:#2b1a20;color:#fff;font:600 12.5px/1.3 system-ui,sans-serif;display:none;box-shadow:0 6px 20px -6px rgba(0,0,0,.5)}
+#pwaOffline.on{display:block}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
@@ -1521,8 +1582,9 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
       <div class="fw-row"><button type="button" class="fw-btn alt" data-close>Close</button><button type="button" id="fwReport" class="fw-btn alt">Report</button><button type="button" id="fwDel" class="fw-btn" hidden>Delete</button><button type="button" id="fwDismiss" class="fw-btn alt" hidden>Dismiss reports</button></div>
     </dialog>
 
-    <section id="tabNotif" class="tab-panel hidden an"><h2>Notifications</h2>
-      <div id="anReplies"></div><div id="anFeed" role="status">Loading…</div></section>
+    <section id="tabNotif" class="tab-panel hidden an">
+      <div class="nt-head"><h2>Notifications</h2><p class="nt-sub" id="ntSub" aria-live="polite">Loading…</p></div>
+      <div id="anReplies" class="nt-list"></div><div id="anFeed" class="nt-list" role="status">Loading…</div></section>
     <section id="tabAnnounce" class="tab-panel hidden an"><h2>Manage Announcements</h2>
       <div class="an-box" id="anForm">
         <label>Title<input id="anTitle" maxlength="100"></label>
@@ -1542,6 +1604,7 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
       <button type="button" data-go="dashboard">Home</button>
       <button type="button" data-go="notif">Notifications</button>
       <button type="button" id="sbTheme">Dark theme</button>
+      <button type="button" id="sbInstall" hidden>Install app</button>
             <button type="button" data-go="announce" id="sbAnn" hidden>Manage Announcements</button>
     </dialog>
 
@@ -5343,7 +5406,14 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
         const n = new Notification("MyGWA Global Chat", { body: (m.name + ": " + m.text).replace(/\s+/g, " ").slice(0, 140), tag: "mygwa-chat" });
         n.onclick = () => { try { window.focus(); if (typeof window.switchTab === "function") window.switchTab("chat"); } catch (e) {} n.close(); };
         setTimeout(() => { try { n.close(); } catch (e) {} }, 8000);
-      } catch (e) { /* e.g. Android Chrome only allows notifications from a service worker — safe to ignore */ }
+      } catch (e) {
+        // Android Chrome only allows notifications through a service worker
+        try {
+          const icon = new URL("icons/icon-192.png", location.href).href;
+          navigator.serviceWorker && navigator.serviceWorker.ready.then(r => r.showNotification("MyGWA Global Chat", {
+            body: (m.name + ": " + m.text).replace(/\s+/g, " ").slice(0, 140), tag: "mygwa-chat", icon, badge: icon, data: { tab: "chat" } })).catch(() => {});
+        } catch (e2) { /* ignore */ }
+      }
     }
     function appendNotifyControls(s) {
       const st = notifyState();
@@ -5885,7 +5955,7 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
         h("p", { class: "gc-sh-text", text: queued ? "You appear to be offline. Your feedback will be sent automatically when your connection returns." : "Your feedback was sent to the MyGWA team. We read every message." })),
       h("button", { type: "button", class: "gc-btn", text: "Done", onclick: closeFeedback }));
   }
-  function openFeedback() { ensureShell(); showForm(); wrap.classList.add("open"); }
+  function openFeedback() { if (document.body.classList.contains("is-mod")) return; ensureShell(); showForm(); wrap.classList.add("open"); }
   function closeFeedback() { if (wrap) wrap.classList.remove("open"); }
   window.openFeedback = openFeedback;
 </script>
@@ -5950,6 +6020,7 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
     stopDashboard();
     stopFeedback();
     access = Boolean(user && !user.isAnonymous && user.uid === MODERATOR_UID);
+    document.body.classList.toggle("is-mod", access);
     if (nav) nav.classList.toggle("hidden", !access);
     const panel = document.getElementById("tabModerator");
     if (!access) {
@@ -6326,15 +6397,59 @@ function card(a) {
   c.append(el("b", a.title), el("p", a.message), el("small", a.priority + ", until " + new Date(a.expiresAt).toLocaleString()));
   return c;
 }
+const ICON = {
+  Urgent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  Important: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>',
+  Normal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.3A8 8 0 1 1 21 12z"/><path d="M8.5 12h7"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'
+};
+// Which announcements this device has already opened (device-wide, no database rules needed)
+const SEEN_KEY = "mygwa_seen_announcements";
+let seenAnn = {}; const freshAnn = new Set();
+try { seenAnn = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch { seenAnn = {}; }
+const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenAnn)); } catch {} };
+const liveAnn = () => Object.entries(pub).filter(([, a]) => a && a.expiresAt > Date.now());
+const unseenAnn = ([id, a]) => !(seenAnn[id] >= (a.updatedAt || 1));
+function ago(ts) {
+  if (!ts) return "";
+  const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+  const d = Math.round(h / 24); if (d < 7) return d + (d === 1 ? " day ago" : " days ago");
+  return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+function noteCard({ kind, p, title, body, quote, metas, isNew }) {
+  const c = el("article", "", "nt-card"); c.dataset.kind = kind; c.dataset.p = p; if (isNew) c.dataset.new = "1";
+  const ic = el("div", "", "nt-ic"); ic.innerHTML = ICON[kind === "reply" ? "reply" : p] || ICON.Normal; ic.setAttribute("aria-hidden", "true");
+  const bd = el("div", "", "nt-body"), top = el("div", "", "nt-top");
+  top.append(el("h3", title, "nt-title"));
+  if (isNew) top.append(el("span", "New", "nt-new"));
+  bd.append(top, el("p", body, "nt-msg"));
+  if (quote) { const q = el("blockquote", "", "nt-quote"); q.append(el("small", "Your feedback"), el("span", quote)); bd.append(q); }
+  const meta = el("div", "", "nt-meta");
+  metas.filter(Boolean).forEach(([text, cls]) => meta.append(el("span", text, cls || "")));
+  bd.append(meta); c.append(ic, bd); return c;
+}
+function annCard([id, a]) {
+  return noteCard({ kind: "announcement", p: a.priority, title: a.title, body: a.message, isNew: freshAnn.has(id) || unseenAnn([id, a]),
+    metas: [[a.priority, "nt-chip"], a.updatedAt ? ["Posted " + ago(a.updatedAt)] : null,
+      ["Until " + new Date(a.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })]] });
+}
 function feed() {
-  const list = Object.values(pub).filter(a => a.expiresAt > Date.now())
-    .sort((a, b) => rank[b.priority] - rank[a.priority] || b.updatedAt - a.updatedAt);
-  $("anFeed").replaceChildren(...(list.length ? list.map(card) : (Object.keys(replies).length ? [] : [empty()])));
+  const list = liveAnn().sort((a, b) => rank[b[1].priority] - rank[a[1].priority] || b[1].updatedAt - a[1].updatedAt);
+  $("anFeed").replaceChildren(...(list.length ? list.map(annCard) : (Object.keys(replies).length ? [] : [empty()])));
+  const n = list.filter(e => freshAnn.has(e[0]) || unseenAnn(e)).length + Object.entries(replies).filter(([id, r]) => fresh.has(id) || !r.seen).length;
+  const total = list.length + Object.keys(replies).length;
+  const sub = $("ntSub");
+  if (sub) sub.replaceChildren(...(!total ? [document.createTextNode("Nothing here yet")]
+    : n ? [el("b", n + " new"), document.createTextNode(" of " + total + (total === 1 ? " notification" : " notifications"))]
+    : [document.createTextNode("You're all caught up")]));
 }
 function empty() {
-  const box = el("div", "", "an-empty"), bell = el("div", "🔔", "an-bell");
-  bell.setAttribute("aria-hidden", "true");
-  box.append(bell, el("b", "You’re all caught up!"), el("p", "No new announcements yet. New ones will show up here."));
+  const box = el("div", "", "an-empty"), bell = el("div", "", "an-bell");
+  bell.innerHTML = ICON.bell; bell.setAttribute("aria-hidden", "true");
+  box.append(bell, el("b", "You're all caught up"), el("p", "Announcements and replies to your feedback will appear here."));
   return box;
 }
 function read() {
@@ -6379,34 +6494,43 @@ $("anPublish").onclick = () => submit(true);
 $("anClear").onclick = () => fill(null);
 $("anPreview").onclick = () => { const a = read(); if (!a) return; $("anPrev").replaceChildren(card(a)); $("anPublish").disabled = false; };
 $("anForm").oninput = () => { $("anPublish").disabled = true; $("anPrev").replaceChildren(); };
-onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed(); }, () => { $("anFeed").textContent = "Announcements couldn’t load."; });
+onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed(); markSeen(); }, () => { $("anFeed").textContent = "Announcements couldn’t load."; });
 
 
 const onNotif = () => !$("tabNotif").classList.contains("hidden");
 const fresh = new Set();
-function showReplies() {
-  const list = Object.entries(replies).sort((a, b) => b[1].ts - a[1].ts);
-  const unseen = list.filter(([, r]) => !r.seen).length;
+function updateBadge() {
+  const n = Object.values(replies).filter(r => !r.seen).length + liveAnn().filter(unseenAnn).length;
   [document.querySelector(".sb-open"), document.querySelector('#sb [data-go="notif"]')].forEach(b => {
     if (!b) return;
-    if (unseen) b.dataset.n = unseen > 9 ? "9+" : unseen; else delete b.dataset.n;
+    if (n) b.dataset.n = n > 9 ? "9+" : n; else delete b.dataset.n;
   });
-  $("anReplies").replaceChildren(...list.map(([id, r]) => {
-    const c = el("article", "", "an-card"); c.dataset.p = "Important";
-    c.append(el("b", "Reply to your feedback" + (fresh.has(id) || !r.seen ? " (new)" : "")), el("p", r.text),
-      el("small", "You wrote: " + r.about + " · " + new Date(r.ts).toLocaleDateString()));
-    return c;
-  }));
+  const open = document.querySelector(".sb-open");
+  if (open) open.setAttribute("aria-label", n ? "Open menu, " + n + " new notification" + (n === 1 ? "" : "s") : "Open menu");
+  try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch {}
+}
+function showReplies() {
+  const list = Object.entries(replies).sort((a, b) => b[1].ts - a[1].ts);
+  updateBadge();
+  $("anReplies").replaceChildren(...list.map(([id, r]) => noteCard({
+    kind: "reply", p: "Normal", title: "Reply from the MyGWA team", body: r.text, quote: r.about, isNew: fresh.has(id) || !r.seen,
+    metas: [["Replied " + ago(r.ts)]] })));
 }
 function markSeen() {
-  const uid = window.mygwaFirebaseUser?.uid; if (!uid || !onNotif()) return;
-  Object.entries(replies).forEach(([id, r]) => {
+  if (!onNotif()) { updateBadge(); return; }
+  let changed = false;
+  liveAnn().forEach(e => { if (unseenAnn(e)) { freshAnn.add(e[0]); seenAnn[e[0]] = e[1].updatedAt || 1; changed = true; } });
+  if (changed) saveSeen();
+  const uid = window.mygwaFirebaseUser?.uid;
+  if (uid) Object.entries(replies).forEach(([id, r]) => {
     if (r.seen) return;
     fresh.add(id);
     set(child(root, `feedbackReplies/${uid}/${id}/seen`), true).catch(e => console.warn("Reply not marked seen:", e));
   });
+  updateBadge();
 }
-window.mygwaFeed = () => { fresh.clear(); feed(); showReplies(); markSeen(); };
+window.mygwaFeed = () => { fresh.clear(); freshAnn.clear(); feed(); showReplies(); markSeen(); };
+setInterval(() => { feed(); updateBadge(); }, 60000);   // announcements expire while the app is open
 window.mygwaReply = async item => {
   target = item;
   $("rpAbout").textContent = item.message; $("rpText").value = ""; $("rpNote").textContent = "";
@@ -6428,7 +6552,7 @@ $("rpSend").onclick = async () => {
 };
 async function onAuth(u) {
   const turn = ++seq;
-  stops.forEach(f => f()); stops = []; mod = false; all = {}; replies = {}; fresh.clear(); showReplies(); feed(); $("rp").close();
+  stops.forEach(f => f()); stops = []; mod = false; all = {}; replies = {}; fresh.clear(); showReplies(); feed(); updateBadge(); $("rp").close();
   if (u) stops.push(onValue(child(root, "feedbackReplies/" + u.uid), s => { if (turn !== seq) return; replies = s.val() || {}; showReplies(); feed(); markSeen(); }, () => {}));
   $("sbAnn").hidden = true; manage(); fill(null);
   if (u && !u.isAnonymous) {
@@ -6456,6 +6580,50 @@ onAuth(window.mygwaFirebaseUser || null);
     if (go) { window.switchTab(go); if (go === 'notif') window.mygwaFeed?.(); }
     sb.close();
   };
+})();
+</script>
+<script>
+/* MyGWA PWA: service worker, install button, offline notice */
+(function () {
+  var toastEl;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.id = 'pwaToast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('on'); }, 5500);
+  }
+  // --- Service worker (relative path: works under https://USER.github.io/REPO/) ---
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        var check = function () { reg.update().catch(function () {}); };
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+        setInterval(check, 30 * 60 * 1000);
+      }).catch(function (err) { console.warn('MyGWA service worker not registered:', err); });
+    });
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'mygwa-open-tab' && typeof window.switchTab === 'function') window.switchTab(e.data.tab || 'chat');
+    });
+  }
+  // --- Install button in the side menu ---
+  var deferred = null, btn;
+  var standalone = function () { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true; };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { deferred = null; if (btn) btn.hidden = true; toast('MyGWA was added to your home screen.'); });
+  document.addEventListener('DOMContentLoaded', function () {
+    btn = document.getElementById('sbInstall');
+    if (!btn) return;
+    btn.hidden = standalone();
+    btn.addEventListener('click', function () {
+      if (deferred) { var p = deferred; deferred = null; p.prompt(); return; }
+      toast('Open your browser menu (⋮) and tap “Install app” or “Add to Home screen”.');
+    });
+  });
+  // --- Offline notice ---
+  var pill = document.createElement('div'); pill.id = 'pwaOffline'; pill.setAttribute('role', 'status');
+  pill.textContent = 'You’re offline. Some features need a connection.';
+  var sync = function () { pill.classList.toggle('on', !navigator.onLine); };
+  window.addEventListener('online', sync); window.addEventListener('offline', sync);
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(pill); sync(); });
 })();
 </script>
 </body>
