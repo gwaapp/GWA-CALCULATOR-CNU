@@ -1257,6 +1257,9 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
 .lb-home-title{font-size:13px;font-weight:700}.lb-home-rank{font-size:28px;font-weight:800;color:var(--lb-main);line-height:1.2;font-variant-numeric:tabular-nums}
 .lb-home-hint,.lb-note,.lb-bar p{font-size:12px;color:var(--lb-sub,#8a727b)}
 .lb-join p{flex:1;min-width:180px;font-size:13px}
+#lbForm{display:flex;flex-wrap:wrap;gap:8px;width:100%}#lbForm[hidden],#lbRename[hidden]{display:none}
+#lbNick{flex:1;min-width:150px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--lb-line);background:var(--lb-bg);color:var(--lb-text);font-size:16px}
+#lbNickNote{flex-basis:100%;color:var(--lb-main)}
 .lb-btn{background:#8a1730;color:#fff;border-radius:999px;padding:0 16px;min-height:40px;font-size:13px;font-weight:700}
 .lb-btn[hidden],.lb-join[hidden]{display:none}.lb-quiet{background:transparent;color:inherit;border:1px solid currentColor}
 .lb-btn:focus-visible{outline:3px solid #f6c744;outline-offset:2px}
@@ -1665,12 +1668,14 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
     <section id="tabLeaderboard" class="tab-panel hidden space-y-4">
       <div class="lb-hero"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
         <div><h2>GWA Leaderboard</h2><p>See where your cumulative GWA stands. The closer to 1.0000, the higher you climb.</p></div></div>
-      <div id="lbJoin" class="lb-join" hidden><p><b>You’re not on the board yet.</b> Sign in with Google to be included. Guests can look, but aren’t ranked.</p>
-        <button type="button" class="lb-btn" onclick="window.mygwaLeaderboardSignIn&&window.mygwaLeaderboardSignIn()">Sign in to join</button></div>
+      <div id="lbJoin" class="lb-join" hidden><p><b>You’re not on the board yet.</b> <span id="lbJoinText">Sign in with Google and set a Global Chat nickname to be ranked.</span></p>
+        <button id="lbJoinBtn" type="button" class="lb-btn" onclick="window.mygwaLeaderboardAction&&window.mygwaLeaderboardAction()">Sign in to join</button>
+        <form id="lbForm" hidden><input id="lbNick" maxlength="20" autocomplete="off" aria-label="Leaderboard nickname" placeholder="Leaderboard nickname"><button type="submit" class="lb-btn">Save</button><p id="lbNickNote" role="alert"></p></form></div>
+      <button id="lbRename" type="button" class="lb-btn lb-quiet" hidden>Change leaderboard nickname</button>
       <div class="lb-bar"><p id="gwaLeaderboardStatus" role="status" aria-live="polite">Loading rankings…</p>
         <button type="button" class="lb-btn lb-quiet" onclick="window.mygwaLeaderboardRefresh&&window.mygwaLeaderboardRefresh()">Refresh</button></div>
       <ol id="gwaLeaderboardRows" class="lb-list" aria-label="Rankings"></ol>
-      <p class="lb-note">Signing in adds you automatically once you have a graded subject. Others see your GWA with your Global Chat nickname, or an anonymous ID if you haven’t set one. Your email is never shown. GWAs come from grades each student enters and aren’t verified by any school.</p>
+      <p class="lb-note">You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname and your GWA. GWAs come from grades each student enters and aren’t verified by any school.</p>
     </section>
 
     <section id="tabModerator" class="tab-panel hidden space-y-6">
@@ -3666,7 +3671,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
             <p id="dashLeaderboardRank" class="lb-home-rank">—</p>
             <p id="dashLeaderboardHint" class="lb-home-hint">Loading rankings…</p></div>
           <button id="dashLeaderboardSignIn" type="button" class="lb-btn" hidden onclick="window.mygwaLeaderboardSignIn&&window.mygwaLeaderboardSignIn()">Sign in</button>
-          <button id="dashLeaderboardView" type="button" class="lb-btn" onclick="switchTab('leaderboard')">View board</button></div>
+          <button id="dashLeaderboardView" type="button" class="lb-btn" onclick="window.mygwaLeaderboardAction&&window.mygwaLeaderboardAction()">View board</button></div>
         <div class="chips">
           <button class="chip gold" onclick="exportToPDF()">Academic report (PDF)</button>
           <button class="chip" onclick="document.getElementById('prospectusInput').click()">Upload prospectus</button>
@@ -6967,30 +6972,31 @@ onAuth(window.mygwaFirebaseUser || null);
 <!-- Google-account GWA leaderboard (Firebase Realtime Database) -->
 <script type="module">
   import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getDatabase, ref, set, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  import { getDatabase, ref, set, get, push, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
   const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app");
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const nodes = new Map();
-  let user = null, rows = {}, loaded = false, failed = false, problem = '', timer = null, nickname = null, stopName = null;
+  let user = null, rows = {}, loaded = false, failed = false, problem = '', timer = null, nickname = null, stopName = null, myKey = null, editing = false;
   const signedIn = () => !!(user && !user.isAnonymous);
 
   function ranked() {
     const list = Object.entries(rows)
-      .map(([uid, v]) => ({ uid, gwa: Number(v?.gwa), name: v?.label || 'Student-' + uid.slice(-5).toUpperCase() }))
-      .filter((e) => e.gwa >= 1 && e.gwa <= 5)
+      .map(([uid, v]) => ({ uid, gwa: Number(v?.gwa), name: v?.label || '' }))
+      .filter((e) => e.uid.length === 20 && e.gwa >= 1 && e.gwa <= 5 && e.name)
       .sort((a, b) => a.gwa - b.gwa || a.uid.localeCompare(b.uid));
     list.forEach((e, i) => { e.rank = i && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
     return list;
   }
 
   function renderHome(list) {
-    const me = signedIn() ? list.find((e) => e.uid === user.uid) : null;
+    const me = signedIn() ? list.find((e) => e.uid === myKey) : null;
     let rank = '—', hint;
     if (!signedIn()) { rank = 'Not ranked'; hint = 'Sign in with Google to be included.'; }
     else if (failed) hint = 'Rankings couldn’t load. Check your connection.';
     else if (problem) hint = problem;
     else if (!loaded) hint = 'Loading rankings…';
+    else if (nickname === '') { rank = 'Not ranked'; hint = 'Choose a leaderboard nickname to be included.'; }
     else if (!me) hint = 'Add a grade and save to get your rank.';
     else {
       rank = '#' + me.rank;
@@ -7001,7 +7007,10 @@ onAuth(window.mygwaFirebaseUser || null);
     if ($('dashLeaderboardRank')) $('dashLeaderboardRank').textContent = rank;
     if ($('dashLeaderboardHint')) $('dashLeaderboardHint').textContent = hint;
     if ($('dashLeaderboardSignIn')) $('dashLeaderboardSignIn').hidden = signedIn();
-    if ($('dashLeaderboardView')) $('dashLeaderboardView').hidden = !signedIn();
+    if ($('dashLeaderboardView')) {
+      $('dashLeaderboardView').hidden = !signedIn();
+      $('dashLeaderboardView').textContent = nickname === '' ? 'Set nickname' : 'View board';
+    }
   }
 
   // Rows keep their element between updates, so a rank change glides to its new spot.
@@ -7009,7 +7018,7 @@ onAuth(window.mygwaFirebaseUser || null);
     const box = $('gwaLeaderboardRows');
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
-    const shown = list.filter((e, i) => i < 50 || e.uid === user?.uid);
+    const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
     const keep = new Set(shown.map((e) => e.uid));
     nodes.forEach((el, uid) => { if (!keep.has(uid)) nodes.delete(uid); });
     const items = shown.map((e, i) => {
@@ -7019,7 +7028,7 @@ onAuth(window.mygwaFirebaseUser || null);
         ['lb-pos', 'lb-name', 'lb-gwa'].forEach((c) => { const span = document.createElement('span'); span.className = c; li.append(span); });
         nodes.set(e.uid, li);
       }
-      const mine = signedIn() && e.uid === user.uid;
+      const mine = signedIn() && e.uid === myKey;
       li.className = (i < 3 ? `pod p${i + 1}` : '') + (mine ? ' me' : '');
       li.children[0].textContent = e.rank;
       li.children[1].textContent = e.name + (mine ? ' (you)' : '');
@@ -7028,7 +7037,7 @@ onAuth(window.mygwaFirebaseUser || null);
     });
     if (!items.length) {
       const li = document.createElement('li'); li.className = 'lb-empty';
-      li.textContent = failed ? 'Rankings couldn’t load. Refresh the page to try again.' : !loaded ? 'Loading rankings…' : 'No one is ranked yet. Sign in, add a grade and take first place.';
+      li.textContent = failed ? 'Rankings couldn’t load. Refresh the page to try again.' : !loaded ? 'Loading rankings…' : 'No one is ranked yet. Choose a nickname, add a grade and take first place.';
       items.push(li);
     }
     box.replaceChildren(...items);
@@ -7051,7 +7060,15 @@ onAuth(window.mygwaFirebaseUser || null);
     const list = ranked();
     renderHome(list);
     renderBoard(list);
-    if ($('lbJoin')) $('lbJoin').hidden = signedIn();
+    if ($('lbJoin')) {
+      const needName = signedIn() && nickname === '';
+      const form = signedIn() && nickname !== null && (needName || editing);
+      $('lbJoin').hidden = signedIn() && !form;
+      $('lbForm').hidden = !form;
+      $('lbJoinBtn').hidden = signedIn();
+      $('lbJoinText').textContent = form ? 'Pick a nickname just for the leaderboard. Use one your classmates won’t recognise, different from your chat name.' : 'Sign in with Google and choose a leaderboard nickname to be ranked. Guests can look, but aren’t included.';
+      $('lbRename').hidden = !(signedIn() && nickname) || editing;
+    }
     if ($('gwaLeaderboardStatus')) $('gwaLeaderboardStatus').textContent =
       failed ? 'Rankings couldn’t load.' : problem || (!loaded ? 'Loading rankings…' : `${list.length} student${list.length === 1 ? '' : 's'} ranked`);
   }
@@ -7061,10 +7078,12 @@ onAuth(window.mygwaFirebaseUser || null);
     if (!signedIn() || window.mygwaCloudReadyUid !== user.uid || nickname === null) return;
     const uid = user.uid, gwa = window.__mygwaBoardGwa?.();
     if (gwa === undefined) return;
-    const entry = ref(db, 'gwaLeaderboard/' + uid);
     try {
-      if (gwa !== null) await set(entry, { gwa: Number(gwa.toFixed(4)), label: nickname || 'Student-' + uid.slice(-5).toUpperCase(), updatedAt: serverTimestamp() });
-      else if (allowRemove && rows[uid]) await remove(entry);
+      if (rows[uid]) await remove(ref(db, 'gwaLeaderboard/' + uid)); // old entry stored under the account ID
+      if (!nickname || !myKey) return;
+      const entry = ref(db, 'gwaLeaderboard/' + myKey);
+      if (gwa !== null) await set(entry, { gwa: Number(gwa.toFixed(4)), label: nickname, updatedAt: serverTimestamp() });
+      else if (allowRemove && rows[myKey]) await remove(entry);
       problem = '';
     } catch (err) {
       console.error('MyGWA leaderboard publish failed:', err);
@@ -7078,12 +7097,12 @@ onAuth(window.mygwaFirebaseUser || null);
     (err) => { failed = true; console.error('MyGWA leaderboard read failed:', err); render(); });
 
   function setUser(next) {
-    user = next || null; problem = ''; nickname = null;
+    user = next || null; problem = ''; nickname = null; myKey = null; editing = false;
     if (stopName) { stopName(); stopName = null; }
-    // Follow the Global Chat nickname, so a new or changed one shows on the board.
-    if (signedIn()) stopName = onValue(ref(db, 'globalChat/profiles/' + user.uid + '/nickname'),
-      (snap) => { nickname = snap.val() || ''; schedule(false); },
-      () => { nickname = ''; schedule(false); });
+    // Private record: this account's board nickname and random entry ID.
+    if (signedIn()) stopName = onValue(ref(db, 'gwaProfiles/' + user.uid),
+      (snap) => { nickname = snap.val()?.nickname || ''; myKey = snap.val()?.key || null; render(); schedule(false); },
+      () => { problem = 'Your nickname couldn’t load. Refresh the page.'; render(); });
     render();
   }
   window.addEventListener('mygwa-auth-state', (e) => setUser(e.detail?.user));
@@ -7091,6 +7110,29 @@ onAuth(window.mygwaFirebaseUser || null);
   window.addEventListener('mygwa-local-state-saved', () => schedule(true));
   window.mygwaLeaderboardRefresh = () => { render(); schedule(false); };
   window.mygwaLeaderboardOpen = () => { nodes.clear(); render(); };
+  window.mygwaLeaderboardAction = () => {
+    if (!signedIn()) window.mygwaLeaderboardSignIn();
+    else { window.switchTab('leaderboard'); if (nickname === '') $('lbNick')?.focus(); }
+  };
+  async function saveNickname(event) {
+    event.preventDefault();
+    if (!signedIn() || nickname === null) return;
+    const uid = user.uid, name = $('lbNick').value.trim(), note = $('lbNickNote');
+    if (!/^[A-Za-z0-9 _.-]{2,20}$/.test(name)) { note.textContent = 'Use 2 to 20 letters, numbers, spaces, dots, dashes or underscores.'; return; }
+    try {
+      const chat = (await get(ref(db, 'globalChat/profiles/' + uid + '/nickname'))).val();
+      if (chat && chat.toLowerCase() === name.toLowerCase()) { note.textContent = 'That’s your chat name. Choose a different one.'; return; }
+      let key = myKey;
+      if (!key) { key = push(ref(db, 'gwaOwners')).key; await set(ref(db, 'gwaOwners/' + key), uid); }
+      editing = false; note.textContent = '';
+      await set(ref(db, 'gwaProfiles/' + uid), { nickname: name, key });
+    } catch (err) {
+      console.error('MyGWA nickname save failed:', err);
+      note.textContent = 'Couldn’t save the nickname. Check your connection and try again.';
+    }
+  }
+  $('lbForm')?.addEventListener('submit', saveNickname);
+  $('lbRename')?.addEventListener('click', () => { editing = true; $('lbNick').value = nickname; render(); $('lbNick').focus(); });
   window.mygwaLeaderboardSignIn = () => {
     const btn = $('mygwaGoogleSignIn');
     if (btn && !btn.disabled) btn.click();
