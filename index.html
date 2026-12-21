@@ -1249,6 +1249,37 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 #pwaOffline{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:99997;transform:translateX(-50%);max-width:92vw;padding:7px 14px;border-radius:999px;background:#2b1a20;color:#fff;font:600 12.5px/1.3 system-ui,sans-serif;display:none;box-shadow:0 6px 20px -6px rgba(0,0,0,.5)}
 #pwaOffline.on{display:block}
 </style>
+<style id="mygwa-leaderboard-css">
+.lb-home,.lb-hero,.lb-join,.lb-list li{--lb-bg:#fff;--lb-line:#f3d9df;--lb-text:#2b1a20;--lb-sub:#6b5560;--lb-main:#6e0f24}
+html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-line:#4a2a33;--lb-text:#f6e9ec;--lb-sub:#d2bcc2;--lb-main:#ffd9df}
+.lb-home,.lb-join{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--lb-bg);border:1px solid var(--lb-line);border-radius:18px;padding:14px 16px;color:var(--lb-text)}
+.lb-home .lb-cup{width:48px;height:48px}.lb-home-text{flex:1;min-width:140px}
+.lb-home-title{font-size:13px;font-weight:700}.lb-home-rank{font-size:28px;font-weight:800;color:var(--lb-main);line-height:1.2;font-variant-numeric:tabular-nums}
+.lb-home-hint,.lb-note,.lb-bar p{font-size:12px;color:var(--lb-sub,#8a727b)}
+.lb-join p{flex:1;min-width:180px;font-size:13px}
+.lb-btn{background:#8a1730;color:#fff;border-radius:999px;padding:0 16px;min-height:40px;font-size:13px;font-weight:700}
+.lb-btn[hidden],.lb-join[hidden]{display:none}.lb-quiet{background:transparent;color:inherit;border:1px solid currentColor}
+.lb-btn:focus-visible{outline:3px solid #f6c744;outline-offset:2px}
+.lb-hero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:24px;color:#fff;background:linear-gradient(130deg,#5c0b1e,#9b1c37 70%,#b8771f)}
+.lb-hero h2{font-size:23px;font-weight:800}.lb-hero p{font-size:13px;color:#ffeccc;margin-top:4px}
+.lb-hero .lb-cup{width:80px;height:80px;animation:lbFloat 3.5s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.lb-cup{flex:none}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;list-style:none;padding:0}
+.lb-list li{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--lb-bg);border:1px solid var(--lb-line);color:var(--lb-text)}
+.lb-list li.me{border:2px solid #e0a82a}
+.lb-pos{min-width:30px;font-weight:800;color:var(--lb-main)}.lb-name{flex:1;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.lb-gwa{font-weight:800;font-variant-numeric:tabular-nums;color:var(--lb-main)}
+.lb-list li.pod{grid-row:1;flex-direction:column;justify-content:flex-start;gap:4px;text-align:center;padding:12px 6px;border-top-width:5px}
+.lb-list li.p1{grid-column:2;min-height:172px;border-top-color:#e8b023}
+.lb-list li.p2{grid-column:1;min-height:148px;border-top-color:#a9b2bd}
+.lb-list li.p3{grid-column:3;min-height:132px;border-top-color:#b9773f}
+.lb-list li.pod .lb-name{flex:none;font-size:11px}.lb-list li.pod .lb-pos{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e8b023;color:#3a2600}
+.lb-list li.p2 .lb-pos{background:#c6ced8}.lb-list li.p3 .lb-pos{background:#d99a62}
+.lb-list li.lb-empty{justify-content:center;font-size:13px}
+@keyframes lbFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.lb-hero .lb-cup{animation:none}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
@@ -1341,9 +1372,11 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="rounded-2xl p-5 text-white shadow-sm bg-gradient-to-br from-maroon-800 to-maroon-900">
-          <p class="text-xs uppercase tracking-wider text-rose-200 font-bold">Cumulative GWA</p>
-          <p id="dashGwa" class="text-3xl font-extrabold tabular-nums mt-2">—</p>
-          <p id="dashStanding" class="text-xs text-gold-100 mt-2">No grades recorded yet</p>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0"><p class="text-xs uppercase tracking-wider text-rose-200 font-bold">Cumulative GWA</p>
+              <p id="dashGwa" class="text-3xl font-extrabold tabular-nums mt-2">—</p>
+              <p id="dashStanding" class="text-xs text-gold-100 mt-2">No grades recorded yet</p></div>
+          </div>
         </div>
         <div class="rounded-2xl p-5 bg-white border border-blush-100 shadow-sm">
           <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Graded Units</p>
@@ -1622,11 +1655,23 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       <div class="fw-row"><button type="button" class="fw-btn alt" id="rpClose">Close</button><button type="button" class="fw-btn" id="rpSend">Send reply</button></div></dialog>
     <dialog id="sb" aria-label="Menu">
       <button type="button" data-go="dashboard">Home</button>
+      <button type="button" data-go="leaderboard">Leaderboard</button>
       <button type="button" data-go="notif">Notifications</button>
       <button type="button" id="sbTheme">Dark theme</button>
       <button type="button" id="sbInstall" hidden>Install app</button>
             <button type="button" data-go="announce" id="sbAnn" hidden>Manage Announcements</button>
     </dialog>
+
+    <section id="tabLeaderboard" class="tab-panel hidden space-y-4">
+      <div class="lb-hero"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
+        <div><h2>GWA Leaderboard</h2><p>See where your cumulative GWA stands. The closer to 1.0000, the higher you climb.</p></div></div>
+      <div id="lbJoin" class="lb-join" hidden><p><b>You’re not on the board yet.</b> Sign in with Google to be included. Guests can look, but aren’t ranked.</p>
+        <button type="button" class="lb-btn" onclick="window.mygwaLeaderboardSignIn&&window.mygwaLeaderboardSignIn()">Sign in to join</button></div>
+      <div class="lb-bar"><p id="gwaLeaderboardStatus" role="status" aria-live="polite">Loading rankings…</p>
+        <button type="button" class="lb-btn lb-quiet" onclick="window.mygwaLeaderboardRefresh&&window.mygwaLeaderboardRefresh()">Refresh</button></div>
+      <ol id="gwaLeaderboardRows" class="lb-list" aria-label="Rankings"></ol>
+      <p class="lb-note">Signing in adds you automatically once you have a graded subject. Others see your GWA with your Global Chat nickname, or an anonymous ID if you haven’t set one. Your email is never shown. GWAs come from grades each student enters and aren’t verified by any school.</p>
+    </section>
 
     <section id="tabModerator" class="tab-panel hidden space-y-6">
       <div>
@@ -1856,6 +1901,16 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
     // Bridge between the local-first tracker and the separate Firebase sync module.
     window.__mygwaExportState = () => JSON.parse(JSON.stringify(window.__committed || state));
+    // Leaderboard GWA: same row rules as the rest of the app, saved data only.
+    window.__mygwaBoardGwa = () => {
+      const saved = window.__committed || state;
+      let units = 0, weighted = 0;
+      allDefs().forEach((d) => (saved[d.id]?.rows || []).forEach((r) => {
+        const e = evaluateRow(r);
+        if (e.counted) { units += e.units; weighted += e.units * e.grade; }
+      }));
+      return units > 0 ? weighted / units : null;
+    };
     window.__mygwaApplyCloudState = (incoming) => {
       if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return false;
       const next = {};
@@ -2075,6 +2130,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         dashboard: ['tabDashboard', 'tabBtnDashboard'],
         input: ['tabInput', 'tabBtnInput'],
         summary: ['tabSummary', 'tabBtnSummary'],
+        leaderboard: ['tabLeaderboard', 'tabBtnLeaderboard'],
         chat: ['tabChat', 'tabBtnChat'],
         wall: ['tabWall', 'tabBtnWall'],
         moderator: ['tabModerator', 'tabBtnModerator'],
@@ -2091,6 +2147,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       else if (window.homeLeave) window.homeLeave();
       if (tab === 'summary') renderSummary();
       if (tab === 'wall') window.mygwaWallOpen?.();
+      if (tab === 'leaderboard') window.mygwaLeaderboardOpen?.();
       const hd = document.querySelector('body>header');
       if (hd && tab === 'chat') hd.style.setProperty('--hh', hd.offsetHeight + 'px');
       if (tab === 'moderator') window.mygwaRefreshModerator?.();
@@ -3604,6 +3661,12 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
             <div class="text-center"><p id="dashSemesters" class="text-xl font-extrabold tabular-nums">0</p><p class="text-[11px] text-rose-100/80">Semesters</p></div>
             <div class="text-right"><p id="dashSubjects" class="text-xl font-extrabold tabular-nums">0</p><p class="text-[11px] text-rose-100/80">Subjects</p></div></div>
           <span id="dashSubjectNote" class="hidden"></span><span id="dashProgressLabel" class="hidden"></span></div></div>
+        <div class="lb-home"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
+          <div class="lb-home-text"><p class="lb-home-title">Your leaderboard rank</p>
+            <p id="dashLeaderboardRank" class="lb-home-rank">—</p>
+            <p id="dashLeaderboardHint" class="lb-home-hint">Loading rankings…</p></div>
+          <button id="dashLeaderboardSignIn" type="button" class="lb-btn" hidden onclick="window.mygwaLeaderboardSignIn&&window.mygwaLeaderboardSignIn()">Sign in</button>
+          <button id="dashLeaderboardView" type="button" class="lb-btn" onclick="switchTab('leaderboard')">View board</button></div>
         <div class="chips">
           <button class="chip gold" onclick="exportToPDF()">Academic report (PDF)</button>
           <button class="chip" onclick="document.getElementById('prospectusInput').click()">Upload prospectus</button>
@@ -4986,6 +5049,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
     function stopSync() {
       activeUid = null;
       syncReady = false;
+      window.mygwaCloudReadyUid = null;
       if (unsubscribe) { unsubscribe(); unsubscribe = null; }
       clearTimeout(writeTimer);
     }
@@ -5017,12 +5081,14 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
         localStorage.setItem(OWNER_KEY, uid);
         syncReady = true;
+        window.mygwaCloudReadyUid = uid;
+        window.dispatchEvent(new CustomEvent("mygwa-cloud-data"));
         unsubscribe = onValue(userRef, snapshot => {
           if (!snapshot.exists() || activeUid !== uid) return;
           const remote = snapshot.val();
           const serialized = JSON.stringify(remote);
           if (serialized === lastAppliedJson) return;
-          if (window.__mygwaApplyCloudState(remote)) lastAppliedJson = serialized;
+          if (window.__mygwaApplyCloudState(remote)) { lastAppliedJson = serialized; window.dispatchEvent(new CustomEvent("mygwa-cloud-data")); }
           else console.warn("MyGWA: ignored cloud data with an unexpected format.");
         }, error => {
           console.error("MyGWA cloud sync listener failed:", error);
@@ -6325,7 +6391,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
 <script>
 (() => {
-  const CURRENT_BUILD_VERSION = "1.2.4";
+  const CURRENT_BUILD_VERSION = "1.2.5";
   const VERSION_FILE = "./version.json";
   const POLL_INTERVAL_MS = 120000;
   let updateAvailable = false;
@@ -6897,5 +6963,140 @@ onAuth(window.mygwaFirebaseUser || null);
   document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(pill); sync(); });
 })();
 </script>
+
+<!-- Google-account GWA leaderboard (Firebase Realtime Database) -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getDatabase, ref, set, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app");
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const nodes = new Map();
+  let user = null, rows = {}, loaded = false, failed = false, problem = '', timer = null, nickname = null, stopName = null;
+  const signedIn = () => !!(user && !user.isAnonymous);
+
+  function ranked() {
+    const list = Object.entries(rows)
+      .map(([uid, v]) => ({ uid, gwa: Number(v?.gwa), name: v?.label || 'Student-' + uid.slice(-5).toUpperCase() }))
+      .filter((e) => e.gwa >= 1 && e.gwa <= 5)
+      .sort((a, b) => a.gwa - b.gwa || a.uid.localeCompare(b.uid));
+    list.forEach((e, i) => { e.rank = i && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
+    return list;
+  }
+
+  function renderHome(list) {
+    const me = signedIn() ? list.find((e) => e.uid === user.uid) : null;
+    let rank = '—', hint;
+    if (!signedIn()) { rank = 'Not ranked'; hint = 'Sign in with Google to be included.'; }
+    else if (failed) hint = 'Rankings couldn’t load. Check your connection.';
+    else if (problem) hint = problem;
+    else if (!loaded) hint = 'Loading rankings…';
+    else if (!me) hint = 'Add a grade and save to get your rank.';
+    else {
+      rank = '#' + me.rank;
+      const above = list.filter((e) => e.gwa < me.gwa).pop();
+      hint = above ? `Out of ${list.length}. The next place up is ${(me.gwa - above.gwa).toFixed(4)} ahead of you.`
+                   : `Out of ${list.length}. You’re at the top!`;
+    }
+    if ($('dashLeaderboardRank')) $('dashLeaderboardRank').textContent = rank;
+    if ($('dashLeaderboardHint')) $('dashLeaderboardHint').textContent = hint;
+    if ($('dashLeaderboardSignIn')) $('dashLeaderboardSignIn').hidden = signedIn();
+    if ($('dashLeaderboardView')) $('dashLeaderboardView').hidden = !signedIn();
+  }
+
+  // Rows keep their element between updates, so a rank change glides to its new spot.
+  function renderBoard(list) {
+    const box = $('gwaLeaderboardRows');
+    if (!box) return;
+    const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
+    const shown = list.filter((e, i) => i < 50 || e.uid === user?.uid);
+    const keep = new Set(shown.map((e) => e.uid));
+    nodes.forEach((el, uid) => { if (!keep.has(uid)) nodes.delete(uid); });
+    const items = shown.map((e, i) => {
+      let li = nodes.get(e.uid);
+      if (!li) {
+        li = document.createElement('li');
+        ['lb-pos', 'lb-name', 'lb-gwa'].forEach((c) => { const span = document.createElement('span'); span.className = c; li.append(span); });
+        nodes.set(e.uid, li);
+      }
+      const mine = signedIn() && e.uid === user.uid;
+      li.className = (i < 3 ? `pod p${i + 1}` : '') + (mine ? ' me' : '');
+      li.children[0].textContent = e.rank;
+      li.children[1].textContent = e.name + (mine ? ' (you)' : '');
+      li.children[2].textContent = e.gwa.toFixed(4);
+      return li;
+    });
+    if (!items.length) {
+      const li = document.createElement('li'); li.className = 'lb-empty';
+      li.textContent = failed ? 'Rankings couldn’t load. Refresh the page to try again.' : !loaded ? 'Loading rankings…' : 'No one is ranked yet. Sign in, add a grade and take first place.';
+      items.push(li);
+    }
+    box.replaceChildren(...items);
+    if (calm.matches || !box.offsetParent) return;
+    shown.forEach((e, i) => {
+      const li = nodes.get(e.uid), old = before.get(e.uid), now = li.getBoundingClientRect();
+      if (old && old.width) {
+        const x = old.left - now.left, y = old.top - now.top;
+        if (x || y) li.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
+      } else enter(li, i);
+    });
+  }
+  function enter(li, i) {
+    const delay = i < 3 ? [240, 420, 80][i] : 450 + Math.min(i - 3, 8) * 60;
+    li.animate([{ opacity: 0, transform: `translateY(${i < 3 ? 40 : 14}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 520, delay, easing: 'cubic-bezier(.34,1.4,.64,1)', fill: 'backwards' });
+  }
+
+  function render() {
+    const list = ranked();
+    renderHome(list);
+    renderBoard(list);
+    if ($('lbJoin')) $('lbJoin').hidden = signedIn();
+    if ($('gwaLeaderboardStatus')) $('gwaLeaderboardStatus').textContent =
+      failed ? 'Rankings couldn’t load.' : problem || (!loaded ? 'Loading rankings…' : `${list.length} student${list.length === 1 ? '' : 's'} ranked`);
+  }
+
+  // Publish only signed-in users, and only after their own cloud records have loaded.
+  async function publish(allowRemove) {
+    if (!signedIn() || window.mygwaCloudReadyUid !== user.uid || nickname === null) return;
+    const uid = user.uid, gwa = window.__mygwaBoardGwa?.();
+    if (gwa === undefined) return;
+    const entry = ref(db, 'gwaLeaderboard/' + uid);
+    try {
+      if (gwa !== null) await set(entry, { gwa: Number(gwa.toFixed(4)), label: nickname || 'Student-' + uid.slice(-5).toUpperCase(), updatedAt: serverTimestamp() });
+      else if (allowRemove && rows[uid]) await remove(entry);
+      problem = '';
+    } catch (err) {
+      console.error('MyGWA leaderboard publish failed:', err);
+      problem = 'Your GWA couldn’t be added. Sign out, sign in again, then tap Refresh.';
+    }
+    render();
+  }
+  function schedule(allowRemove) { clearTimeout(timer); timer = setTimeout(() => publish(allowRemove), 900); }
+
+  onValue(ref(db, 'gwaLeaderboard'), (snap) => { rows = snap.val() || {}; loaded = true; failed = false; render(); },
+    (err) => { failed = true; console.error('MyGWA leaderboard read failed:', err); render(); });
+
+  function setUser(next) {
+    user = next || null; problem = ''; nickname = null;
+    if (stopName) { stopName(); stopName = null; }
+    // Follow the Global Chat nickname, so a new or changed one shows on the board.
+    if (signedIn()) stopName = onValue(ref(db, 'globalChat/profiles/' + user.uid + '/nickname'),
+      (snap) => { nickname = snap.val() || ''; schedule(false); },
+      () => { nickname = ''; schedule(false); });
+    render();
+  }
+  window.addEventListener('mygwa-auth-state', (e) => setUser(e.detail?.user));
+  window.addEventListener('mygwa-cloud-data', () => schedule(false));
+  window.addEventListener('mygwa-local-state-saved', () => schedule(true));
+  window.mygwaLeaderboardRefresh = () => { render(); schedule(false); };
+  window.mygwaLeaderboardOpen = () => { nodes.clear(); render(); };
+  window.mygwaLeaderboardSignIn = () => {
+    const btn = $('mygwaGoogleSignIn');
+    if (btn && !btn.disabled) btn.click();
+  };
+  if (window.mygwaFirebaseUser !== undefined) setUser(window.mygwaFirebaseUser); else render();
+</script>
+
 </body>
 </html>
