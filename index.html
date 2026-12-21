@@ -6075,7 +6075,7 @@ html[data-theme=dark] #fwBoard{background-color:#3b2a22;border-color:#5a3b2a}
 import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, ref, child, push, get, update, onValue, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $ = id => document.getElementById(id);
-const db = getDatabase(getApp()), root = ref(db), wall = child(root, "freeDomWall");
+const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app"), root = ref(db), wall = child(root, "freeDomWall");
 let user = null, nick = null, mod = false, size = 24, stop = null, posts = [], reports = {}, onlyReported = false, current = null, busy = false;
 const google = () => !!user && !user.isAnonymous && user.providerData.some(p => p.providerId === "google.com");
 const read = async path => { try { return (await get(child(root, path))).val(); } catch { return null; } };
