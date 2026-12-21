@@ -1140,6 +1140,26 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
 #fwBoard .fw-note small{font-size:12px;line-height:1.15;opacity:.7;padding-right:14px;overflow-wrap:anywhere}
 #tabWall #fwMore{display:none!important}
 </style>
+<style id="announcements">
+.theme-tog{display:none!important}
+body.sb-page .bottom-nav{display:none!important}
+.an .an-school{display:flex;align-items:center;gap:8px}.an .an-school input{flex:1;min-width:0;margin:0}.an .an-school input[readonly]{opacity:.75}.an .an-school button{margin:0;flex-shrink:0}
+#anSaved{color:#22875a;font-weight:800;font-size:13px;white-space:nowrap}
+button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-radius:14px;font-size:22px;color:#fff;background:rgba(255,255,255,.18)}
+#sb{margin:0;width:min(280px,82vw);height:100%;max-height:100%;border:0;padding:calc(20px + env(safe-area-inset-top)) 12px;background:var(--gc-sheet);color:var(--gc-ink)}
+#sb::backdrop{background:rgba(40,10,18,.5)}
+#sb button{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;font-weight:800}
+#sb button:hover{background:var(--gc-soft)}
+.an{max-width:600px;margin-inline:auto;color:var(--gc-ink)}
+.an [hidden],#sb [hidden]{display:none!important}
+.an h2{font:800 24px Georgia,serif;color:var(--gc-name);margin-bottom:12px}.an h3{font-weight:800;margin:18px 0 8px}
+.an label{display:block;font-weight:700;margin-bottom:10px}
+.an input:not([type=checkbox]),.an textarea,.an select{display:block;width:100%;padding:10px;margin-top:4px;border-radius:12px;border:1px solid var(--gc-line);background:var(--gc-field);color:var(--gc-ink)}
+.an button{padding:9px 14px;margin:8px 8px 0 0;border-radius:999px;background:#762333;color:#fff;font-weight:800;font-size:13px}.an button:disabled{opacity:.45}
+.an-box,.an-card{background:var(--gc-card);border:1px solid var(--gc-line);border-radius:20px;padding:16px;margin-bottom:12px}
+.an-card{border-left:6px solid #b89a9f;overflow-wrap:anywhere}.an-card[data-p=Important]{border-left-color:#e0a82a}.an-card[data-p=Urgent]{border-left-color:#d0213f}
+.an-card p{white-space:pre-wrap;margin:6px 0}.an-card small{color:var(--gc-muted)}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
@@ -1489,6 +1509,32 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
       <select id="fwReason" aria-label="Report reason"><option>Spam</option><option>Harassment</option><option>Inappropriate content</option><option>Other</option></select>
       <p id="fwViewErr" role="alert"></p>
       <div class="fw-row"><button type="button" class="fw-btn alt" data-close>Close</button><button type="button" id="fwReport" class="fw-btn alt">Report</button><button type="button" id="fwDel" class="fw-btn" hidden>Delete</button><button type="button" id="fwDismiss" class="fw-btn alt" hidden>Dismiss reports</button></div>
+    </dialog>
+
+    <section id="tabNotif" class="tab-panel hidden an"><h2>Notifications</h2>
+      <label for="anMine">My school</label>
+      <div class="an-school"><input id="anMine" list="anUniList" maxlength="80" placeholder="Type your school" autocomplete="off"><span id="anSaved" role="status" hidden>Saved ✓</span><button type="button" id="anSchoolBtn">Save</button></div>
+      <datalist id="anUniList"></datalist><p id="anMineNote" role="alert"></p>
+      <div id="anFeed" role="status">Loading…</div></section>
+    <section id="tabAnnounce" class="tab-panel hidden an"><h2>Manage Announcements</h2>
+      <div class="an-box" id="anForm">
+        <label>Title<input id="anTitle" maxlength="100"></label>
+        <label>Message<textarea id="anMsg" rows="5" maxlength="2000"></textarea></label>
+        <label>Priority<select id="anPri"><option>Normal</option><option>Important</option><option>Urgent</option></select></label>
+        <label>Expires<input id="anExp" type="datetime-local"></label>
+        <label>Audience<select id="anAud"><option value="all">All users</option><option value="selected">Selected universities</option></select></label>
+        <div id="anUniBox" hidden><div id="anUnis"></div><input id="anNewUni" maxlength="80" placeholder="University name" aria-label="New university"><button type="button" id="anAddUni">Add university</button></div>
+        <div id="anPrev"></div>
+        <button type="button" id="anPreview">Preview</button><button type="button" id="anDraft">Save draft</button><button type="button" id="anPublish" disabled>Publish</button><button type="button" id="anClear">New</button>
+        <p id="anStatus" role="status"></p>
+      </div>
+      <h3>All announcements</h3><div id="anList"></div>
+    </section>
+    <dialog id="sb" aria-label="Menu">
+      <button type="button" data-go="dashboard">Home</button>
+      <button type="button" data-go="notif">Notifications</button>
+      <button type="button" id="sbTheme">Dark theme</button>
+            <button type="button" data-go="announce" id="sbAnn" hidden>Manage Announcements</button>
     </dialog>
 
     <section id="tabModerator" class="tab-panel hidden space-y-6">
@@ -1877,14 +1923,15 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
         summary: ['tabSummary', 'tabBtnSummary'],
         chat: ['tabChat', 'tabBtnChat'],
         wall: ['tabWall', 'tabBtnWall'],
-        moderator: ['tabModerator', 'tabBtnModerator']
+        moderator: ['tabModerator', 'tabBtnModerator'],
+        notif: ['tabNotif'], announce: ['tabAnnounce']
       };
       Object.entries(tabs).forEach(([key, ids]) => {
         const panel = document.getElementById(ids[0]);
         const button = document.getElementById(ids[1]);
         const active = key === tab;
         panel.classList.toggle('hidden', !active);
-        button.classList.toggle('active', active);
+        button?.classList.toggle('active', active);
       });
       if (tab === 'dashboard') { renderDashboard(); if (wasHidden && window.homeEnter) window.homeEnter(); }
       else if (window.homeLeave) window.homeLeave();
@@ -1894,6 +1941,7 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
       if (hd && tab === 'chat') hd.style.setProperty('--hh', hd.offsetHeight + 'px');
       if (tab === 'moderator') window.mygwaRefreshModerator?.();
       document.body.classList.toggle('gc-active', tab === 'chat');
+      document.body.classList.toggle('sb-page', ['notif', 'announce'].includes(tab));
       if (tab !== 'chat') document.body.classList.remove('gc-typing');
       if (tab === 'chat') {
         if (window.mygwaChatOpen) window.mygwaChatOpen();
@@ -3671,7 +3719,7 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
       switchTab = function (t) {
         _sw0(t); tabNow = t;
         const f = $('fab');
-        f.style.display = (t === 'summary' || t === 'chat' || t === 'wall') ? 'none' : '';
+        f.style.display = ['summary', 'chat', 'wall', 'notif', 'announce'].includes(t) ? 'none' : '';
         f.classList.toggle('edit', t === 'input');
         f.setAttribute('aria-label', t === 'input' ? 'Edit grades' : 'Add subject');
         f.innerHTML = t === 'input' ? '<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.500a2.100 2.100 0 013 3L7 19l-4 1 1-4L16.500 3.500z"/></svg><span>Edit</span>' : '+';
@@ -3858,7 +3906,8 @@ html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-
         const nav = document.querySelector('.bottom-nav');
         const pill = nav && nav.querySelector('.nav-pill');
         const a = nav && nav.querySelector('button.active');
-        if (!pill || !a) return;
+        if (!pill) return;
+        if (!a) { pill.style.width = '0'; return; }
         pill.style.width = a.offsetWidth + 'px';
         pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
       }
@@ -6251,6 +6300,135 @@ window.mygwaWallOpen = () => { if (!stop) listen(); };
 if (!$("tabWall").classList.contains("hidden")) listen();
 window.addEventListener("mygwa-auth-state", e => onAuth(e.detail.user));
 onAuth(window.mygwaFirebaseUser || null);
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getDatabase, ref, child, push, update, set, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const $ = id => document.getElementById(id);
+const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app"), root = ref(db);
+let pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
+const btn = (text, fn) => { const b = el("button", text); b.type = "button"; b.onclick = fn; return b; };
+const mine = () => { try { return localStorage.getItem("mygwa_university") || ""; } catch { return ""; } };
+const norm = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+const forMe = a => Object.keys(a.universities || {}).some(id => norm(unis[id]) === norm(mine()));
+const rank = { Urgent: 2, Important: 1, Normal: 0 };
+function card(a) {
+  const c = el("article", "", "an-card"); c.dataset.p = a.priority;
+  c.append(el("b", a.title), el("p", a.message), el("small", a.priority + ", until " + new Date(a.expiresAt).toLocaleString()));
+  return c;
+}
+function feed() {
+  const list = Object.values(pub).filter(a => a.expiresAt > Date.now() && (a.audience === "all" || forMe(a)))
+    .sort((a, b) => rank[b.priority] - rank[a.priority] || b.updatedAt - a.updatedAt);
+  $("anFeed").replaceChildren(...(list.length ? list.map(card) : [el("p", "No announcements right now.")]));
+}
+function universities() {
+  const entries = Object.entries(unis), picked = chosen();
+  $("anUniList").replaceChildren(...entries.map(([, n]) => new Option(n)));
+  $("anUnis").replaceChildren(...entries.map(([id, n]) => {
+    const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = id; c.checked = !!picked[id];
+    l.append(c, " " + n); return l;
+  }));
+}
+const chosen = () => Object.fromEntries([...$("anUnis").querySelectorAll("input:checked")].map(c => [c.value, true]));
+function read() {
+  const a = { title: $("anTitle").value.trim(), message: $("anMsg").value.trim(), priority: $("anPri").value,
+    expiresAt: new Date($("anExp").value).getTime(), audience: $("anAud").value, updatedAt: serverTimestamp() };
+  if (a.audience === "selected") a.universities = chosen();
+  const bad = !a.title || !a.message ? "Add a title and a message." : !a.expiresAt ? "Set an expiration date." :
+    a.universities && !Object.keys(a.universities).length ? "Pick at least one university." : "";
+  $("anStatus").textContent = bad;
+  return bad ? null : a;
+}
+function fill(id, a) {
+  editing = id;
+  $("anTitle").value = a?.title || ""; $("anMsg").value = a?.message || ""; $("anPri").value = a?.priority || "Normal";
+  $("anAud").value = a?.audience || "all"; $("anUniBox").hidden = $("anAud").value !== "selected";
+  const d = a ? new Date(a.expiresAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+  $("anExp").value = d;
+  $("anUnis").querySelectorAll("input").forEach(c => c.checked = !!a?.universities?.[c.value]);
+  $("anPrev").replaceChildren(); $("anPublish").disabled = true; $("anStatus").textContent = a ? "Editing: " + a.title : "";
+}
+async function save(id, data, publish, done) {
+  const change = { ["announcements/all/" + id]: data && { ...data, published: publish }, ["announcements/public/" + id]: data && publish ? data : null };
+  if (!data) change["announcements/authors/" + id] = null;
+  else if (!all[id]) change["announcements/authors/" + id] = window.mygwaFirebaseUser.uid;
+  try { await update(root, change); $("anStatus").textContent = done; return true; }
+  catch { $("anStatus").textContent = "Not saved. Check the expiry is in the future and the new rules are published."; return false; }
+}
+function manage() {
+  $("anList").replaceChildren(...Object.entries(all).sort((a, b) => b[1].updatedAt - a[1].updatedAt).map(([id, a]) => {
+    const c = card(a), { published, ...data } = a;
+    c.append(el("p", published ? (a.expiresAt > Date.now() ? "Published" : "Expired") : "Draft"),
+      btn("Edit", () => { fill(id, a); $("anForm").scrollIntoView(); }),
+      btn(published ? "Unpublish" : "Publish", () => published ? save(id, { ...data, updatedAt: serverTimestamp() }, false, "Unpublished.") : (fill(id, a), $("anPreview").click(), $("anForm").scrollIntoView())),
+      btn("Delete", async () => { if (confirm("Delete this announcement?") && await save(id, null, false, "Deleted.") && editing === id) fill(null); }));
+    return c;
+  }));
+}
+async function submit(publish) {
+  const a = read(); if (!a || !mod) return;
+  const id = editing || push(child(root, "announcements/all")).key;
+  const keep = publish || !!all[id]?.published;
+  if (await save(id, a, keep, keep ? "Published." : "Draft saved.")) { const msg = $("anStatus").textContent; fill(null); $("anStatus").textContent = msg; }
+}
+$("anDraft").onclick = () => submit(false);
+$("anPublish").onclick = () => submit(true);
+$("anClear").onclick = () => fill(null);
+$("anPreview").onclick = () => { const a = read(); if (!a) return; $("anPrev").replaceChildren(card(a)); $("anPublish").disabled = false; };
+$("anForm").oninput = () => { $("anPublish").disabled = true; $("anPrev").replaceChildren(); $("anUniBox").hidden = $("anAud").value !== "selected"; };
+$("anAddUni").onclick = async () => {
+  const name = $("anNewUni").value.trim(); if (name.length < 2) return;
+  try { await set(push(child(root, "universities")), name); $("anNewUni").value = ""; }
+  catch { $("anStatus").textContent = "Couldn’t add the university. Check that the new rules are published."; }
+};
+function showSchool(saved) {
+  $("anMine").readOnly = saved; $("anSaved").hidden = !saved;
+  $("anSchoolBtn").textContent = saved ? "Edit" : "Save";
+}
+$("anMine").value = mine(); showSchool(!!mine());
+$("anSchoolBtn").onclick = () => {
+  $("anMineNote").textContent = "";
+  if ($("anMine").readOnly) { showSchool(false); $("anMine").focus(); return; }
+  const value = $("anMine").value.trim();
+  try { localStorage.setItem("mygwa_university", value); } catch { $("anMineNote").textContent = "Couldn’t save on this device."; return; }
+  $("anMine").value = value; showSchool(!!value); feed();
+};
+$("anMine").onkeydown = e => { if (e.key === "Enter" && !$("anMine").readOnly) $("anSchoolBtn").click(); };
+onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed(); }, () => { $("anFeed").textContent = "Announcements couldn’t load."; });
+onValue(child(root, "universities"), s => { unis = s.val() || {}; universities(); feed(); });
+
+window.mygwaFeed = feed;
+async function onAuth(u) {
+  const turn = ++seq;
+  stops.forEach(f => f()); stops = []; mod = false; all = {}; $("sbAnn").hidden = true; manage(); fill(null);
+  if (u && !u.isAnonymous) {
+    // Only moderators are allowed to read this list, so a successful read is the server's own verdict.
+    stops.push(onValue(child(root, "announcements/all"), s => {
+      if (turn !== seq) return;
+      mod = true; $("sbAnn").hidden = false; all = s.val() || {}; manage();
+    }, () => { mod = false; $("sbAnn").hidden = true; }));
+  } else if (!$("tabAnnounce").classList.contains("hidden")) window.switchTab("dashboard");
+}
+window.addEventListener("mygwa-auth-state", e => onAuth(e.detail.user));
+onAuth(window.mygwaFirebaseUser || null);
+</script>
+<script>
+(function () {
+  const sb = document.getElementById('sb'), brand = document.querySelector('.mygwa-brand');
+  if (!sb || !brand) return;
+  const open = document.createElement('button');
+  open.type = 'button'; open.className = 'sb-open'; open.textContent = '≡'; open.setAttribute('aria-label', 'Open menu');
+  open.onclick = () => sb.showModal();
+  brand.prepend(open);
+  sb.onclick = e => {
+    const go = e.target.dataset.go;
+    if (e.target.id === 'sbTheme') document.querySelector('.theme-tog')?.click();
+    if (go) { window.switchTab(go); if (go === 'notif') window.mygwaFeed?.(); }
+    sb.close();
+  };
+})();
 </script>
 </body>
 </html>
