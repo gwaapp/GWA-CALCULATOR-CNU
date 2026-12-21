@@ -1182,7 +1182,25 @@ button.sb-open{flex-shrink:0;width:40px;height:40px;margin-right:10px;border-rad
 </style>
 <style id="mygwa-notif-ui">
 /* ===== Notifications page ===== */
-.nt-head{margin-bottom:16px}
+.nt-head{margin-bottom:16px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.nt-head .nt-sub{grid-column:1}
+.fb-ticket{margin:14px 0 6px;padding:14px;border-radius:16px;background:#fdf6e7;border:1.5px dashed #d8b15a;text-align:center}
+.fb-ticket small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a6a1b}
+.fb-ticket b{display:block;font-size:22px;letter-spacing:.08em;color:#4a121c;margin:4px 0;user-select:all}
+.fb-ticket p{font-size:12px;color:#6f5d65;margin:6px 0 10px}
+.nt-code{display:flex;gap:8px;margin:0 0 14px}
+.nt-code input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid #e6d3d8;font-size:14px;text-transform:uppercase}
+.nt-code button{padding:10px 14px;border-radius:12px;border:0;background:#7a2234;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.nt-codemsg{font-size:12px;color:#7a6068;margin:-8px 0 12px}
+html[data-theme="dark"] .fb-ticket{background:#2b1f0e;border-color:#b8892c}
+html[data-theme="dark"] .fb-ticket b{color:#ffe7a0}
+html[data-theme="dark"] .nt-code input{background:#1a0e12;color:#f6e9ec;border-color:#5a3340}
+.nt-refresh{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:9px 14px;border-radius:999px;background:#fff;color:#6b1d2b;border:1.5px solid #e6d3d8;cursor:pointer;min-height:38px}
+.nt-refresh svg{width:16px;height:16px}
+.nt-refresh[disabled]{opacity:.7;cursor:progress}
+.nt-refresh.spin svg{animation:ntspin .8s linear infinite}
+@keyframes ntspin{to{transform:rotate(360deg)}}
+html[data-theme="dark"] .nt-refresh{background:#2b171d;color:#ffd9df;border-color:#4a2a33}
 .an .nt-head h2{margin-bottom:2px}
 .nt-sub{font-size:14px;color:var(--gc-muted,#7a6068)}
 .nt-sub b{color:var(--gc-name,#6b1d2b);font-weight:800}
@@ -1583,7 +1601,9 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
     </dialog>
 
     <section id="tabNotif" class="tab-panel hidden an">
-      <div class="nt-head"><h2>Notifications</h2><p class="nt-sub" id="ntSub" aria-live="polite">Loading…</p></div>
+      <div class="nt-head"><h2>Notifications</h2><button type="button" id="ntRefresh" class="nt-refresh" aria-label="Refresh notifications" onclick="window.mygwaRefreshNotif&&window.mygwaRefreshNotif()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button> <p class="nt-sub" id="ntSub" aria-live="polite">Loading…</p></div>
+      <form class="nt-code" id="ntCodeForm" autocomplete="off"><input id="ntCode" maxlength="11" placeholder="Have a reply code? G-XXXX-XXXX" aria-label="Guest reply code"><button type="submit">Check</button></form>
+      <p class="nt-codemsg" id="ntCodeMsg" role="status" hidden></p>
       <div id="anReplies" class="nt-list"></div><div id="anFeed" class="nt-list" role="status">Loading…</div></section>
     <section id="tabAnnounce" class="tab-panel hidden an"><h2>Manage Announcements</h2>
       <div class="an-box" id="anForm">
@@ -1727,6 +1747,47 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       { id: 'y4s2', year: 4, yearLabel: '4th Year', semLabel: '2nd Semester', title: '4th Year — 2nd Semester' },
     ];
 
+    // Optional mid-year term (one per academic year). Off by default; entries are kept when it is switched off.
+    const MIDYEAR_DEFS = [1, 2, 3, 4].map((y) => {
+      const yl = ['1st', '2nd', '3rd', '4th'][y - 1] + ' Year';
+      const termLabel = 'Mid-year Term';
+      return { id: 'y' + y + 'm', year: y, yearLabel: yl, semLabel: termLabel, title: yl + ' \u2014 ' + termLabel, optional: true };
+    });
+    const MIDYEAR_KEY = 'mygwa_midyear_on';
+    // Which years have a mid-year term switched on, e.g. [2, 3]. (An older single On value means all four years.)
+    let midyearYears = [];
+    try {
+      const raw = localStorage.getItem(MIDYEAR_KEY);
+      if (raw === '1') midyearYears = [1, 2, 3, 4];
+      else if (raw && raw !== '0') { const a = JSON.parse(raw); if (Array.isArray(a)) midyearYears = a.filter((y) => [1, 2, 3, 4].includes(y)); }
+    } catch (e) {}
+    const midyearOnFor = (year) => midyearYears.includes(year);
+    function setMidyearYear(year, on) {
+      midyearYears = midyearYears.filter((y) => y !== year);
+      if (on) midyearYears.push(year);
+      midyearYears.sort();
+      try { localStorage.setItem(MIDYEAR_KEY, JSON.stringify(midyearYears)); } catch (e) {}
+    }
+    function yearHasMidyearData(st, year) {
+      const d = MIDYEAR_DEFS[year - 1];
+      return !!(st[d.id] && Array.isArray(st[d.id].rows) && st[d.id].rows.some((r) => String(r.code || '').trim() || String(r.title || '').trim() || String(r.grade || '').trim()));
+    }
+    // Never hide grades the user already entered: switch on every year that has mid-year entries.
+    function enableMidyearWithData(st) { [1, 2, 3, 4].forEach((y) => { if (yearHasMidyearData(st, y) && !midyearOnFor(y)) setMidyearYear(y, true); }); }
+    // Every term that currently counts: the 8 regular semesters plus each year's mid-year term when it is switched on.
+    function allDefs() {
+      if (!midyearYears.length) return SEMESTER_DEFS;
+      const out = [];
+      SEMESTER_DEFS.forEach((d) => { out.push(d); if (d.semLabel === '2nd Semester' && midyearOnFor(d.year)) out.push(MIDYEAR_DEFS[d.year - 1]); });
+      return out;
+    }
+    function createMidyearEntry() {
+      return { expanded: false, rows: [createEmptyRow(0)] };
+    }
+    function midyearHasData(st) {
+      return MIDYEAR_DEFS.some((d) => st[d.id] && Array.isArray(st[d.id].rows) && st[d.id].rows.some((r) => String(r.code || '').trim() || String(r.title || '').trim() || String(r.grade || '').trim()));
+    }
+
     function createEmptyRow(index) {
       return {
         code: '',
@@ -1744,6 +1805,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           rows: Array.from({ length: 10 }, (_, i) => createEmptyRow(i))
         };
       });
+      MIDYEAR_DEFS.forEach((d) => { data[d.id] = createMidyearEntry(); });
       return data;
     }
 
@@ -1764,6 +1826,10 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
               };
             }
           });
+          MIDYEAR_DEFS.forEach((d) => {
+            if (!parsed[d.id] || !Array.isArray(parsed[d.id].rows)) parsed[d.id] = createMidyearEntry();
+          });
+          enableMidyearWithData(parsed);
           return parsed;
         }
       } catch (e) {
@@ -1806,6 +1872,23 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           }))
         };
       }
+      MIDYEAR_DEFS.forEach((d) => {
+        const item = incoming[d.id];
+        if (item && typeof item === 'object' && Array.isArray(item.rows)) {
+          next[d.id] = {
+            expanded: !!item.expanded,
+            rows: item.rows.map(row => ({
+              code: String(row?.code ?? ''),
+              title: String(row?.title ?? ''),
+              units: String(row?.units ?? '3'),
+              grade: String(row?.grade ?? '')
+            }))
+          };
+        } else {
+          next[d.id] = (state && state[d.id]) || createMidyearEntry(); // older cloud copy: keep what is on this device
+        }
+      });
+      enableMidyearWithData(next);
       state = next;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {
         console.warn('Could not cache cloud data locally:', err);
@@ -2030,7 +2113,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
     // Render Tab 1 Semesters
     function renderSemesters() {
       const container = document.getElementById('semestersContainer');
-      container.innerHTML = SEMESTER_DEFS.map((sem) => {
+      container.innerHTML = allDefs().map((sem) => {
         const semState = state[sem.id];
         const stats = calcSemesterStats(sem.id);
         const expanded = semState.expanded;
@@ -2396,12 +2479,12 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       let includedSemesters = 0;
       let enteredSubjects = 0;
 
-      SEMESTER_DEFS.forEach((sem) => {
+      allDefs().forEach((sem) => {
         const stats = calcSemesterStats(sem.id);
         totalUnits += stats.totalUnits;
         totalWeighted += stats.totalWeighted;
         totalGradedSubjects += stats.gradedCount;
-        if (stats.included) includedSemesters += 1;
+        if (stats.included && !sem.optional) includedSemesters += 1;
         state[sem.id].rows.forEach((row) => {
           if (String(row.code || '').trim() || String(row.title || '').trim() || String(row.grade || '').trim()) enteredSubjects += 1;
         });
@@ -2420,7 +2503,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
       let qualifiedYears = 0;
       for (let year = 1; year <= 4; year++) {
-        const sems = SEMESTER_DEFS.filter((sem) => sem.year === year);
+        const sems = allDefs().filter((sem) => sem.year === year);
         let units = 0;
         let weighted = 0;
         let gradedSubjects = 0;
@@ -2456,7 +2539,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         return `<div class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-gray-700">${label}</span><span class="text-xs font-semibold ${color}">${status}</span></div>`;
       }).join('');
 
-      document.getElementById('dashSemesterGrid').innerHTML = SEMESTER_DEFS.map((sem) => {
+      document.getElementById('dashSemesterGrid').innerHTML = allDefs().map((sem) => {
         const stats = calcSemesterStats(sem.id);
         return `<button type="button" onclick="openSemesterFromDashboard('${sem.id}')" class="text-left rounded-xl border ${stats.included ? 'border-gold-200 bg-gold-100/40' : 'border-blush-100 bg-white'} hover:border-gold-500 hover:shadow-sm p-3 transition cursor-pointer">
           <span class="block text-xs font-bold text-maroon-900">${sem.yearLabel}</span>
@@ -2481,7 +2564,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
     function updateHeaderTotals() {
       let grandUnits = 0;
       let grandWeighted = 0;
-      SEMESTER_DEFS.forEach((sem) => {
+      allDefs().forEach((sem) => {
         const s = calcSemesterStats(sem.id);
         if (s.included) {
           grandUnits += s.totalUnits;
@@ -2515,8 +2598,11 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       for (let year = 1; year <= 4; year++) {
         const s1 = SEMESTER_DEFS.find((s) => s.year === year && s.semLabel === '1st Semester');
         const s2 = SEMESTER_DEFS.find((s) => s.year === year && s.semLabel === '2nd Semester');
+        const sm = midyearOnFor(year) ? MIDYEAR_DEFS[year - 1] : null;
         const st1 = calcSemesterStats(s1.id);
         const st2 = calcSemesterStats(s2.id);
+        const stm = sm ? calcSemesterStats(sm.id) : null;
+        const span = sm ? 3 : 2;
 
         if (st1.included) {
           grandUnits += st1.totalUnits;
@@ -2529,8 +2615,9 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           includedSemCount += 1;
         }
 
-        const yearUnits = st1.totalUnits + st2.totalUnits;
-        const yearWeighted = st1.totalWeighted + st2.totalWeighted;
+        if (stm && stm.included) { grandUnits += stm.totalUnits; grandWeighted += stm.totalWeighted; } // optional term: adds to GWA, not to the "of 8" count
+        const yearUnits = st1.totalUnits + st2.totalUnits + (stm ? stm.totalUnits : 0);
+        const yearWeighted = st1.totalWeighted + st2.totalWeighted + (stm ? stm.totalWeighted : 0);
         const yearIncluded = yearUnits > 0;
         const yearGwa = yearIncluded ? yearWeighted / yearUnits : null;
         const isDl = yearIncluded && yearGwa <= DEANS_LIST_CUTOFF;
@@ -2553,13 +2640,13 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
                 ${st1.included ? 'Included' : 'No data yet'}
               </span>
             </td>
-            <td rowspan="2" class="px-4 py-3 text-center align-middle border-l border-blush-100 bg-gold-100/25 tabular-nums font-extrabold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
+            <td rowspan="${span}" class="px-4 py-3 text-center align-middle border-l border-blush-100 bg-gold-100/25 tabular-nums font-extrabold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
               ${yearIncluded ? yearGwa.toFixed(4) : '—'}
             </td>
-            <td rowspan="2" class="px-4 py-3 text-center align-middle bg-gold-100/25 tabular-nums font-semibold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
+            <td rowspan="${span}" class="px-4 py-3 text-center align-middle bg-gold-100/25 tabular-nums font-semibold ${yearIncluded ? 'text-maroon-900' : 'text-gray-400'}">
               ${yearIncluded ? yearUnits.toFixed(1) : '—'}
             </td>
-            <td rowspan="2" class="px-4 py-3 text-center align-middle bg-gold-100/25">
+            <td rowspan="${span}" class="px-4 py-3 text-center align-middle bg-gold-100/25">
               ${dlBadge}
             </td>
           </tr>
@@ -2574,6 +2661,17 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
               </span>
             </td>
           </tr>
+          ${sm ? `<tr class="hover:bg-blush-50/50 transition-colors">
+            <td class="px-4 py-3 font-semibold text-maroon-900">${sm.title} <span class="text-[10px] font-bold text-gold-600">OPTIONAL</span></td>
+            <td class="px-4 py-3 text-center tabular-nums ${stm.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${stm.included ? stm.totalUnits.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums ${stm.included ? 'font-semibold text-gray-800' : 'text-gray-400'}">${stm.included ? stm.totalWeighted.toFixed(1) : '—'}</td>
+            <td class="px-4 py-3 text-center tabular-nums font-bold ${stm.included ? 'text-maroon-800' : 'text-gray-400'}">${stm.included ? stm.gwa.toFixed(4) : '—'}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${stm.included ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500'}">
+                ${stm.included ? 'Included' : 'No data yet'}
+              </span>
+            </td>
+          </tr>` : ''}
         `);
       }
 
@@ -2647,14 +2745,14 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       const ensure = (h) => { if (y + h > BOTTOM) { doc.addPage(); y = TOP; } };
 
       // ----- Gather data (same functions as the app) -----
-      const sems = SEMESTER_DEFS.map((def) => {
+      const sems = allDefs().map((def) => {
         const st = calcSemesterStats(def.id);
         const rows = state[def.id].rows.map((r) => evaluateRow(r)).filter((e) => e.hasContent);
         return { def, st, rows };
       });
       let grandUnits = 0, grandWeighted = 0, includedSemesters = 0, gradedSubjects = 0, excludedRows = 0;
       sems.forEach((s) => {
-        if (s.st.included) { grandUnits += s.st.totalUnits; grandWeighted += s.st.totalWeighted; includedSemesters++; gradedSubjects += s.st.gradedCount; }
+        if (s.st.included) { grandUnits += s.st.totalUnits; grandWeighted += s.st.totalWeighted; if (!s.def.optional) includedSemesters++; gradedSubjects += s.st.gradedCount; }
         s.rows.forEach((r) => { if (r.status === 'invalid-grade' || r.status === 'invalid-units') excludedRows++; });
       });
       const overall = grandUnits > 0 ? grandWeighted / grandUnits : null;
@@ -2803,7 +2901,8 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       y = doc.lastAutoTable.finalY + 8;
 
       // GWA trend chart (drawn with plain PDF shapes so it stays crisp and readable)
-      const plotted = sems.map((s, i) => ({ s, i })).filter((p) => p.s.st.included);
+      const chartSems = sems.filter((s) => !s.def.optional);
+      const plotted = chartSems.map((s, i) => ({ s, i })).filter((p) => p.s.st.included);
       const chartH = 50, chartBlock = chartH + 24;
       ensure(chartBlock);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...maroon);
@@ -2830,7 +2929,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         doc.setTextColor(...goldDark); doc.setFontSize(6.5); doc.text("Dean's List " + DEANS_LIST_CUTOFF.toFixed(2), x0 + pw, Y(DEANS_LIST_CUTOFF) - 1.2, { align: 'right' });
         // x labels
         doc.setTextColor(...muted); doc.setFontSize(7);
-        sems.forEach((s, i) => doc.text('Y' + s.def.year + ' S' + (i % 2 + 1), X(i), top + h + 5, { align: 'center' }));
+        chartSems.forEach((s, i) => doc.text('Y' + s.def.year + ' S' + (i % 2 + 1), X(i), top + h + 5, { align: 'center' }));
         // cumulative line (gold), then semester line (maroon) on top
         doc.setLineWidth(0.5); doc.setDrawColor(...gold);
         for (let k = 1; k < plotted.length; k++) doc.line(X(plotted[k - 1].i), Y(plotted[k - 1].s.cum), X(plotted[k].i), Y(plotted[k].s.cum));
@@ -3534,7 +3633,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
             <h3 id="qaTitleHead" class="text-lg font-extrabold text-maroon-900">Add Subject</h3>
             <button type="button" class="qa-x" onclick="closeQuickAdd(true)" aria-label="Close">&times;</button></div>
           <div class="space-y-3">
-            <div><label for="qaSem">Semester</label><select id="qaSem">${SEMESTER_DEFS.map((s) => `<option value="${s.id}">${s.title}</option>`).join('')}</select></div>
+            <div><label for="qaSem">Semester</label><select id="qaSem">${allDefs().map((s) => `<option value="${s.id}">${s.title}</option>`).join('')}</select></div>
             <div class="grid grid-cols-3 gap-3"><div class="col-span-2"><label for="qaCode">Subject code</label><input id="qaCode" type="text" placeholder="CS 301" autocomplete="off" autocapitalize="characters" enterkeyhint="next"></div><div><label for="qaUnits">Units</label><input id="qaUnits" type="text" inputmode="decimal" autocomplete="off" value="3" enterkeyhint="next"></div></div>
             <div><label for="qaTitle">Subject title</label><input id="qaTitle" type="text" placeholder="Operating Systems" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
             <div><label for="qaGrade">Final grade (1.0 – 5.0, optional)</label><input id="qaGrade" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1.3" enterkeyhint="done"></div></div>
@@ -3599,7 +3698,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         if (!g.valid) fail('qaGrade', g.error);
         if (!firstBad) {
           const dup = findDuplicateRow(semId, { code, title }, -1);
-          if (dup >= 0) fail(code ? 'qaCode' : 'qaTitle', 'This subject is already in ' + SEMESTER_DEFS.find((d) => d.id === semId).title + '.');
+          if (dup >= 0) fail(code ? 'qaCode' : 'qaTitle', 'This subject is already in ' + allDefs().find((d) => d.id === semId).title + '.');
         }
         if (firstBad) { qaEl(firstBad).focus(); return; } // keep every entered value so it can be corrected
 
@@ -3610,7 +3709,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         qaLastSem = semId;
         saveState(); renderSemesters(); updateHeaderTotals(); renderSummary();
         closeQuickAdd(true);
-        showToast('Added ' + (code || title) + ' to ' + SEMESTER_DEFS.find((d) => d.id === semId).title + '.');
+        showToast('Added ' + (code || title) + ' to ' + allDefs().find((d) => d.id === semId).title + '.');
       };
       // Enter moves forward and saves from the last field; Esc dismisses safely.
       qaIds.forEach((id, n) => qaEl(id).addEventListener('keydown', (e) => {
@@ -3669,21 +3768,22 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       }
 
       function renderHome() {
-        const data = SEMESTER_DEFS.map((s) => ({ s, st: calcSemesterStats(s.id) }));
+        const data = allDefs().map((s) => ({ s, st: calcSemesterStats(s.id) }));
         let U = 0, W = 0;
         data.forEach((d) => { U += d.st.totalUnits; W += d.st.totalWeighted; });
         const gwa = U > 0 ? W / U : null, ok = gwa !== null && gwa <= DEANS_LIST_CUTOFF;
         const done = data.filter((d) => d.st.included);
-        document.getElementById('ovSems').textContent = done.length;
+        const doneRegular = done.filter((d) => !d.s.optional);
+        document.getElementById('ovSems').textContent = doneRegular.length;
         document.getElementById('ovDl').textContent = gwa === null ? '—' : ok ? "Dean's List" : 'Not qualified';
         document.getElementById('ovDl').parentElement.dataset.st = gwa === null ? 'none' : ok ? 'dl' : 'no';
         document.getElementById('heroWrap').classList.toggle('dl-on', ok);
         document.getElementById('heroWrap').classList.toggle('red-on', gwa !== null && gwa >= 3);
-        window.__gwa = [gwa, ok, { sems: done.length, units: U, cut: DEANS_LIST_CUTOFF }]; if (window.updateMascot) window.updateMascot(gwa, ok, window.__gwa[2]);
+        window.__gwa = [gwa, ok, { sems: doneRegular.length, units: U, cut: DEANS_LIST_CUTOFF }]; if (window.updateMascot) window.updateMascot(gwa, ok, window.__gwa[2]);
         document.getElementById('dashSemesterGrid').innerHTML = done.length
           ? done.slice().reverse().slice(0, 4).map((d) => `<button type="button" onclick="openSemesterFromDashboard('${d.s.id}')" class="w-full flex items-center justify-between bg-white rounded-2xl px-4 py-3.5 text-left border border-blush-100 shadow-sm"><span><span class="block text-sm font-semibold text-maroon-900">${d.s.yearLabel} · ${d.s.semLabel}</span><span class="block text-[11px] text-gray-500">Completed · ${d.st.totalUnits.toFixed(0)} units</span></span><span class="text-base font-extrabold tabular-nums text-maroon-800">${d.st.gwa.toFixed(2)}</span></button>`).join('')
           : '<p class="text-sm text-gray-500 bg-white rounded-2xl p-4">No graded semesters yet. Tap + to add your first subject.</p>';
-        chart(data);
+        chart(data.filter((d) => !d.s.optional));
         [1, 2, 3, 4].forEach((y) => {
           const ys = data.filter((d) => d.s.year === y), yu = ys.reduce((a, d) => a + d.st.totalUnits, 0), yw = ys.reduce((a, d) => a + d.st.totalWeighted, 0);
           paint(document.querySelector(`#dashYearList>div:nth-child(${y})`), yu > 0 ? yw / yu : null);
@@ -3723,9 +3823,9 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         if (!el) return;
         let filed = 0, dlYears = 0, U = 0, W = 0, years = '';
         for (let y = 1; y <= 4; y++) {
-          const sems = SEMESTER_DEFS.filter((s) => s.year === y).map((s) => ({ s, st: calcSemesterStats(s.id) }));
+          const sems = allDefs().filter((s) => s.year === y).map((s) => ({ s, st: calcSemesterStats(s.id) }));
           const yu = sems.reduce((a, d) => a + d.st.totalUnits, 0), yw = sems.reduce((a, d) => a + d.st.totalWeighted, 0);
-          sems.forEach((d) => { if (d.st.included) filed++; });
+          sems.forEach((d) => { if (d.st.included && !d.s.optional) filed++; });
           U += yu; W += yw;
           const g = yu > 0 ? yw / yu : null, dl = g !== null && g <= DEANS_LIST_CUTOFF;
           if (dl) dlYears++;
@@ -3753,8 +3853,24 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       document.querySelector('#tabInput>div:first-child').outerHTML = `<div class="space-y-3">
         <div><h3 class="text-2xl font-extrabold text-maroon-900">Grades</h3><p class="text-xs text-gray-500 mt-1">Enter subjects, units and final grades. Leave the grade blank for NSTP or other non-academic subjects to keep them out of your GWA.</p></div>
         <div class="chips"><button class="chip gold" onclick="loadSampleProspectus()">Load sample prospectus</button><button class="chip" onclick="document.getElementById('prospectusInput').click()">Upload prospectus</button><button class="chip" onclick="downloadProspectusTemplate()">Template (CSV)</button></div>
-        <div class="edit-banner" style="gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:150px">Editing: nothing is saved until you tap Done.</span><button type="button" class="chip" onclick="cancelEdit()">Cancel</button><button type="button" class="chip gold" onclick="toggleEdit()">Done</button></div>
+        <div id="midyearYears" class="chips" role="group" aria-label="Mid-year term by year"><span class="text-xs font-bold" style="align-self:center;color:#6b1d2b;flex-shrink:0">Mid-year term:</span>${[1, 2, 3, 4].map((y) => `<button type="button" class="chip" data-my="${y}" aria-pressed="false" onclick="toggleMidyear(${y})">Year ${y}</button>`).join('')}</div>
+        <p id="midyearNote" class="text-xs text-gray-500" style="margin-top:-4px">Optional: tap a year to add or remove its mid-year (summer) term. Its grades count toward your GWA, but not toward the 8-semester Latin honors lock.</p>
+        <div class="edit-banner" style="gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:150px">Editing: nothing is saved until you tap Done.</span><button type="button" class="chip" onclick="cancelEdit()">Cancel</button></div>
         <div id="yearSeg" class="seg-ctl">${['all', 1, 2, 3, 4].map((v) => `<button type="button" data-y="${v}" class="${v === 'all' ? 'on' : ''}" onclick="filterYear('${v}')">${v === 'all' ? 'All' : 'Year ' + v}</button>`).join('')}</div></div>`;
+      window.syncMidyearChip = () => {
+        document.querySelectorAll('#midyearYears [data-my]').forEach((c) => {
+          const on = midyearOnFor(Number(c.dataset.my));
+          c.classList.toggle('gold', on); c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      };
+      window.toggleMidyear = (year) => {
+        if (editing) { showToast('Tap Done (or Cancel) first, then change the mid-year term.'); return; }
+        const on = !midyearOnFor(year);
+        if (!on && yearHasMidyearData(state, year) && !confirm('Remove the Year ' + year + ' mid-year term? Your entries there are kept but left out of your GWA until you add it back.')) return;
+        setMidyearYear(year, on);
+        renderSemesters(); updateHeaderTotals(); renderSummary(); renderDashboard();
+        showToast(on ? 'Year ' + year + ' mid-year term added.' : 'Year ' + year + ' mid-year term removed.');
+      };
       window.filterYear = (n) => {
         document.getElementById('semestersContainer').dataset.y = n;
         document.querySelectorAll('#yearSeg button').forEach((b) => b.classList.toggle('on', b.dataset.y === String(n)));
@@ -3764,7 +3880,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       const tier = () => null; // grade-based colours removed
       const paint = (el, g) => { if (!el) return; const c = tier(g); if (c) el.style.setProperty('--tc', c); else el.style.removeProperty('--tc'); };
       function paintGrades() {
-        SEMESTER_DEFS.forEach((s) => {
+        allDefs().forEach((s) => {
           const st = calcSemesterStats(s.id);
           paint(document.getElementById('semester_card_' + s.id), st.included ? st.gwa : null);
           state[s.id].rows.forEach((r, i) => {
@@ -3775,7 +3891,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         });
       }
       const _rsm = renderSemesters;
-      renderSemesters = function () { _rsm(); paintGrades(); applyLock(); };
+      renderSemesters = function () { _rsm(); paintGrades(); applyLock(); if (window.syncMidyearChip) window.syncMidyearChip(); };
       const _uc = updateCell;
       updateCell = function (s, i, f, v, el) {
         const ok = _uc(s, i, f, v, el); paintGrades();
@@ -3800,7 +3916,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           <div class="qa-grab" aria-hidden="true"></div>
           <h3 class="text-lg font-extrabold text-maroon-900 mb-4">Edit subject</h3>
           <div class="space-y-3">
-            <div class="grid grid-cols-2 gap-3"><div><label>Semester</label><select id="qeSem">${SEMESTER_DEFS.map((s) => `<option value="${s.id}">${s.title}</option>`).join('')}</select></div><div><label>Subject</label><select id="qeRow"></select></div></div>
+            <div class="grid grid-cols-2 gap-3"><div><label>Semester</label><select id="qeSem">${allDefs().map((s) => `<option value="${s.id}">${s.title}</option>`).join('')}</select></div><div><label>Subject</label><select id="qeRow"></select></div></div>
             <div class="grid grid-cols-2 gap-3"><div><label>Subject code</label><input id="qeCode"></div><div><label>Units</label><input id="qeUnits" type="text" inputmode="decimal" autocomplete="off"></div></div>
             <div><label>Subject title</label><input id="qeTitle"></div>
             <div><label>Final grade (1.0 – 5.0)</label><input id="qeGrade" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1.3"></div></div>
@@ -3857,7 +3973,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       let committed = null;
       const badCells = new Set();
       const clone = (o) => JSON.parse(JSON.stringify(o));
-      const sig = (st) => JSON.stringify(SEMESTER_DEFS.map((d) => st[d.id].rows.map((r) => [r.code, r.title, r.units, r.grade])));
+      const sig = (st) => JSON.stringify(allDefs().map((d) => st[d.id].rows.map((r) => [r.code, r.title, r.units, r.grade])));
       const dirty = () => !!(editing && committed && (badCells.size || sig(state) !== sig(committed)));
       // everything outside the Grades editor (header, dashboard, insights, GWA) reads committed data only
       const onCommitted = (fn) => function () {
@@ -3887,15 +4003,15 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
       function discardEdit(silent) {
         if (!editing || !committed) { editing = false; applyLock(); return; }
-        const open = {}; SEMESTER_DEFS.forEach((d) => { open[d.id] = state[d.id].expanded; });
-        state = committed; SEMESTER_DEFS.forEach((d) => { state[d.id].expanded = open[d.id]; });
+        const open = {}; allDefs().forEach((d) => { open[d.id] = state[d.id].expanded; });
+        state = committed; allDefs().forEach((d) => { state[d.id].expanded = open[d.id]; });
         committed = null; window.__committed = null; editing = false; lastDeletedRow = null;
         renderSemesters(); applyLock();
         if (!silent) showToast('Changes discarded.');
       }
       function commitEdit() {
         let bad = badCells.size ? 'Fix the highlighted grade first.' : '';
-        if (!bad) SEMESTER_DEFS.forEach((d) => state[d.id].rows.forEach((r, i) => {
+        if (!bad) allDefs().forEach((d) => state[d.id].rows.forEach((r, i) => {
           const c = committed[d.id].rows[i];
           if (c && c.grade === r.grade && c.units === r.units) return; // untouched rows are never re-judged
           const g = validateGrade(r.grade); if (!g.valid) bad = bad || g.error;
@@ -3906,7 +4022,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { el.focus({ preventScroll: true }); } catch (e) {} }
           showToast('Not saved. ' + bad + ' Your saved grades were not changed.'); return false;
         }
-        SEMESTER_DEFS.forEach((d) => state[d.id].rows.forEach((r) => { const g = validateGrade(r.grade), u = validateUnits(r.units); if (g.valid) r.grade = g.text; if (u.valid) r.units = u.text; }));
+        allDefs().forEach((d) => state[d.id].rows.forEach((r) => { const g = validateGrade(r.grade), u = validateUnits(r.units); if (g.valid) r.grade = g.text; if (u.valid) r.units = u.text; }));
         committed = null; window.__committed = null; editing = false; lastDeletedRow = null; badCells.clear();
         saveState(); renderSemesters(); updateHeaderTotals(); renderSummary(); renderDashboard(); applyLock();
         showToast('Changes saved.'); return true;
@@ -4734,6 +4850,8 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      linkWithPopup,
+      signInWithCredential,
       signOut,
       signInAnonymously,
       onAuthStateChanged
@@ -4773,7 +4891,22 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         button.disabled = true;
         button.innerHTML = '<span class="auth-dot"></span><span>Connecting…</span>';
         try {
-          await signInWithPopup(auth, provider);
+          const cur = auth.currentUser;
+          if (cur && cur.isAnonymous) {
+            // Keep the same user id when a guest signs in, so feedback they already sent and its replies stay theirs.
+            try {
+              await linkWithPopup(cur, provider);
+              await cur.getIdToken(true);
+              location.reload();
+              return;
+            } catch (linkError) {
+              const cred = GoogleAuthProvider.credentialFromError(linkError);
+              if (linkError.code === "auth/credential-already-in-use" && cred) await signInWithCredential(auth, cred); // existing account: switch to it
+              else throw linkError;
+            }
+          } else {
+            await signInWithPopup(auth, provider);
+          }
         } catch (error) {
           console.error("MyGWA Google sign-in error:", error);
           const messages = {
@@ -5894,6 +6027,21 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
   }
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
+  // Temporary reply code for guests: lets them read the team's reply even if their guest session changes.
+  const TICKET_KEY = "mygwa_guest_tickets", TICKET_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function makeTicket() {
+    const a = new Uint8Array(8); crypto.getRandomValues(a);
+    const c = Array.from(a, (n) => TICKET_ALPHA[n % 32]).join("");
+    return "G-" + c.slice(0, 4) + "-" + c.slice(4);
+  }
+  function saveTicket(code) {
+    try {
+      const list = JSON.parse(localStorage.getItem(TICKET_KEY) || "[]"); const arr = Array.isArray(list) ? list : [];
+      if (!arr.includes(code)) arr.push(code);
+      localStorage.setItem(TICKET_KEY, JSON.stringify(arr.slice(-20)));
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent("mygwa-ticket"));
+  }
   function showForm() {
     const typeBtns = TYPES.map((t) => h("button", { type: "button", class: "fb-type", "aria-pressed": String(t.id === draftType), text: t.label, onclick: () => {
       draftType = t.id; typeBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(TYPES[i].id === draftType)));
@@ -5922,13 +6070,16 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
         db = db || getDatabase(getApp(), DATABASE_URL);
         const key = push(ref(db, "feedback/items")).key;
         const updates = {};
+        const ticket = makeTicket();
         updates["items/" + key] = { type: draftType, message, ts: serverTimestamp(), uid: u.uid, accountType: u.isAnonymous ? "guest" : "registered" };
+        if (ticket) updates["items/" + key].ticket = ticket;
         updates["limits/" + u.uid + "/last"] = serverTimestamp();
         let queued = false;
         try { await withTimeout(update(ref(db, "feedback"), updates), 12000); }
         catch (e) { if (e && e.message === "timeout") queued = true; else throw e; } // Firebase keeps the write and sends it when back online
         lastSentAt = Date.now(); draft = ""; sending = false;
-        showThanks(queued);
+        if (ticket) saveTicket(ticket);
+        showThanks(queued, u.isAnonymous ? ticket : "");
       } catch (e) {
         console.error("MyGWA feedback error:", e);
         sending = false; send.textContent = "Send feedback"; sync();
@@ -5947,12 +6098,18 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
     sync();
     setTimeout(() => text.focus(), 120);
   }
-  function showThanks(queued) {
+  function showThanks(queued, ticket) {
+    const codeBox = ticket ? h("div", { class: "fb-ticket" },
+      h("small", { text: "Your reply code" }),
+      h("b", { text: ticket }),
+      h("p", { text: "Replies appear in Notifications on this device. To check from another device or browser, open Notifications and enter this code." }),
+      h("button", { type: "button", class: "gc-btn ghost", text: "Copy code", onclick: (e) => { try { navigator.clipboard.writeText(ticket); e.target.textContent = "Copied"; } catch (x) { e.target.textContent = ticket; } } })) : null;
     sheet.replaceChildren(h("div", { class: "gc-grab" }),
       h("div", { class: "fb-done", role: "status" },
         h("div", { class: "fb-check" }, checkIcon()),
         h("div", { class: "gc-sh-title", id: "fbTitle", text: queued ? "Feedback saved" : "Thank you!" }),
         h("p", { class: "gc-sh-text", text: queued ? "You appear to be offline. Your feedback will be sent automatically when your connection returns." : "Your feedback was sent to the MyGWA team. We read every message." })),
+      codeBox,
       h("button", { type: "button", class: "gc-btn", text: "Done", onclick: closeFeedback }));
   }
   function openFeedback() { if (document.body.classList.contains("is-mod")) return; ensureShell(); showForm(); wrap.classList.add("open"); }
@@ -5996,6 +6153,11 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
   @media (max-width: 480px) {
     #mygwa-update-notice { align-items: flex-start; flex-direction: column; }
   }
+
+    /* Keep the Mid-year term label readable in dark mode */
+    html[data-theme="dark"] #midyearYears > span {
+      color: #ffd9df !important;
+    }
 </style>
 <div id="mygwa-update-notice" role="status" aria-live="polite">
   <span>A new MyGWA update is available.</span>
@@ -6083,6 +6245,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
           fbItems.set(c.key, {
             id: c.key, uid: v.uid, type: FB_LABELS[v.type] ? v.type : "comment", message: v.message,
             ts: typeof v.ts === "number" ? v.ts : 0, read: v.read === true,
+            ticket: typeof v.ticket === "string" ? v.ticket : "",
             who: v.accountType === "guest" ? "Guest" : "Google account"
           });
         }
@@ -6162,7 +6325,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 
 <script>
 (() => {
-  const CURRENT_BUILD_VERSION = "1.2.3";
+  const CURRENT_BUILD_VERSION = "1.2.4";
   const VERSION_FILE = "./version.json";
   const POLL_INTERVAL_MS = 120000;
   let updateAvailable = false;
@@ -6388,7 +6551,12 @@ import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.j
 import { getDatabase, ref, child, push, update, set, get, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $ = id => document.getElementById(id);
 const db = getDatabase(getApp(), "https://mygwaapp-default-rtdb.asia-southeast1.firebasedatabase.app"), root = ref(db);
-let replies = {}, target = null, pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
+const TKEY = "mygwa_guest_tickets", TSEEN = "mygwa_seen_ticket_replies", TRE = /^G-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+let tReplies = {}, tStops = {}, tSeen = {};
+try { tSeen = JSON.parse(localStorage.getItem(TSEEN) || "{}") || {}; } catch { tSeen = {}; }
+const tickets = () => { try { const a = JSON.parse(localStorage.getItem(TKEY) || "[]"); return Array.isArray(a) ? a.filter(c => TRE.test(c)).slice(-20) : []; } catch { return []; } };
+const tUnseen = ([c, r]) => !(tSeen[c] >= (r.ts || 1));
+let replyErr = "", replies = {}, target = null, pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
 const btn = (text, fn) => { const b = el("button", text); b.type = "button"; b.onclick = fn; return b; };
 const rank = { Urgent: 2, Important: 1, Normal: 0 };
@@ -6436,12 +6604,25 @@ function annCard([id, a]) {
     metas: [[a.priority, "nt-chip"], a.updatedAt ? ["Posted " + ago(a.updatedAt)] : null,
       ["Until " + new Date(a.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })]] });
 }
+function watchTickets() {
+  tickets().forEach(code => {
+    if (tStops[code]) return;
+    tStops[code] = onValue(child(root, "guestReplies/" + code), s => {
+      if (s.exists()) tReplies[code] = s.val(); else delete tReplies[code];
+      showReplies(); feed(); markSeen();
+    }, () => {});
+  });
+}
+window.addEventListener("mygwa-ticket", watchTickets);
+const replyTotal = () => Object.keys(replies).length + Object.keys(tReplies).length;
 function feed() {
   const list = liveAnn().sort((a, b) => rank[b[1].priority] - rank[a[1].priority] || b[1].updatedAt - a[1].updatedAt);
-  $("anFeed").replaceChildren(...(list.length ? list.map(annCard) : (Object.keys(replies).length ? [] : [empty()])));
-  const n = list.filter(e => freshAnn.has(e[0]) || unseenAnn(e)).length + Object.entries(replies).filter(([id, r]) => fresh.has(id) || !r.seen).length;
-  const total = list.length + Object.keys(replies).length;
+  $("anFeed").replaceChildren(...(list.length ? list.map(annCard) : (replyTotal() ? [] : [empty()])));
+  const n = list.filter(e => freshAnn.has(e[0]) || unseenAnn(e)).length + Object.entries(replies).filter(([id, r]) => fresh.has(id) || !r.seen).length
+    + Object.entries(tReplies).filter(e => fresh.has("t:" + e[0]) || tUnseen(e)).length;
+  const total = list.length + replyTotal();
   const sub = $("ntSub");
+  if (replyErr && sub) { sub.textContent = "Replies couldn't load (" + replyErr + "). Tap Refresh to try again."; return; }
   if (sub) sub.replaceChildren(...(!total ? [document.createTextNode("Nothing here yet")]
     : n ? [el("b", n + " new"), document.createTextNode(" of " + total + (total === 1 ? " notification" : " notifications"))]
     : [document.createTextNode("You're all caught up")]));
@@ -6500,7 +6681,7 @@ onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed();
 const onNotif = () => !$("tabNotif").classList.contains("hidden");
 const fresh = new Set();
 function updateBadge() {
-  const n = Object.values(replies).filter(r => !r.seen).length + liveAnn().filter(unseenAnn).length;
+  const n = Object.values(replies).filter(r => !r.seen).length + Object.entries(tReplies).filter(tUnseen).length + liveAnn().filter(unseenAnn).length;
   [document.querySelector(".sb-open"), document.querySelector('#sb [data-go="notif"]')].forEach(b => {
     if (!b) return;
     if (n) b.dataset.n = n > 9 ? "9+" : n; else delete b.dataset.n;
@@ -6510,10 +6691,11 @@ function updateBadge() {
   try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch {}
 }
 function showReplies() {
-  const list = Object.entries(replies).sort((a, b) => b[1].ts - a[1].ts);
+  const list = [...Object.entries(replies).map(([id, r]) => [id, r, fresh.has(id) || !r.seen]),
+    ...Object.entries(tReplies).map(e => [e[0], e[1], fresh.has("t:" + e[0]) || tUnseen(e)])].sort((a, b) => b[1].ts - a[1].ts);
   updateBadge();
-  $("anReplies").replaceChildren(...list.map(([id, r]) => noteCard({
-    kind: "reply", p: "Normal", title: "Reply from the MyGWA team", body: r.text, quote: r.about, isNew: fresh.has(id) || !r.seen,
+  $("anReplies").replaceChildren(...list.map(([id, r, isNew]) => noteCard({
+    kind: "reply", p: "Normal", title: "Reply from the MyGWA team", body: r.text, quote: r.about, isNew,
     metas: [["Replied " + ago(r.ts)]] })));
 }
 function markSeen() {
@@ -6527,8 +6709,48 @@ function markSeen() {
     fresh.add(id);
     set(child(root, `feedbackReplies/${uid}/${id}/seen`), true).catch(e => console.warn("Reply not marked seen:", e));
   });
+  let tch = false;
+  Object.entries(tReplies).forEach(e => { if (tUnseen(e)) { fresh.add("t:" + e[0]); tSeen[e[0]] = e[1].ts || 1; tch = true; } });
+  if (tch) { try { localStorage.setItem(TSEEN, JSON.stringify(tSeen)); } catch {} }
   updateBadge();
 }
+let refreshing = false;
+window.mygwaRefreshNotif = async () => {
+  if (refreshing) return;
+  refreshing = true;
+  const b = $("ntRefresh"), label = b && b.querySelector("span");
+  if (b) { b.disabled = true; b.classList.add("spin"); if (label) label.textContent = "Refreshing…"; }
+  const u = window.mygwaFirebaseUser;
+  let ok = true;
+  try {
+    const [p, r] = await Promise.all([
+      get(child(root, "announcements/public")),
+      u ? get(child(root, "feedbackReplies/" + u.uid)).catch(e => { replyErr = (e && e.code) || "error"; ok = false; return null; }) : Promise.resolve(null)
+    ]);
+    pub = p.val() || {};
+    if (r) { replies = r.val() || {}; replyErr = ""; }
+    await Promise.all(tickets().map(c => get(child(root, "guestReplies/" + c)).then(x => { if (x.exists()) tReplies[c] = x.val(); }).catch(() => {})));
+  } catch (e) { ok = false; console.warn("Refresh failed:", e); }
+  fresh.clear(); freshAnn.clear();
+  showReplies(); feed(); markSeen();
+  if (ok && $("ntSub") && !replyErr) $("ntSub").append(document.createTextNode(" · Updated just now"));
+  if (!ok && !replyErr && $("ntSub")) $("ntSub").textContent = "Couldn't refresh. Check your connection and try again.";
+  if (b) { b.disabled = false; b.classList.remove("spin"); if (label) label.textContent = "Refresh"; }
+  refreshing = false;
+};
+$("ntCodeForm").onsubmit = async ev => {
+  ev.preventDefault();
+  const code = $("ntCode").value.trim().toUpperCase(), msg = $("ntCodeMsg");
+  msg.hidden = false;
+  if (!TRE.test(code)) { msg.textContent = "That code doesn't look right. It looks like G-ABCD-2345."; return; }
+  try {
+    const snap = await get(child(root, "guestReplies/" + code));
+    if (!snap.exists()) { msg.textContent = "No reply yet for that code. Check back later."; return; }
+    const list = tickets(); if (!list.includes(code)) { list.push(code); try { localStorage.setItem(TKEY, JSON.stringify(list.slice(-20))); } catch {} }
+    $("ntCode").value = ""; msg.textContent = "Reply found."; watchTickets();
+  } catch { msg.textContent = "Couldn't check that code. Try again."; }
+};
+watchTickets();
 window.mygwaFeed = () => { fresh.clear(); freshAnn.clear(); feed(); showReplies(); markSeen(); };
 setInterval(() => { feed(); updateBadge(); }, 60000);   // announcements expire while the app is open
 window.mygwaReply = async item => {
@@ -6545,15 +6767,26 @@ $("rpSend").onclick = async () => {
   const text = $("rpText").value.trim(); if (!text || !target) return;
   $("rpSend").disabled = true;
   try {
-    await set(child(root, `feedbackReplies/${target.uid}/${target.id}`), { text, about: target.message.slice(0, 200), ts: serverTimestamp() });
-    $("rpNote").textContent = "Reply sent.";
-  } catch { $("rpNote").textContent = "Not sent. Check that the new rules are published."; }
+    const owner = (await get(child(root, `feedback/items/${target.id}/uid`))).val();
+    if (owner && owner !== target.uid) throw Object.assign(new Error("uid mismatch"), { code: "uid-mismatch" });
+    const path = `feedbackReplies/${target.uid}/${target.id}`;
+    const upd = { [path]: { text, about: target.message.slice(0, 200), ts: serverTimestamp() } };
+    if (target.ticket) upd["guestReplies/" + target.ticket] = { text, about: target.message.slice(0, 200), ts: serverTimestamp() };
+    await update(root, upd);
+    const back = (await get(child(root, path))).val();
+    $("rpNote").textContent = back && back.text === text
+      ? "Reply sent and saved." + (target.ticket ? " The guest can see it with their reply code." : target.who === "Guest" ? " This older guest feedback has no reply code, so they only see it on the browser they used." : "")
+      : "Sent, but it could not be read back. Please check the database.";
+  } catch (e) {
+    console.warn("Reply failed:", e);
+    $("rpNote").textContent = "Not sent (" + ((e && e.code) || "error") + ")." + (e && e.code === "PERMISSION_DENIED" ? " The database rules rejected it. Make sure the latest rules are published and you are signed in as the admin." : "");
+  }
   $("rpSend").disabled = false;
 };
 async function onAuth(u) {
   const turn = ++seq;
   stops.forEach(f => f()); stops = []; mod = false; all = {}; replies = {}; fresh.clear(); showReplies(); feed(); updateBadge(); $("rp").close();
-  if (u) stops.push(onValue(child(root, "feedbackReplies/" + u.uid), s => { if (turn !== seq) return; replies = s.val() || {}; showReplies(); feed(); markSeen(); }, () => {}));
+  if (u) stops.push(onValue(child(root, "feedbackReplies/" + u.uid), s => { if (turn !== seq) return; replies = s.val() || {}; replyErr = ""; showReplies(); feed(); markSeen(); }, e => { if (turn !== seq) return; replyErr = (e && e.code) || "error"; console.warn("Replies could not load:", e); feed(); }));
   $("sbAnn").hidden = true; manage(); fill(null);
   if (u && !u.isAnonymous) {
     // Only moderators are allowed to read this list, so a successful read is the server's own verdict.
