@@ -1103,6 +1103,7 @@
   .fb-actions{display:flex;justify-content:flex-end;margin-top:8px}
   .fb-read-btn{min-height:32px;padding:0 12px;border-radius:999px;border:0;font-size:12px;font-weight:800;color:var(--gc-ink,#2b1a20);background:var(--gc-soft,#f5e8ea);cursor:pointer}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style id="freedom-wall">
 body>header{transition:margin-top .28s ease,opacity .2s,visibility .28s}
 body.gc-active>header{margin-top:calc(-1 * var(--hh,200px));opacity:0;visibility:hidden;pointer-events:none}
@@ -1115,12 +1116,6 @@ body.gc-active main{padding-top:calc(10px + env(safe-area-inset-top))!important}
 button.fw-btn{min-height:42px;padding:10px 16px;border-radius:999px;background:#762333;color:#fff;font-weight:800;font-size:13px;border:1px solid #e0b13a}
 .fw-btn.alt{background:var(--gc-soft);color:var(--gc-ink)}.fw-btn:disabled{opacity:.5}
 #tabWall [hidden],.fw-dlg [hidden]{display:none!important}
-#fwBoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;padding:18px 14px;margin:8px 0 14px;border-radius:22px;border:6px solid #8a5a3c;background:#d9b48c radial-gradient(#b98d64 1px,transparent 1.5px) 0 0/11px 11px;min-height:200px}
-html[data-theme=dark] #fwBoard{background-color:#3b2a22;border-color:#5a3b2a}
-.fw-note{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:150px;padding:20px 12px 10px;text-align:left;color:#3d1b23;box-shadow:0 6px 12px -5px rgba(50,20,10,.5);border-radius:3px 3px 14px 3px}
-.fw-note::before{content:"";position:absolute;top:6px;left:50%;width:10px;height:10px;border-radius:50%;background:#9b1d36;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-.fw-note p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.fw-note small{font-size:11px;opacity:.75;overflow-wrap:anywhere}
 .fw-dlg{margin:auto;width:min(420px,calc(100% - 24px));max-height:85vh;padding:20px;border:1px solid var(--gc-line);border-radius:22px;background:var(--gc-sheet);color:var(--gc-ink)}
 .fw-dlg::backdrop{background:rgba(40,10,18,.55)}
 .fw-dlg textarea,.fw-dlg select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--gc-line);background:var(--gc-field);color:var(--gc-ink)}
@@ -1131,14 +1126,19 @@ html[data-theme=dark] #fwBoard{background-color:#3b2a22;border-color:#5a3b2a}
 .mygwa-fb-btn{display:inline-flex!important;align-items:center;gap:6px}
 .mygwa-fb-btn span{font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:370px){.mygwa-header-actions{gap:5px!important}.mygwa-fb-btn{padding:0 8px!important}}
-/* compact notes */
-#fwBoard{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-items:start;gap:12px 8px;padding:12px 10px;border-width:5px}
-#fwBoard .fw-note{min-height:92px;padding:15px 8px 7px;gap:6px;box-shadow:0 4px 8px -4px rgba(50,20,10,.5);border-radius:2px 2px 10px 2px}
-#fwBoard .fw-note::before{top:4px;width:7px;height:7px;margin-left:-3px}
-#fwBoard .fw-note p{font-size:12px;line-height:1.35;-webkit-line-clamp:4}
-#fwBoard .fw-note small{font-size:9.5px;line-height:1.25}
-@media(min-width:640px){#fwBoard{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px 12px;padding:16px 14px}#fwBoard .fw-note{min-height:110px}#fwBoard .fw-note p{font-size:13px}}
 #fwBoard .fw-x{position:absolute;top:0;right:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#9b1d36;cursor:pointer}
+
+#fwBoard{position:relative;overflow:hidden;touch-action:none;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:380px;border:8px solid #e9e2e3;border-radius:18px;box-shadow:inset 0 0 0 1px #cfc3c6,0 12px 28px -16px rgba(61,15,24,.5);background:#fdfdfc radial-gradient(#d8ced1 1.2px,transparent 1.6px) 0 0/22px 22px;cursor:grab}
+#fwCanvas{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(6,138px);grid-auto-rows:138px;gap:26px 22px;padding:34px 28px;width:max-content;transform-origin:0 0}
+.fw-zoom{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:8px 0}.fw-zoom small{margin-right:auto;opacity:.7}
+#fwBoard.drag{cursor:grabbing;user-select:none}
+html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-gradient(#4a3a40 1.2px,transparent 1.6px);border-color:#4a3a40;box-shadow:none}
+#fwBoard .fw-note{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:138px;height:138px;border:0;padding:18px 11px 8px;text-align:left;color:#3d1b23;cursor:pointer;font-family:"Patrick Hand",cursive;border-radius:2px 2px 18px 3px;box-shadow:0 1px 1px rgba(40,20,20,.18),0 10px 14px -9px rgba(40,20,20,.55)}
+#fwBoard .fw-note::before{content:"";position:absolute;top:-8px;left:50%;width:52px;height:17px;margin-left:-26px;transform:rotate(-3deg);background:rgba(224,177,58,.38)}
+#fwBoard .fw-note::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:12px 0 0 0;background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(0,0,0,.1))}
+#fwBoard .fw-note p{font-size:15.5px;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#fwBoard .fw-note small{font-size:12px;line-height:1.15;opacity:.7;padding-right:14px;overflow-wrap:anywhere}
+#tabWall #fwMore{display:none!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1471,7 +1471,8 @@ html[data-theme=dark] #fwBoard{background-color:#3b2a22;border-color:#5a3b2a}
         <button type="button" id="fwNew" class="fw-btn">Leave a Note</button></div>
       <button type="button" id="fwMod" class="fw-btn alt" hidden>Show reported notes</button>
       <p id="fwState" role="status">Loading notes…</p>
-      <div id="fwBoard"></div>
+      <div class="fw-zoom"><small>Drag to move around</small><button type="button" class="fw-btn alt" id="fwOut" aria-label="Zoom out">−</button><button type="button" class="fw-btn alt" id="fwIn" aria-label="Zoom in">+</button><button type="button" class="fw-btn alt" id="fwHome">Reset view</button></div>
+      <div id="fwBoard"><div id="fwCanvas"></div></div>
       <button type="button" id="fwMore" class="fw-btn alt" hidden>Older notes</button>
     </section>
 
@@ -6112,12 +6113,12 @@ function draw() {
   const list = onlyReported ? Object.keys(reports).map(id => reports[id].post).filter(Boolean) : posts;
   $("fwState").hidden = list.length > 0;
   $("fwState").textContent = onlyReported ? "No reported notes." : "The board is empty. Be the first to leave a note!";
-  $("fwBoard").replaceChildren(...list.map(p => {
+  $("fwCanvas").replaceChildren(...list.map(p => {
     const n = [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const el = document.createElement("button"), text = document.createElement("p"), meta = document.createElement("small");
     el.type = "button"; el.className = "fw-note";
     el.style.background = ["#ffd6e0", "#fff4dc", "#fff3a8", "#e6dbff", "#d9f2cc"][n % 5];
-    el.style.transform = "rotate(" + ((n >>> 3) % 7 - 3) * .7 + "deg)";
+    el.style.transform = `translate(${(n >>> 5) % 13 - 6}px,${(n >>> 9) % 13 - 6}px) rotate(${((n >>> 3) % 7 - 3) * .8}deg)`;
     text.textContent = p.text; meta.textContent = p.name + ", " + when(p.ts);
     el.append(text, meta); el.onclick = () => view(p);
     if (mod) {
@@ -6193,6 +6194,59 @@ async function moderate(remove) {
 $("fwDel").onclick = () => moderate(true);
 $("fwDismiss").onclick = () => moderate(false);
 $("fwMore").onclick = () => { size += 24; listen(); };
+const board = $("fwBoard"), canvas = $("fwCanvas"), pts = new Map();
+const startZoom = window.innerWidth < 640 ? .75 : 1;
+let x = 0, y = 0, z = startZoom, moved = false, travel = 0;
+canvas.style.transform = `scale(${z})`;
+function place() {
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  x = clamp(x, 90 - canvas.offsetWidth * z, board.clientWidth - 90);
+  y = clamp(y, 90 - canvas.offsetHeight * z, board.clientHeight - 90);
+  canvas.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  board.style.backgroundPosition = x + "px " + y + "px";
+  if (!onlyReported && !$("fwMore").hidden && (board.clientHeight - y) / z > canvas.offsetHeight - 160) { $("fwMore").hidden = true; size += 24; listen(); }
+}
+function zoom(next, cx = board.clientWidth / 2, cy = board.clientHeight / 2) {
+  next = Math.min(1.6, Math.max(.45, next));
+  x = cx - (cx - x) * next / z; y = cy - (cy - y) * next / z; z = next; place();
+}
+board.tabIndex = 0; board.setAttribute("aria-label", "Whiteboard of notes");
+board.onpointerdown = e => { if (e.button) return; if (!pts.size) { moved = false; travel = 0; } pts.set(e.pointerId, [e.clientX, e.clientY]); };
+window.addEventListener("pointermove", e => {
+  const old = pts.get(e.pointerId); if (!old) return;
+  const other = [...pts].find(p => p[0] !== e.pointerId);
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  const dx = e.clientX - old[0], dy = e.clientY - old[1];
+  travel += Math.abs(dx) + Math.abs(dy);
+  if (travel > 8) { moved = true; board.classList.add("drag"); }
+  if (other) {
+    const r = board.getBoundingClientRect(), [ox, oy] = other[1];
+    const before = Math.hypot(old[0] - ox, old[1] - oy), after = Math.hypot(e.clientX - ox, e.clientY - oy);
+    x += dx / 2; y += dy / 2;
+    if (before) zoom(z * after / before, (e.clientX + ox) / 2 - r.left, (e.clientY + oy) / 2 - r.top);
+  } else { x += dx; y += dy; place(); }
+});
+const lift = e => { pts.delete(e.pointerId); board.classList.remove("drag"); };
+window.addEventListener("pointerup", lift); window.addEventListener("pointercancel", lift);
+board.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+board.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = board.getBoundingClientRect();
+  if (e.ctrlKey) zoom(z * (e.deltaY < 0 ? 1.1 : .9), e.clientX - r.left, e.clientY - r.top);
+  else { x -= e.deltaX; y -= e.deltaY; place(); }
+}, { passive: false });
+board.onkeydown = e => {
+  const d = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+  if (d) { e.preventDefault(); x += d[0]; y += d[1]; place(); }
+};
+board.onscroll = () => { board.scrollLeft = board.scrollTop = 0; };
+board.addEventListener("focusin", e => {
+  if (!e.target.matches(".fw-note:focus-visible")) return;
+  x = 40 - e.target.offsetLeft * z; y = 40 - e.target.offsetTop * z; place();
+});
+$("fwIn").onclick = () => zoom(z * 1.2);
+$("fwOut").onclick = () => zoom(z / 1.2);
+$("fwHome").onclick = () => { x = y = 0; z = startZoom; place(); };
 window.mygwaWallOpen = () => { if (!stop) listen(); };
 if (!$("tabWall").classList.contains("hidden")) listen();
 window.addEventListener("mygwa-auth-state", e => onAuth(e.detail.user));
