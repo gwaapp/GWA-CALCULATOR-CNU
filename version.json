@@ -1,4 +1,4 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "note": "Increment this version whenever you publish a new MyGWA deployment. Keep it identical to CURRENT_BUILD_VERSION in index.html."
 }
