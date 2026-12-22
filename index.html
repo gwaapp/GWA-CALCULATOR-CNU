@@ -1248,6 +1248,22 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 #pwaToast.on{opacity:1;transform:translate(-50%,0)}
 #pwaOffline{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:99997;transform:translateX(-50%);max-width:92vw;padding:7px 14px;border-radius:999px;background:#2b1a20;color:#fff;font:600 12.5px/1.3 system-ui,sans-serif;display:none;box-shadow:0 6px 20px -6px rgba(0,0,0,.5)}
 #pwaOffline.on{display:block}
+
+/* ===== Notifications refresh ===== */
+#tabNotif{max-width:680px;margin-inline:auto}
+#tabNotif .nt-head{padding:20px;border-radius:24px;color:#fff;background:linear-gradient(130deg,#5c0b1e,#9b1c37 70%,#b8771f)}
+#tabNotif .nt-head h2{color:#fff;font-size:22px;font-weight:800}
+#tabNotif .nt-sub,#tabNotif .nt-sub b{color:#ffeccc}
+#tabNotif .nt-refresh{background:#ffffff24;color:#fff;border-color:#ffffff55}
+#tabNotif .nt-code{padding:8px;border-radius:18px;background:var(--gc-card,#fff);border:1px solid var(--gc-line,#ecdde0)}
+#tabNotif .nt-code input{border-color:transparent}
+#tabNotif .nt-card{padding:18px;border-radius:22px;border-left:5px solid #9b1c37;box-shadow:0 8px 22px -16px #5c0b1e80}
+#tabNotif .nt-card[data-p="Urgent"]{border-left-color:#dc2626}
+#tabNotif .nt-card[data-p="Important"]{border-left-color:#e0a82a}
+#tabNotif .nt-card[data-new]{background:linear-gradient(100deg,#e0b13a26,transparent 70%),var(--gc-card,#fff)}
+#tabNotif .nt-ic{border-radius:14px}
+#tabNotif .nt-title{font-family:inherit}
+#tabNotif .nt-meta{padding-top:10px;border-top:1px solid var(--gc-line,#ecdde0)}
 </style>
 <style id="mygwa-leaderboard-css">
 .lb-home,.lb-hero,.lb-join,.lb-list li{--lb-bg:#fff;--lb-line:#f3d9df;--lb-text:#2b1a20;--lb-sub:#6b5560;--lb-main:#6e0f24}
@@ -1268,18 +1284,46 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
 .lb-hero .lb-cup{width:80px;height:80px;animation:lbFloat 3.5s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 .lb-cup{flex:none}
 .lb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lb-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;list-style:none;padding:0}
+.lb-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;align-items:end;list-style:none;padding:0}
 .lb-list li{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--lb-bg);border:1px solid var(--lb-line);color:var(--lb-text)}
 .lb-list li.me{border:2px solid #e0a82a}
 .lb-pos{min-width:30px;font-weight:800;color:var(--lb-main)}.lb-name{flex:1;font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .lb-gwa{font-weight:800;font-variant-numeric:tabular-nums;color:var(--lb-main)}
-.lb-list li.pod{grid-row:1;flex-direction:column;justify-content:flex-start;gap:4px;text-align:center;padding:12px 6px;border-top-width:5px}
-.lb-list li.p1{grid-column:2;min-height:172px;border-top-color:#e8b023}
-.lb-list li.p2{grid-column:1;min-height:148px;border-top-color:#a9b2bd}
-.lb-list li.p3{grid-column:3;min-height:132px;border-top-color:#b9773f}
-.lb-list li.pod .lb-name{flex:none;font-size:11px}.lb-list li.pod .lb-pos{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e8b023;color:#3a2600}
-.lb-list li.p2 .lb-pos{background:#c6ced8}.lb-list li.p3 .lb-pos{background:#d99a62}
 .lb-list li.lb-empty{justify-content:center;font-size:13px}
+/* ranked counter */
+/* trophy glow */
+.lb-trophy{position:relative;flex:none;display:grid;place-items:center;isolation:isolate}
+.lb-trophy::before{content:"";position:absolute;inset:-22px;z-index:-1;border-radius:50%;background:radial-gradient(circle,#fff3b0 0%,#ffc93c99 30%,#ff8a3d55 50%,transparent 70%);animation:lbHalo 2.8s ease-in-out infinite}
+@keyframes lbHalo{50%{transform:scale(1.18);opacity:.7}}
+/* counter */
+.lb-count{position:relative;overflow:hidden;color:#fff;border:1px solid #f6c74466;border-radius:24px;padding:18px 20px;background:radial-gradient(circle at 90% 20%,#f6c74466,transparent 45%),linear-gradient(130deg,#3f0714,#8a1730)}
+.lb-total{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:#ffeccc}
+.lb-total b{font-size:42px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:#3d2400;min-width:80px;text-align:center;padding:14px 12px;border-radius:20px;background:linear-gradient(145deg,#fff1b8,#f0b429);box-shadow:0 0 22px #f6c74480}
+.lb-count::after{content:"";position:absolute;right:20px;bottom:0;width:66px;height:46px;opacity:.55;background:linear-gradient(#f6c744 0 0) 0 100%/18px 60% no-repeat,linear-gradient(#f6c744 0 0) 50% 100%/18px 100% no-repeat,linear-gradient(#f6c744 0 0) 100% 100%/18px 40% no-repeat}
+@media(prefers-reduced-motion:reduce){.lb-trophy::before{animation:none}}
+[data-tier="1"]{--t:#d99a06;--tt:#855b00}[data-tier="2"]{--t:#8aaa12;--tt:#526800}[data-tier="3"]{--t:#16935a;--tt:#0c7043}[data-tier="out"]{--t:#dc2626;--tt:#b91c1c}
+html[data-theme="dark"] :is([data-tier="1"],[data-tier="2"],[data-tier="3"],[data-tier="out"]){--tt:color-mix(in srgb,var(--t) 60%,#fff)}
+/* rank cards */
+.lb-list li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"pos name gwa" "pos tag gwa";column-gap:12px;row-gap:2px;border-left:6px solid var(--t);background:linear-gradient(90deg,color-mix(in srgb,var(--t) 14%,var(--lb-bg)),var(--lb-bg) 60%)}
+.lb-list .lb-pos{grid-area:pos;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--t) 20%,transparent);color:var(--tt)}
+.lb-list .lb-name{grid-area:name;font-size:14px}.lb-tag{grid-area:tag;font-size:11px;color:var(--lb-sub)}
+.lb-list .lb-gwa{grid-area:gwa;font-size:17px;color:var(--tt)}
+/* top 3 podium */
+.lb-list li.pod{--t:var(--m);grid-row:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-width:0;margin-top:44px;padding:36px 6px 14px;text-align:center;border:3px solid var(--m);border-bottom-width:10px;border-radius:26px 26px 16px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 38%,var(--lb-bg)),var(--lb-bg) 80%);animation:lbGlow 2.4s ease-in-out infinite;box-shadow:0 0 10px var(--m),0 0 26px color-mix(in srgb,var(--m) 55%,transparent)}
+.lb-list li.p1{--m:#f2b90c;--tt:#855b00;grid-column:2;min-height:220px}
+.lb-list li.p2{--m:#8fa6c4;--tt:#47607f;grid-column:1;min-height:192px}
+.lb-list li.p3{--m:#cd7f32;--tt:#8a4f16;grid-column:3;min-height:176px}
+html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff)}
+.lb-list li.pod .lb-pos{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;font-size:24px;background:var(--m);color:#231500;box-shadow:0 0 0 4px var(--lb-bg),0 0 18px var(--m)}
+.lb-list li.pod .lb-name{font-size:13px;flex:none;max-width:100%}
+.lb-list li.pod .lb-gwa{font-size:clamp(17px,5vw,26px);margin-top:auto}
+.lb-list li.pod .lb-tag{line-height:1.3}
+.lb-tag{justify-self:start;font-weight:700;color:var(--tt);background:color-mix(in srgb,var(--t) 16%,transparent);border-radius:99px;padding:2px 9px}
+.lb-list li.pod .lb-tag{justify-self:center;border-radius:12px}
+@keyframes lbGlow{50%{box-shadow:0 0 18px var(--m),0 0 40px color-mix(in srgb,var(--m) 75%,transparent)}}
+@media(prefers-reduced-motion:reduce){.lb-list li.pod{animation:none}}
+.lb-list li.me{outline:3px solid #e0a82a;outline-offset:2px}
+.lb-list li.lb-empty{display:block;text-align:center;border-left-width:1px}
 @keyframes lbFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.lb-hero .lb-cup{animation:none}}
 </style>
@@ -1612,7 +1656,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
 
     <!-- MODERATOR DASHBOARD: shown only to the approved moderator UID -->
     <section id="tabWall" class="tab-panel hidden">
-      <div class="fw-head"><div><h2>Free Dom Wall</h2><p>Leave a kind word, a question or a confession.</p></div>
+      <div class="fw-head"><div><h2>FreedomWall</h2><p>Leave a kind word, a question or a confession.</p></div>
         <button type="button" id="fwNew" class="fw-btn">Leave a Note</button></div>
       <button type="button" id="fwMod" class="fw-btn alt" hidden>Show reported notes</button>
       <p id="fwState" role="status">Loading notes…</p>
@@ -1666,16 +1710,19 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
     </dialog>
 
     <section id="tabLeaderboard" class="tab-panel hidden space-y-4">
-      <div class="lb-hero"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
+      <div class="lb-hero"><span class="lb-trophy"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg></span>
         <div><h2>GWA Leaderboard</h2><p>See where your cumulative GWA stands. The closer to 1.0000, the higher you climb.</p></div></div>
       <div id="lbJoin" class="lb-join" hidden><p><b>You’re not on the board yet.</b> <span id="lbJoinText">Sign in with Google and set a Global Chat nickname to be ranked.</span></p>
         <button id="lbJoinBtn" type="button" class="lb-btn" onclick="window.mygwaLeaderboardAction&&window.mygwaLeaderboardAction()">Sign in to join</button>
         <form id="lbForm" hidden><input id="lbNick" maxlength="20" autocomplete="off" aria-label="Leaderboard nickname" placeholder="Leaderboard nickname"><button type="submit" class="lb-btn">Save</button><p id="lbNickNote" role="alert"></p></form></div>
       <button id="lbRename" type="button" class="lb-btn lb-quiet" hidden>Change leaderboard nickname</button>
+      <div class="lb-count">
+        <p class="lb-total"><b id="lbTotal">—</b> <span id="lbTotalLabel">students ranked</span></p>
+      </div>
       <div class="lb-bar"><p id="gwaLeaderboardStatus" role="status" aria-live="polite">Loading rankings…</p>
         <button type="button" class="lb-btn lb-quiet" onclick="window.mygwaLeaderboardRefresh&&window.mygwaLeaderboardRefresh()">Refresh</button></div>
       <ol id="gwaLeaderboardRows" class="lb-list" aria-label="Rankings"></ol>
-      <p class="lb-note">You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname and your GWA. GWAs come from grades each student enters and aren’t verified by any school.</p>
+      <p class="lb-note">Lower GWA ranks higher. Red means above the 1.74 Dean’s List cutoff. You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname and your GWA. GWAs come from grades each student enters and aren’t verified by any school.</p>
     </section>
 
     <section id="tabModerator" class="tab-panel hidden space-y-6">
@@ -1730,7 +1777,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
       <span id="gcNavBadge" class="nav-badge" hidden aria-hidden="true">0</span>
       <span>Chat</span>
     </button>
-    <button id="tabBtnWall" onclick="switchTab('wall')" aria-label="Free Dom Wall">
+    <button id="tabBtnWall" onclick="switchTab('wall')" aria-label="FreedomWall">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 21v-6h6M8 9h8M8 13h4"/></svg>
       <span>Wall</span>
     </button>
@@ -3974,7 +4021,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
       switchTab = function (t) {
         _sw0(t); tabNow = t;
         const f = $('fab');
-        f.style.display = ['summary', 'chat', 'wall', 'notif', 'announce'].includes(t) ? 'none' : '';
+        f.style.display = ['dashboard', 'input'].includes(t) ? '' : 'none'; // add on Home, edit on Grades
         f.classList.toggle('edit', t === 'input');
         f.setAttribute('aria-label', t === 'input' ? 'Edit grades' : 'Add subject');
         f.innerHTML = t === 'input' ? '<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.500a2.100 2.100 0 013 3L7 19l-4 1 1-4L16.500 3.500z"/></svg><span>Edit</span>' : '+';
@@ -5521,6 +5568,14 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
       } catch (err) { console.warn("MyGWA presence: sign-out hook unavailable.", err); }
     }
 
+    // Drop off the list 15s after the app is hidden; come back as soon as it is visible again.
+    let awayTimer = null;
+    document.addEventListener("visibilitychange", () => {
+      clearTimeout(awayTimer);
+      if (document.hidden) awayTimer = setTimeout(stopPresence, 15000);
+      else { startPresence(); if (started) startOnlineWatch(); }
+    });
+
     // Live count for the chat header (started when the chat opens; guests can see it too).
     function startOnlineWatch() {
       if (onlineUnsub) return;
@@ -5530,7 +5585,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
           let live = false, nick = null;
           u.forEach((c) => {
             const v = c.val();
-            if (v && typeof v === "object" && typeof v.ts === "number") {
+            if (v && typeof v === "object" && typeof v.ts === "number" && v.accountType === "registered") {
               live = true;
               if (!nick && typeof v.nickname === "string") nick = v.nickname;
             }
@@ -5542,6 +5597,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
       }, (err) => {
         console.warn("MyGWA presence read error:", err);
         onlineLoaded = false; onlineUsers.clear(); renderOnline();
+        onlineUnsub = null; // the listener is cancelled after an error, so allow a restart
       });
       unsubs.push(() => { if (onlineUnsub) { try { onlineUnsub(); } catch (e) {} onlineUnsub = null; } });
     }
@@ -5571,7 +5627,7 @@ html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-
         onlineTitleEl = sheetTitle("Online now");
         onlineListEl = h("div", { class: "gc-onl-list" });
         s.append(onlineTitleEl,
-          sheetText("Signed-in students who have MyGWA open right now. Only nicknames are shown."),
+          sheetText("Signed-in students who have MyGWA on screen right now. Only nicknames are shown."),
           onlineListEl, btn("Close", "ghost", closeSheet));
         fillOnlineSheet();
       });
@@ -6989,6 +7045,14 @@ onAuth(window.mygwaFirebaseUser || null);
     return list;
   }
 
+  const tierOf = (g) => (g > 1.74 ? 'out' : g < 1.25 ? '1' : g < 1.5 ? '2' : '3');
+  function renderCount(list) {
+    if (!$('lbTotal')) return;
+    const ready = loaded && !failed;
+    $('lbTotal').textContent = ready ? list.length : '—';
+    $('lbTotalLabel').textContent = list.length === 1 && ready ? 'student ranked' : 'students ranked';
+  }
+
   function renderHome(list) {
     const me = signedIn() ? list.find((e) => e.uid === myKey) : null;
     let rank = '—', hint;
@@ -7025,7 +7089,7 @@ onAuth(window.mygwaFirebaseUser || null);
       let li = nodes.get(e.uid);
       if (!li) {
         li = document.createElement('li');
-        ['lb-pos', 'lb-name', 'lb-gwa'].forEach((c) => { const span = document.createElement('span'); span.className = c; li.append(span); });
+        ['lb-pos', 'lb-name', 'lb-gwa', 'lb-tag'].forEach((c) => { const span = document.createElement('span'); span.className = c; li.append(span); });
         nodes.set(e.uid, li);
       }
       const mine = signedIn() && e.uid === myKey;
@@ -7033,6 +7097,8 @@ onAuth(window.mygwaFirebaseUser || null);
       li.children[0].textContent = e.rank;
       li.children[1].textContent = e.name + (mine ? ' (you)' : '');
       li.children[2].textContent = e.gwa.toFixed(4);
+      li.dataset.tier = tierOf(e.gwa);
+      li.children[3].textContent = e.gwa > 1.74 ? 'Not qualified' : 'Eligible for Dean’s List';
       return li;
     });
     if (!items.length) {
@@ -7059,6 +7125,7 @@ onAuth(window.mygwaFirebaseUser || null);
   function render() {
     const list = ranked();
     renderHome(list);
+    renderCount(list);
     renderBoard(list);
     if ($('lbJoin')) {
       const needName = signedIn() && nickname === '';
@@ -7070,7 +7137,7 @@ onAuth(window.mygwaFirebaseUser || null);
       $('lbRename').hidden = !(signedIn() && nickname) || editing;
     }
     if ($('gwaLeaderboardStatus')) $('gwaLeaderboardStatus').textContent =
-      failed ? 'Rankings couldn’t load.' : problem || (!loaded ? 'Loading rankings…' : `${list.length} student${list.length === 1 ? '' : 's'} ranked`);
+      failed ? 'Rankings couldn’t load.' : problem || (!loaded ? 'Loading rankings…' : 'Rankings are up to date');
   }
 
   // Publish only signed-in users, and only after their own cloud records have loaded.
