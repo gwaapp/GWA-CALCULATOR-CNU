@@ -1400,6 +1400,37 @@ html[data-theme="dark"] .lb-list .lb-gwa{text-shadow:0 1px 0 rgba(0,0,0,.3)}
   .lb-hero::after,.lb-total b,.lb-list li.pod,.lb-list li.pod::before,.lb-list li.pod .lb-pos{animation:none}
   .lb-list li:not(.pod):not(.lb-empty){transition:none}
 }
+/* leaderboard: header, count and rename in one card */
+.lb-hero{flex-wrap:wrap;row-gap:18px}
+.lb-hero>div:not(.lb-foot){flex:1;min-width:0}
+.lb-foot{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22)}
+.lb-hero .lb-total{margin:0;max-width:none;font-size:14px;gap:14px}
+.lb-total b{font-size:32px;min-width:66px;padding:10px 12px;border-radius:16px}
+/* header and list as one panel */
+.lb-board .lb-hero{border-radius:24px 24px 0 0;box-shadow:none}
+.lb-body{display:flex;flex-direction:column;gap:14px;padding:14px;background:#fff;border:1px solid #f3d9df;border-top:0;border-radius:0 0 24px 24px}
+html[data-theme="dark"] .lb-body{background:#1d1115;border-color:#4a2a33}
+/* podium and row extras on top of the original design */
+#tabLeaderboard .lb-list li.p1{margin-top:58px}
+#tabLeaderboard .lb-list li.p1 .lb-pos::after{content:"";position:absolute;left:50%;bottom:100%;width:40px;height:28px;margin:0 0 -1px -20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath fill='%23f6c744' stroke='%238a5a0c' stroke-width='1.5' stroke-linejoin='round' d='M3 8l9 7 8-12 8 12 9-7-4 17H7z'/%3E%3Cpath fill='%23fff6cf' d='M9 20h22v3H9z'/%3E%3C/svg%3E") center/contain no-repeat}
+#tabLeaderboard .lb-list li.pod::after{content:"";position:absolute;z-index:1;opacity:1;filter:none;animation:none;top:16px;left:50%;width:30px;height:24px;transform:translateX(-50%);background:linear-gradient(90deg,#9b1c37 50%,#6e0f24 50%);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+#tabLeaderboard .lb-list li.pod .lb-pos{z-index:2}
+#tabLeaderboard .lb-list li.p1::after{top:19px}
+#tabLeaderboard .lb-list li.pod .lb-name{margin-top:12px}
+#tabLeaderboard .lb-list li.pod .lb-gwa{width:100%;padding:6px 0;border-radius:12px;background:color-mix(in srgb,var(--m) 22%,var(--lb-bg))}
+#tabLeaderboard .lb-list li:not(.pod):not(.lb-empty){border-left:6px solid var(--t)}
+#tabLeaderboard .lb-list li:not(.pod):not(.lb-empty) .lb-pos{width:40px;height:40px;border-radius:50%;box-shadow:0 3px 0 color-mix(in srgb,var(--t) 55%,transparent)}
+#tabLeaderboard .lb-list li:not(.pod):not(.lb-empty) .lb-gwa{min-width:82px;padding:6px 10px;border-radius:12px;text-align:center;background:color-mix(in srgb,var(--t) 14%,var(--lb-bg))}
+#tabLeaderboard .lb-list .lb-you{margin-left:2px;padding:1px 6px;border-radius:5px;background:linear-gradient(180deg,#ffe27a,#f0b429);color:#4a2500;font-size:9px;font-weight:800;line-height:13px;box-shadow:0 2px 0 #9a6a0c;vertical-align:1px}
+/* readable podium numbers, including dark mode */
+html[data-theme] #tabLeaderboard .lb-list li.pod .lb-pos{color:#2b1700!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+/* compact app header */
+html body header.app-top{padding:8px 16px 10px!important;border-radius:0 0 20px 20px}
+html body header.app-top .mygwa-brandbar{min-height:40px;gap:8px}
+html body header.app-top h1{font-size:18px!important;line-height:1.15}
+html body header.app-top .mygwa-brand-copy p{margin:0;font-size:11px;line-height:1.3}
+html body header.app-top .theme-tog{width:34px;height:34px;min-width:34px;min-height:34px!important;padding:6px}
+html body header.app-top .mygwa-fb-btn{width:auto;min-width:34px;height:34px;min-height:34px!important;padding:0 12px;white-space:nowrap}
 </style>
 <style id="homepage-polish-css">
 #tabDashboard{max-width:720px}
@@ -1477,6 +1508,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
 #sumStack .ih-medal-tail--left{left:13px;transform:rotate(7deg)}
 #sumStack .ih-medal-tail--right{right:13px;transform:rotate(-7deg);background:linear-gradient(180deg,var(--tier-ribbon),var(--tier-accent))}
 #sumStack .ih-medal-face{position:relative;z-index:1;display:grid;place-items:center;width:62px;height:62px;margin-top:1px;border:3px double var(--tier-accent);border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff,var(--tier-soft) 68%);color:var(--tier-ink);font-size:23px;font-weight:900;box-shadow:0 8px 16px -11px var(--tier-accent),inset 0 0 0 4px rgba(255,255,255,.72)}
+#sumStack .ih-tier-medal{display:block;height:94px}
 #sumStack .ih-tier-copy{min-width:0}
 #sumStack .ih-tier-name{display:block;color:var(--tier-ink);font-size:17px;font-weight:900;letter-spacing:-.02em}
 #sumStack .ih-tier-range{display:flex;align-items:center;gap:7px;margin-top:5px;color:#352a25;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -1518,6 +1550,54 @@ html[data-theme="dark"] #sumStack .ih-tier-lock{border-color:#9c4a55;background:
 html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;background:linear-gradient(120deg,#321b20,#2b1d22);color:#ffc7cd}
 @media(prefers-reduced-motion:reduce){#sumStack .ih-tier{transition:none!important}#sumStack .ih-tier:not(.disqualified):hover{transform:none}}
 @media(max-width:520px){#sumStack .ih-head{padding:16px}#sumStack .ih-body{padding:14px}#sumStack .ih-tier{grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 12px;min-height:120px;padding:14px 13px}#sumStack .ih-tier-medal{grid-column:1;grid-row:1/3;transform:scale(.88);transform-origin:center}#sumStack .ih-tier-copy{grid-column:2;grid-row:1}#sumStack .ih-tier-aside,#sumStack .ih-tier-lock{grid-column:2;grid-row:2;justify-self:start;margin-top:4px}#sumStack .ih-tier-name{font-size:15px}#sumStack .ih-tier-range{font-size:12px}#sumStack .ih-tier-subtitle{font-size:10px}}
+/* 3D medals and honors logo, matching the leaderboard trophy */
+#sumStack .ih-tier--summa{--c1:#ffd75a;--c2:#d99a1e;--c3:#8a5a0c}
+#sumStack .ih-tier--magna{--c1:#d5dfee;--c2:#8fa0bb;--c3:#4f607c}
+#sumStack .ih-tier--cum{--c1:#eeaa75;--c2:#bd7443;--c3:#7a4222}
+#sumStack .ih-mark{position:relative;isolation:isolate;width:64px;height:64px;border:0;background:none;box-shadow:none}
+#sumStack .ih-mark::before,#sumStack .ih-tier-medal::before{content:"";position:absolute;z-index:-1;inset:-12px;border-radius:50%;background:radial-gradient(circle,#fff3b0 0%,#ffc93c80 32%,#ff8a3d33 52%,transparent 70%);animation:lbHalo 2.8s ease-in-out infinite}
+#sumStack .ih-tier-medal{isolation:isolate}
+#sumStack .ih-tier-medal::before{background:radial-gradient(circle,color-mix(in srgb,var(--c1) 75%,transparent),transparent 68%)}
+#sumStack .ih-mark svg,#sumStack .ih-tier-medal svg{filter:drop-shadow(0 7px 7px rgba(61,15,24,.35));animation:lbFloat 3.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#sumStack .ih-mark::before,#sumStack .ih-tier-medal::before,#sumStack .ih-mark svg,#sumStack .ih-tier-medal svg{animation:none}}
+/* year-by-year semester tracker */
+#sumStack .ih-years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+#sumStack .ih-year>span{display:block;margin-bottom:4px;font-size:11px;font-weight:700;color:#927f75}
+#sumStack .ih-year>div{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e3d5c4;border-radius:8px;overflow:hidden}
+#sumStack .ih-year i{font-style:normal;text-align:center;padding:5px 0;font-size:10px;font-weight:700;color:#a5938a;background:#fff}
+#sumStack .ih-year i+i{border-left:1px solid #e3d5c4}
+#sumStack .ih-year i.done{background:#7a1a2e;color:#ffe8a6}
+html[data-theme="dark"] #sumStack .ih-year i:not(.done){background:#211419}
+html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack .ih-year i+i{border-color:#4a2a33}
+/* compact grade entry */
+#tabInput #semestersContainer tbody{gap:5px;padding:8px}
+#tabInput #semestersContainer tbody tr{grid-template-columns:18px minmax(0,1fr) 52px 62px 26px!important;gap:3px 6px!important;padding:5px 8px!important;border-radius:10px!important;align-items:center}
+#tabInput #semestersContainer tbody td:nth-child(1){grid-area:1/1}
+#tabInput #semestersContainer tbody td:nth-child(2){grid-area:1/2}
+#tabInput #semestersContainer tbody td:nth-child(3){grid-area:2/2}
+#tabInput #semestersContainer tbody td:nth-child(4){grid-area:1/3}
+#tabInput #semestersContainer tbody td:nth-child(5){grid-area:1/4}
+#tabInput #semestersContainer tbody td:nth-child(6){grid-area:2/3/3/5;text-align:right!important;font-size:11px;padding:0!important}
+#tabInput #semestersContainer tbody td:nth-child(7){grid-area:1/5}
+#tabInput #semestersContainer tbody td:nth-child(n+4):nth-child(-n+5)::before{display:none}
+#tabInput #semestersContainer tbody td:nth-child(6)::before{display:inline;content:"Grade × unit ";font-weight:600}
+#tabInput #semestersContainer tbody input{height:30px;min-height:30px!important;padding:3px 8px!important;border-radius:8px!important}
+#tabInput #semestersContainer tbody td:nth-child(3) input{height:24px;min-height:24px!important;font-size:12px!important;border-color:transparent!important;background:transparent;box-shadow:none}
+#tabInput #semestersContainer tbody button{min-height:0!important;min-width:0;padding:4px}
+#tabInput #semestersContainer tfoot tr{padding:7px 12px!important}
+#tabInput #semestersContainer tbody::before{content:"Subject";display:block;padding-left:32px;font-size:10px;font-weight:700;color:#8a727b}
+#tabInput #semestersContainer tbody{position:relative}
+#tabInput #semestersContainer tbody::after{content:"Units\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0Grade";position:absolute;top:8px;right:61px;font-size:10px;font-weight:700;color:#8a727b}
+#tabInput #semestersContainer tbody td:nth-child(n+2):nth-child(-n+5)::before{display:none!important}
+#tabInput #semestersContainer tbody td:nth-child(1){align-self:center;padding-bottom:0!important}
+#tabInput #semestersContainer tbody td:nth-child(7){align-self:center}
+#tabInput #semestersContainer tbody td:nth-child(4) input{font-size:14px!important}
+#tabInput #semestersContainer tbody td:nth-child(5) input{height:30px;font-size:15px!important;border-radius:8px!important;padding:2px 4px!important;box-shadow:none}
+#tabInput #semestersContainer tbody td:nth-child(6){display:block;min-height:0;margin:0;line-height:24px;font-size:13px!important;white-space:nowrap}
+#tabInput #semestersContainer tbody td:nth-child(6)::before{display:inline!important;margin:0;font-size:9px;line-height:inherit}
+#tabInput #semestersContainer>div>div:first-child{padding:8px 12px!important;gap:6px}
+#tabInput #semestersContainer>div>div:first-child p{margin:0}
+#tabInput #semestersContainer tbody td:nth-child(5) input::placeholder{font-size:11px;font-weight:600}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1909,18 +1989,22 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
     </dialog>
 
     <section id="tabLeaderboard" class="tab-panel hidden space-y-4">
+      <div class="lb-board">
       <div class="lb-hero"><span class="lb-trophy"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg></span>
-        <div><h2>GWA Leaderboard</h2><p>See where your cumulative GWA stands. The closer to 1.0000, the higher you climb.</p></div></div>
+        <div><h2>GWA Leaderboard</h2><p>See where your cumulative GWA stands. The closer to 1.0000, the higher you climb.</p></div>
+        <div class="lb-foot">
+          <p class="lb-total"><b id="lbTotal">—</b> <span id="lbTotalLabel">students ranked</span></p>
+          <button id="lbRename" type="button" class="lb-btn lb-quiet" hidden>Change leaderboard nickname</button>
+        </div>
+      </div>
+      <div class="lb-body">
       <div id="lbJoin" class="lb-join" hidden><p><b>You’re not on the board yet.</b> <span id="lbJoinText">Sign in with Google and set a Global Chat nickname to be ranked.</span></p>
         <button id="lbJoinBtn" type="button" class="lb-btn" onclick="window.mygwaLeaderboardAction&&window.mygwaLeaderboardAction()">Sign in to join</button>
         <form id="lbForm" hidden><input id="lbNick" maxlength="20" autocomplete="off" aria-label="Leaderboard nickname" placeholder="Leaderboard nickname"><button type="submit" class="lb-btn">Save</button><p id="lbNickNote" role="alert"></p></form></div>
-      <button id="lbRename" type="button" class="lb-btn lb-quiet" hidden>Change leaderboard nickname</button>
-      <div class="lb-count">
-        <p class="lb-total"><b id="lbTotal">—</b> <span id="lbTotalLabel">students ranked</span></p>
-      </div>
       <div class="lb-bar"><p id="gwaLeaderboardStatus" role="status" aria-live="polite">Loading rankings…</p>
         <button type="button" class="lb-btn lb-quiet" onclick="window.mygwaLeaderboardRefresh&&window.mygwaLeaderboardRefresh()">Refresh</button></div>
       <ol id="gwaLeaderboardRows" class="lb-list" aria-label="Rankings"></ol>
+      </div></div>
       <p class="lb-note">Lower GWA ranks higher. This board checks the 1.74 GWA cutoff and marks anyone with a final grade from 3.00 to 5.00 as disqualified; your institution may apply other requirements. You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname, your GWA and whether you have such a grade. GWAs come from grades each student enters and aren’t verified by any school.</p>
     </section>
 
@@ -4410,11 +4494,12 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
         const el = document.getElementById('sumStack');
         if (!el) return;
         let filed = 0, dlYears = 0, U = 0, W = 0, years = '';
+        const done = [];
         for (let y = 1; y <= 4; y++) {
           const eligibility = getYearEligibility(y);
           const sems = allDefs().filter((s) => s.year === y).map((s) => ({ s, st: calcSemesterStats(s.id) }));
           const yu = eligibility.units, yw = eligibility.weighted;
-          sems.forEach((d) => { if (d.st.included && !d.s.optional) filed++; });
+          sems.forEach((d) => { if (d.st.included && !d.s.optional) filed++; if (!d.s.optional) done.push(!!d.st.included); });
           U += yu; W += yw;
           const g = eligibility.gwa;
           const dl = eligibility.qualified;
@@ -4449,15 +4534,14 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
         const tierClasses = ['summa', 'magna', 'cum'];
         const tierDescriptions = ['Highest distinction', 'High distinction', 'Honors distinction'];
         const honors = `<div class="ih-card">
-          <div class="ih-head"><span class="ih-mark" aria-hidden="true">L</span>
+          <div class="ih-head"><span class="ih-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="60" height="60"><path fill="#b8771f" d="M17 29v13c7 8 23 8 30 0V29z"/><path fill="#f6c744" d="M17 29v13c3.500 4 9 6 15 6V29z"/><path fill="#8a5a0c" d="M3 24l29 14 29-14v4L32 42 3 28z"/><path fill="#f6c744" d="M32 10 3 24l29 14z"/><path fill="#e0a82a" d="M32 10l29 14-29 14z"/><path fill="none" stroke="#fff6cf" stroke-width="2.500" stroke-linecap="round" d="M12 23l17-8"/><path fill="none" stroke="#fff1b8" stroke-width="2.500" d="M32 24l20 5v17"/><circle cx="32" cy="24" r="3" fill="#fff6cf"/><path fill="#f6c744" d="M49 45h6l2 11H47z"/></svg></span>
             <div class="ih-title"><p class="ih-eyebrow">Academic milestone</p><h3>Latin Honors</h3></div>
             <span class="ih-status ${latinDisqualified ? 'disqualified' : ''}">${honorsStatus}</span></div>
           <div class="ih-body">
             <div class="ih-progress-copy"><span>Regular semesters with grades</span><strong>${filed} / 8</strong></div>
-            <div class="ih-track" role="progressbar" aria-label="Regular semesters with grades" aria-valuenow="${filed}" aria-valuemin="0" aria-valuemax="8"><span style="width:${filed / 8 * 100}%"></span></div>
-            <div class="ih-steps" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<span class="ih-step ${i < filed ? 'done' : ''}">${i + 1}</span>`).join('')}</div>
+            <div class="ih-years" role="list">${[0, 1, 2, 3].map((y) => `<div class="ih-year" role="listitem" aria-label="Year ${y + 1}: ${+!!done[y * 2] + +!!done[y * 2 + 1]} of 2 semesters graded"><span>Year ${y + 1}</span><div>${[0, 1].map((n) => `<i class="${done[y * 2 + n] ? 'done' : ''}">${done[y * 2 + n] ? '✓ ' : ''}${n ? '2nd' : '1st'}</i>`).join('')}</div></div>`).join('')}</div>
             <div class="ih-tier-grid" role="list" aria-label="Latin Honors tiers">${tiers.map((t, i) => `<div class="ih-tier ih-tier--${tierClasses[i]} ${i === cur ? 'current' : ''} ${latinDisqualified ? 'disqualified' : ''}" role="listitem">
-              <span class="ih-tier-medal" aria-hidden="true"><span class="ih-medal-tail ih-medal-tail--left"></span><span class="ih-medal-tail ih-medal-tail--right"></span><span class="ih-medal-face">${['S', 'M', 'C'][i]}</span></span>
+              <span class="ih-tier-medal" aria-hidden="true"><svg viewBox="0 0 64 86" width="70" height="94"><defs><radialGradient id="ihm${i}" cx=".32" cy=".25" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--c2)"/></radialGradient></defs><path fill="#9b1c37" d="M10 2h22v38L10 24z"/><path fill="#6e0f24" d="M32 2h22v22L32 40z"/><path fill="var(--c1)" d="M25 2h7v38l-7-5z"/><path fill="var(--c2)" d="M32 2h7v33l-7 5z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".45" d="M16 8v14"/><circle cx="32" cy="62" r="23" style="fill:var(--c3)"/><circle cx="32" cy="59" r="23" fill="url(#ihm${i})"/><circle cx="32" cy="59" r="17" style="fill:var(--c2)"/><circle cx="32" cy="60" r="15.500" fill="url(#ihm${i})"/><path style="fill:var(--c3)" transform="translate(0 1.500)" d="M32 49l3.500 7.500 8 1-6 5.500 1.600 8-7.100-4-7.100 4 1.600-8-6-5.500 8-1z"/><path fill="#fff6cf" d="M32 49l3.500 7.500 8 1-6 5.500 1.600 8-7.100-4-7.100 4 1.600-8-6-5.500 8-1z"/><path fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".8" d="M14 55a19 19 0 0 1 13-14"/></svg></span>
               <span class="ih-tier-copy"><span class="ih-tier-name">${t[0]}</span><span class="ih-tier-range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>GWA ${t[1]}</span><span class="ih-tier-subtitle">${tierDescriptions[i]}</span></span>
               ${latinDisqualified ? '<span class="ih-tier-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Not eligible</span></span>' : i === cur ? '<span class="ih-tier-aside">YOUR RANGE</span>' : `<span class="ih-tier-aside">${String(i + 1).padStart(2, '0')}</span>`}</div>`).join('')}</div>
             <p class="ih-note ${latinDisqualified ? 'disqualified' : ''}" role="status">${escapeHtml(honorsNote)}</p>
