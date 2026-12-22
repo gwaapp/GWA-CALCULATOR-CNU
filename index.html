@@ -1567,7 +1567,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
             <input
               id="prospectusInput"
               type="file"
-              accept=".pdf,.csv,.xlsx,.xls,.txt,.json"
+              accept=".pdf,.csv,.xlsx,.xls,.txt,.json,.jpg,.jpeg,.png,.webp,.bmp"
               class="hidden"
               onchange="handleProspectusUpload(event)"
             />
@@ -3542,7 +3542,10 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
           const code = match[1].replace(/\s+/g, ' ').trim();
           const startPos = match.index + match[0].length;
           const endPos = nextMatch ? nextMatch.index : line.length;
-          const segment = line.slice(startPos, endPos).trim();
+          let segment = line.slice(startPos, endPos).trim();
+          const found = segment.match(/\b[1-5]\.\d{2}\b/);
+          const grade = found ? found[0] : '';
+          if (found) segment = segment.replace(found[0], '').trim();
 
           const unitMatches = [...segment.matchAll(/\b([1-6](?:\.[05])?)\b/g)];
           let units = '3';
@@ -3566,12 +3569,164 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
             code,
             title,
             units,
-            grade: ''
+            grade
           });
         }
       }
 
       return entries;
+    }
+
+    // Tables with "Code ... Unit Grade" headers: column positions are read from the header row.
+    function parseGradedTables(pages) {
+      const entries = [];
+      let year = 1;
+      for (const items of pages || []) {
+        const rows = [];
+        [...(items || [])].filter((i) => i.str.trim()).sort((a, b) => b.y - a.y || a.x - b.x).forEach((i) => {
+          let row = rows.find((r) => Math.abs(r.y - i.y) <= 3.5);
+          if (!row) rows.push(row = { y: i.y, items: [] });
+          row.items.push(i);
+        });
+        let cols = null, last = [];
+        for (const row of rows) {
+          row.items.sort((a, b) => a.x - b.x);
+          const found = (re) => row.items.filter((i) => re.test(i.str.trim())).map((i) => i.x);
+          const code = found(/^code$/i), unit = found(/^units?$/i), grade = found(/^grades?$/i);
+          if (code.length && unit.length === code.length && grade.length === code.length) {
+            cols = code.map((x, n) => ({ code: x, unit: unit[n], end: n + 1 < code.length ? (grade[n] + code[n + 1]) / 2 : Infinity }));
+            last = [];
+            continue;
+          }
+          const word = row.items.map((i) => i.str).join(' ').match(/\b(FIRST|SECOND|THIRD|FOURTH)\s+YEAR\b/i);
+          if (word) { year = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'].indexOf(word[1].toUpperCase()) + 1; last = []; continue; }
+          if (!cols) continue;
+          let start = -Infinity;
+          cols.forEach((c, n) => {
+            const cell = row.items.filter((i) => i.x >= start && i.x < c.end);
+            start = c.end;
+            const text = (list) => list.map((i) => i.str).join(' ').replace(/\s+/g, ' ').trim();
+            const codeText = text(cell.filter((i) => i.x < c.code + 10));
+            const title = text(cell.filter((i) => i.x >= c.code + 10 && i.x < c.unit - 8));
+            const units = text(cell.filter((i) => i.x >= c.unit - 8 && i.x < c.unit + 12));
+            const mark = text(cell.filter((i) => i.x >= c.unit + 12));
+            if (/total\s*units/i.test(codeText + ' ' + title)) { last[n] = null; return; }
+            if (codeText && title && /^\d(\.\d)?$/.test(units)) {
+              last[n] = { semId: `y${year}s${n + 1}`, code: codeText, title, units, grade: /^[1-5](\.\d{1,2})?$/.test(mark) ? mark : '' };
+              entries.push(last[n]);
+            } else if (last[n] && !units) { // wrapped code number or title
+              if (codeText) last[n].code += ' ' + codeText;
+              if (title) last[n].title += ' ' + title;
+            }
+          });
+        }
+      }
+      return entries;
+    }
+
+    // Any layout: reads each visual line as "code, title, units, grade".
+    function parseProspectusLines(pages) {
+      const out = [];
+      let year = 1, sem = 1;
+      for (const items of pages || []) {
+        const rows = [];
+        [...items].sort((a, b) => b.y - a.y || a.x - b.x).forEach((i) => {
+          let row = rows.find((r) => Math.abs(r.y - i.y) <= 3.5);
+          if (!row) rows.push(row = { y: i.y, items: [] });
+          row.items.push(i);
+        });
+        for (const row of rows) {
+          const line = row.items.sort((a, b) => a.x - b.x).map((i) => i.str).join(' ').replace(/[|\[\]_]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const unit = /\b\d\.0\b/.test(line) && !/\b[2-6] [1-5]\.\d{1,2}\b/.test(line) ? '\\d\\.[05]' : '[1-9]';
+          const code = '(?:GE[ -][A-Z]{2,4}|[A-Z][A-Za-z]{1,11}\\.?(?: [A-Z][A-Za-z]{1,5})?[ -]?\\d{1,3}[A-Z]?)';
+          const re = new RegExp(`\\b(${code}) +(.+?) +(${unit})(?: +([1-5](?:\\.\\d{1,2})?|E|INC))?(?= +${code} |$)`, 'g');
+          const found = [...line.matchAll(re)];
+          if (!found.length) {
+            const head = detectYearAndSem(line);
+            if (head.year) year = head.year;
+            if (head.sem && !/(first|1st) sem.*(second|2nd) sem/i.test(line)) sem = head.sem;
+            continue;
+          }
+          const twoColumns = found.length > 1;
+          found.forEach((m, n) => out.push({ semId: `y${year}s${twoColumns ? n + 1 : sem}`, code: m[1], title: m[2], units: m[3], grade: /^\d/.test(m[4] || '') ? m[4] : '' }));
+        }
+      }
+      return out;
+    }
+
+    function readProspectusPages(pages) {
+      const table = parseGradedTables(pages);
+      if (table.length) return table;
+      const results = [parseProspectusLines(pages), parseProspectusPdfPages(pages)];
+      return results.sort((a, b) => b.length - a.length)[0];
+    }
+
+    // Photos and scans: text recognition runs in the browser; the file is not uploaded.
+    // Table borders confuse text recognition, so long straight lines are erased first.
+    function eraseTableLines(canvas) {
+      const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+      const img = ctx.getImageData(0, 0, w, h), px = img.data;
+      const dark = new Uint8Array(w * h), erase = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) dark[i] = px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2] < 420 ? 1 : 0;
+      const min = Math.round(w / 40);
+      const scan = (outer, inner, at) => {
+        for (let a = 0; a < outer; a++) {
+          let start = 0;
+          for (let b = 0; b <= inner; b++) {
+            if (b < inner && dark[at(a, b)]) continue;
+            if (b - start >= min) for (let c = start; c < b; c++) erase[at(a, c)] = 1;
+            start = b + 1;
+          }
+        }
+      };
+      scan(h, w, (y, x) => y * w + x);
+      scan(w, h, (x, y) => y * w + x);
+      for (let i = 0; i < w * h; i++) if (erase[i]) px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255;
+      ctx.putImageData(img, 0, 0);
+      return canvas;
+    }
+
+    async function ocrPages(canvases) {
+      if (!window.Tesseract) await new Promise((ok, fail) => {
+        const tag = document.createElement('script');
+        tag.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        tag.onload = ok; tag.onerror = fail; document.head.appendChild(tag);
+      });
+      const worker = await window.Tesseract.createWorker('eng');
+      await worker.setParameters({ tessedit_pageseg_mode: '6' });
+      try {
+        const pages = [];
+        for (const canvas of canvases) {
+          const { data } = await worker.recognize(eraseTableLines(canvas));
+          const k = 612 / canvas.width;
+          pages.push((data.words || []).map((w) => ({ str: w.text.replace(/[|\[\]_]/g, '').trim(), x: w.bbox.x0 * k, y: (canvas.height - w.bbox.y1) * k })).filter((i) => i.str));
+        }
+        return pages;
+      } finally { await worker.terminate(); }
+    }
+
+    async function imageCanvas(file) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(3, 2200 / bitmap.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    }
+
+    async function scannedPdfCanvases(file) {
+      await ensurePdfReader();
+      const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      const list = [];
+      for (let n = 1; n <= Math.min(pdf.numPages, 6); n++) {
+        const page = await pdf.getPage(n);
+        const view = page.getViewport({ scale: 3 });
+        const canvas = document.createElement('canvas');
+        canvas.width = view.width; canvas.height = view.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+        list.push(canvas);
+      }
+      return list;
     }
 
     function parseProspectusPdfPages(pages) {
@@ -3620,7 +3775,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
             const sem = leftSide ? 1 : 2;
             const xMin = leftSide ? -Infinity : splitX;
             const xMax = leftSide ? splitX : Infinity;
-            const colItems = rows[ri].items.filter(i => i.x >= xMin && i.x < xMax);
+            let colItems = rows[ri].items.filter(i => i.x >= xMin && i.x < xMax);
             if (!colItems.length) continue;
 
             const base = leftSide ? 0 : splitX;
@@ -3629,6 +3784,9 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
             const unitMin = base + (leftSide ? 230 : 220);
             const unitMax = base + (leftSide ? 280 : 275);
 
+            // Final grade: two decimals anywhere, or one decimal outside the Unit column.
+            const gradeItem = colItems.find(i => { const t = i.str.trim(); return /^[1-5]\.\d{2}$/.test(t) || (/^[1-5]\.\d$/.test(t) && !(i.x >= unitMin && i.x < unitMax)); });
+            if (gradeItem) colItems = colItems.filter(i => i !== gradeItem);
             const codeText = colItems.filter(i => i.x < codeMax)
               .sort((a,b)=>a.x-b.x).map(i=>i.str).join(' ').replace(/\s+/g,' ').trim();
             const titleText = colItems.filter(i => i.x >= titleMin && i.x < unitMin)
@@ -3656,7 +3814,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
                   code,
                   title,
                   units: unitsMatch[1],
-                  grade: ''
+                  grade: gradeItem ? gradeItem.str.trim() : ''
                 };
                 entries.push(entry);
                 lastEntryBySemester[entry.semId] = entry;
@@ -3742,7 +3900,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
         firstCols.some((c) => c.includes('code') || c.includes('subject') || c.includes('title') || c.includes('unit'));
       const dataLines = hasHeader ? lines.slice(1) : lines;
       // Optional "Grade" column (any position). Values are validated later in applyProspectusEntries.
-      const gradeCol = hasHeader ? firstCols.findIndex((c) => /^(final\s*)?grade$/.test(c.trim())) : -1;
+      const gradeCol = hasHeader ? firstCols.findIndex((c) => /^(final[\s_]*)?(grades?|rating)$|^final$/.test(c.replace(/\"/g, '').trim())) : -1;
 
       const entries = [];
       dataLines.forEach((line) => {
@@ -3801,11 +3959,18 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
         if (ext === 'pdf') {
           showToast('Reading PDF prospectus...');
           const pdfPages = await extractPdfPages(file);
-          entries = parseProspectusPdfPages(pdfPages);
+          entries = readProspectusPages(pdfPages);
           if (entries.length === 0) {
             const pdfText = await extractPdfText(file);
             entries = parseProspectusPdfText(pdfText);
           }
+          if (entries.length === 0) {
+            showToast('Scanned PDF: reading the text. This can take a minute...');
+            entries = readProspectusPages(await ocrPages(await scannedPdfCanvases(file)));
+          }
+        } else if (/^(jpe?g|png|webp|bmp)$/.test(ext)) {
+          showToast('Reading your photo. This can take a minute...');
+          entries = readProspectusPages(await ocrPages([await imageCanvas(file)]));
         } else if (ext === 'xlsx' || ext === 'xls') {
           showToast('Opening spreadsheet...');
           await ensureExcelReader();
@@ -4019,7 +4184,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
           <button class="chip" onclick="manualSave()">Save</button>
           <button class="chip" onclick="openResetModal()">Reset</button>
           <button class="chip" onclick="window.openFeedback &amp;&amp; window.openFeedback()">Feedback</button>
-          <input id="prospectusInput" type="file" accept=".pdf,.csv,.xlsx,.xls,.txt,.json" class="hidden" onchange="handleProspectusUpload(event)"></div>
+          <input id="prospectusInput" type="file" accept=".pdf,.csv,.xlsx,.xls,.txt,.json,.jpg,.jpeg,.png,.webp,.bmp" class="hidden" onchange="handleProspectusUpload(event)"></div>
         <div class="flex items-center justify-between"><h3 class="${h3}">Academic overview</h3><span class="text-xs text-gray-500">${s0}–${s0 + 1}</span></div>
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-2xl p-4"><svg class="w-4 h-4 text-maroon-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 6v13M12 6C10 4.5 7 4 4 4v13c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2z"/></svg><p id="ovSems" class="text-2xl font-extrabold text-maroon-900 mt-2">0</p><p class="text-[11px] text-gray-500">Semesters completed</p></div>
@@ -7021,6 +7186,7 @@ let tReplies = {}, tStops = {}, tSeen = {};
 try { tSeen = JSON.parse(localStorage.getItem(TSEEN) || "{}") || {}; } catch { tSeen = {}; }
 const tickets = () => { try { const a = JSON.parse(localStorage.getItem(TKEY) || "[]"); return Array.isArray(a) ? a.filter(c => TRE.test(c)).slice(-20) : []; } catch { return []; } };
 const tUnseen = ([c, r]) => !(tSeen[c] >= (r.ts || 1));
+const tList = () => Object.entries(tReplies).flatMap(([c, r]) => [r, ...Object.values(r.more || {})].map(m => [c, m]));
 let replyErr = "", replies = {}, target = null, pub = {}, all = {}, unis = {}, mod = false, editing = null, stops = [], seq = 0;
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
 const btn = (text, fn) => { const b = el("button", text); b.type = "button"; b.onclick = fn; return b; };
@@ -7146,7 +7312,7 @@ onValue(child(root, "announcements/public"), s => { pub = s.val() || {}; feed();
 const onNotif = () => !$("tabNotif").classList.contains("hidden");
 const fresh = new Set();
 function updateBadge() {
-  const n = Object.values(replies).filter(r => !r.seen).length + Object.entries(tReplies).filter(tUnseen).length + liveAnn().filter(unseenAnn).length;
+  const n = Object.values(replies).filter(r => !r.seen).length + tList().filter(tUnseen).length + liveAnn().filter(unseenAnn).length;
   [document.querySelector(".sb-open"), document.querySelector('#sb [data-go="notif"]')].forEach(b => {
     if (!b) return;
     if (n) b.dataset.n = n > 9 ? "9+" : n; else delete b.dataset.n;
@@ -7157,7 +7323,7 @@ function updateBadge() {
 }
 function showReplies() {
   const list = [...Object.entries(replies).map(([id, r]) => [id, r, fresh.has(id) || !r.seen]),
-    ...Object.entries(tReplies).map(e => [e[0], e[1], fresh.has("t:" + e[0]) || tUnseen(e)])].sort((a, b) => b[1].ts - a[1].ts);
+    ...tList().map(e => [e[0], e[1], fresh.has("t:" + e[0]) || tUnseen(e)])].sort((a, b) => b[1].ts - a[1].ts);
   updateBadge();
   $("anReplies").replaceChildren(...list.map(([id, r, isNew]) => noteCard({
     kind: "reply", p: "Normal", title: "Reply from the moderator", body: r.text, quote: r.about, isNew,
@@ -7199,7 +7365,7 @@ function markSeen() {
     set(child(root, `feedbackReplies/${uid}/${id}/seen`), true).catch(e => console.warn("Reply not marked seen:", e));
   });
   let tch = false;
-  Object.entries(tReplies).forEach(e => { if (tUnseen(e)) { fresh.add("t:" + e[0]); tSeen[e[0]] = e[1].ts || 1; tch = true; } });
+  tList().filter(tUnseen).forEach(([c, m]) => { fresh.add("t:" + c); tSeen[c] = Math.max(tSeen[c] || 0, m.ts || 1); tch = true; });
   if (tch) { try { localStorage.setItem(TSEEN, JSON.stringify(tSeen)); } catch {} }
   updateBadge();
 }
@@ -7258,9 +7424,7 @@ window.mygwaReply = async item => {
     const old = (await get(child(root, `feedbackReplies/${item.uid}/${item.id}`))).val();
     if (old && target === item) {
       rpHasExistingReply = true;
-      $("rpText").value = old.text || "";
-      $("rpNote").textContent = "A reply already exists. Sending an update will replace it, not create another reply.";
-      $("rpSend").textContent = "Update reply";
+      $("rpNote").textContent = "You already replied. This will be sent as a new message.";
     }
   } catch {
     $("rpNote").textContent = "Publish the new database rules to send replies.";
@@ -7271,7 +7435,6 @@ $("rpSend").onclick = async () => {
   if (rpSending || !target) return;
   const text = $("rpText").value.trim();
   if (!text) return;
-  if (rpHasExistingReply && !confirm("A reply already exists for this feedback. Replace the existing reply with this text?")) return;
 
   rpSending = true;
   const sendTarget = target;
@@ -7282,9 +7445,14 @@ $("rpSend").onclick = async () => {
   try {
     const owner = (await get(child(root, `feedback/items/${sendTarget.id}/uid`))).val();
     if (owner && owner !== sendTarget.uid) throw Object.assign(new Error("uid mismatch"), { code: "uid-mismatch" });
-    const path = `feedbackReplies/${sendTarget.uid}/${sendTarget.id}`;
-    const upd = { [path]: { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp() } };
-    if (sendTarget.ticket) upd["guestReplies/" + sendTarget.ticket] = { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp() };
+    const first = `feedbackReplies/${sendTarget.uid}/${sendTarget.id}`;
+    const again = (await get(child(root, first))).exists();
+    const path = again ? `feedbackReplies/${sendTarget.uid}/${push(root).key}` : first;
+    const upd = { [path]: { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp(), ...(again ? { item: sendTarget.id } : {}) } };
+    if (sendTarget.ticket) {
+      const g = "guestReplies/" + sendTarget.ticket, used = (await get(child(root, g))).exists();
+      upd[used ? g + "/more/" + push(root).key : g] = { text, about: sendTarget.message.slice(0, 200), ts: serverTimestamp() };
+    }
     await update(root, upd);
     saved = true;
     const back = (await get(child(root, path))).val();
