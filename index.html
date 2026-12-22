@@ -7569,6 +7569,12 @@ onAuth(window.mygwaFirebaseUser || null);
   function ranked() {
     const list = Object.entries(rows)
       .map(([uid, v]) => ({ uid, gwa: Number(v?.gwa), name: v?.label || '', dq: v?.dq === true }))
+      // My own row uses the GWA saved on this device, even if the database copy is older.
+      .map((e) => {
+        if (!signedIn() || e.uid !== myKey || window.mygwaCloudReadyUid !== user.uid) return e;
+        const live = window.__mygwaBoardGwa?.();
+        return live === undefined ? e : { ...e, gwa: live === null ? NaN : Number(live.toFixed(4)), dq: !!window.__mygwaBoardDq?.() };
+      })
       .filter((e) => e.uid.length === 20 && e.gwa >= 1 && e.gwa <= 5 && e.name)
       .sort((a, b) => a.gwa - b.gwa || a.uid.localeCompare(b.uid));
     list.forEach((e, i) => { e.rank = i && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
@@ -7595,8 +7601,10 @@ onAuth(window.mygwaFirebaseUser || null);
     else {
       rank = '#' + me.rank;
       const above = list.filter((e) => e.gwa < me.gwa).pop();
-      hint = above ? `Out of ${list.length}. The next place up is ${(me.gwa - above.gwa).toFixed(4)} ahead of you.`
-                   : `Out of ${list.length}. You’re at the top!`;
+      const tied = list.filter((e) => e.gwa === me.gwa).length - 1;
+      hint = `Out of ${list.length}. Your GWA is ${me.gwa.toFixed(4)}. ` + (above
+        ? `#${above.rank} has ${above.gwa.toFixed(4)}, which is ${(me.gwa - above.gwa).toFixed(4)} better.`
+        : 'No one has a better GWA.') + (tied ? ` You’re tied with ${tied} other${tied === 1 ? '' : 's'}.` : '');
       if (me.dq || window.__mygwaBoardDq?.()) hint += ' Disqualified: you have a final grade of 3.00 or worse.';
     }
     if ($('dashLeaderboardRank')) $('dashLeaderboardRank').textContent = rank;
