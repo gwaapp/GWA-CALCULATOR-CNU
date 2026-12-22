@@ -1121,33 +1121,44 @@ body.gc-active main{padding-top:calc(10px + env(safe-area-inset-top))!important}
 @media(prefers-reduced-motion:reduce){body>header{transition:none}}
 .bottom-nav button{padding-left:1px!important;padding-right:1px!important}
 #tabWall{max-width:900px;margin-inline:auto;color:var(--gc-ink)}
-.fw-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.fw-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;padding:18px 20px;border:1px solid var(--gc-line);border-radius:22px;background:radial-gradient(circle at 100% 0,rgba(224,177,58,.17),transparent 42%),linear-gradient(135deg,var(--gc-card),var(--gc-feed));box-shadow:0 12px 28px -22px rgba(61,15,24,.6)}
 .fw-head h2{font:800 24px Georgia,serif;color:var(--gc-name)}
-button.fw-btn{min-height:42px;padding:10px 16px;border-radius:999px;background:#762333;color:#fff;font-weight:800;font-size:13px;border:1px solid #e0b13a}
+.fw-head p{margin-top:4px;color:var(--gc-muted);font-size:13px;line-height:1.4}
+button.fw-btn{min-height:42px;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#8d3445,#6b1d2b);color:#fff;font-weight:800;font-size:13px;border:1px solid #e0b13a;box-shadow:0 7px 16px -10px rgba(61,15,24,.8);transition:transform .18s ease,box-shadow .18s ease}
+button.fw-btn:hover{transform:translateY(-1px);box-shadow:0 10px 20px -10px rgba(61,15,24,.8)}
+button.fw-btn:focus-visible{outline:3px solid rgba(224,177,58,.55);outline-offset:3px}
 .fw-btn.alt{background:var(--gc-soft);color:var(--gc-ink)}.fw-btn:disabled{opacity:.5}
 #tabWall [hidden],.fw-dlg [hidden]{display:none!important}
-.fw-dlg{margin:auto;width:min(420px,calc(100% - 24px));max-height:85vh;padding:20px;border:1px solid var(--gc-line);border-radius:22px;background:var(--gc-sheet);color:var(--gc-ink)}
-.fw-dlg::backdrop{background:rgba(40,10,18,.55)}
+.fw-dlg{margin:auto;width:min(440px,calc(100% - 24px));max-height:85vh;padding:22px;border:1px solid var(--gc-line);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(224,177,58,.12),transparent 38%),var(--gc-sheet);color:var(--gc-ink);box-shadow:0 24px 70px -32px rgba(40,10,18,.8)}
+.fw-dlg::backdrop{background:rgba(40,10,18,.58);backdrop-filter:blur(4px)}
 .fw-dlg textarea,.fw-dlg select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--gc-line);background:var(--gc-field);color:var(--gc-ink)}
 .fw-dlg label,.fw-dlg small{display:block;margin-top:8px;font-size:13px}
 .fw-count{text-align:right;font-size:12px}
 .fw-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
-#fwFull{white-space:pre-wrap;overflow-wrap:anywhere}#fwErr,#fwViewErr{color:#d0314d;font-size:13px}
+#fwFull{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 18px;margin:0 0 14px;border:1px solid rgba(224,177,58,.34);border-radius:18px;background:linear-gradient(145deg,#fff8e8,#fff0f3);color:#3d1b23;font:600 21px/1.45 "Patrick Hand",cursive;box-shadow:inset 0 1px 0 #fff,0 8px 18px -16px rgba(61,15,24,.65)}
+#fwMeta{padding:6px 10px;border-radius:999px;background:var(--gc-soft);color:var(--gc-muted);font-size:11px;font-weight:700}
+#fwErr,#fwViewErr{color:#d0314d;font-size:13px}
 .mygwa-fb-btn{display:inline-flex!important;align-items:center;gap:6px}
 .mygwa-fb-btn span{font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:370px){.mygwa-header-actions{gap:5px!important}.mygwa-fb-btn{padding:0 8px!important}}
 #fwBoard .fw-x{position:absolute;top:0;right:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#9b1d36;cursor:pointer}
 
-#fwBoard{position:relative;overflow:hidden;touch-action:none;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:380px;border:8px solid #e9e2e3;border-radius:18px;box-shadow:inset 0 0 0 1px #cfc3c6,0 12px 28px -16px rgba(61,15,24,.5);background:#fdfdfc radial-gradient(#d8ced1 1.2px,transparent 1.6px) 0 0/22px 22px;cursor:grab}
+#fwBoard{position:relative;overflow:hidden;touch-action:none;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:380px;border:8px solid #e9e2e3;border-radius:24px;box-shadow:inset 0 0 0 1px #cfc3c6,0 18px 38px -22px rgba(61,15,24,.62);background:#fdfdfc radial-gradient(#d8ced1 1.2px,transparent 1.6px) 0 0/22px 22px;cursor:grab}
 #fwCanvas{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(6,138px);grid-auto-rows:138px;gap:26px 22px;padding:34px 28px;width:max-content;transform-origin:0 0}
 .fw-zoom{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:8px 0}.fw-zoom small{margin-right:auto;opacity:.7}
 #fwBoard.drag{cursor:grabbing;user-select:none}
-html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-gradient(#4a3a40 1.2px,transparent 1.6px);border-color:#4a3a40;box-shadow:none}
-#fwBoard .fw-note{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:138px;height:138px;border:0;padding:18px 11px 8px;text-align:left;color:#3d1b23;cursor:pointer;font-family:"Patrick Hand",cursive;border-radius:2px 2px 18px 3px;box-shadow:0 1px 1px rgba(40,20,20,.18),0 10px 14px -9px rgba(40,20,20,.55)}
-#fwBoard .fw-note::before{content:"";position:absolute;top:-8px;left:50%;width:52px;height:17px;margin-left:-26px;transform:rotate(-3deg);background:rgba(224,177,58,.38)}
-#fwBoard .fw-note::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:12px 0 0 0;background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(0,0,0,.1))}
-#fwBoard .fw-note p{font-size:15.5px;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#fwBoard .fw-note small{font-size:12px;line-height:1.15;opacity:.7;padding-right:14px;overflow-wrap:anywhere}
+html[data-theme=dark] #fwBoard{background-color:#241c1f;background-image:radial-gradient(#4a3a40 1.2px,transparent 1.6px);border-color:#4a3a40;box-shadow:0 18px 38px -22px rgba(0,0,0,.9)}
+#fwBoard .fw-note{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:138px;height:138px;border:1px solid rgba(77,42,49,.16);padding:19px 12px 9px;text-align:left;color:#3d1b23;cursor:pointer;font-family:"Patrick Hand",cursive;border-radius:4px 4px 18px 4px;box-shadow:0 2px 3px rgba(40,20,20,.16),0 14px 18px -12px rgba(40,20,20,.58),inset 0 1px 0 rgba(255,255,255,.55);transition:box-shadow .18s ease,filter .18s ease;animation:fwNoteIn .24s ease both}
+#fwBoard .fw-note:hover{filter:saturate(1.08) brightness(1.025);box-shadow:0 5px 8px rgba(40,20,20,.18),0 20px 24px -14px rgba(40,20,20,.68),inset 0 1px 0 rgba(255,255,255,.65)}
+#fwBoard .fw-note:focus-visible{outline:3px solid #8d3445;outline-offset:4px;z-index:2}
+#fwBoard .fw-note::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:18px;margin-left:-27px;transform:rotate(-3deg);border:1px solid rgba(175,133,44,.16);background:linear-gradient(135deg,rgba(255,245,194,.78),rgba(224,177,58,.38));box-shadow:0 2px 4px rgba(61,15,24,.12)}
+#fwBoard .fw-note::after{content:"";position:absolute;right:0;bottom:0;width:20px;height:20px;border-radius:12px 0 0 0;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(61,15,24,.14));box-shadow:-1px -1px 2px rgba(61,15,24,.08)}
+#fwBoard .fw-note p{font-size:16px;font-weight:600;line-height:1.22;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#fwBoard .fw-note small{font-family:system-ui,sans-serif;font-size:10px;font-weight:700;line-height:1.2;opacity:.78;padding-right:14px;overflow-wrap:anywhere}
+#fwState{padding:12px 16px;border:1px solid var(--gc-line);border-radius:16px;background:var(--gc-card);color:var(--gc-muted);font-size:13px;font-weight:700;box-shadow:0 8px 20px -18px rgba(61,15,24,.5)}
+@keyframes fwNoteIn{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:blur(0)}}
+html[data-theme=dark] #fwView #fwFull{background:linear-gradient(145deg,#382f1b,#302129);border-color:#705322;color:#fff2d5;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 18px -16px rgba(0,0,0,.75)}
+@media(prefers-reduced-motion:reduce){button.fw-btn,#fwBoard .fw-note{transition:none;animation:none}}
 #tabWall #fwMore{display:none!important}
 </style>
 <style id="announcements">
@@ -1326,6 +1337,103 @@ html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff
 .lb-list li.lb-empty{display:block;text-align:center;border-left-width:1px}
 @keyframes lbFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.lb-hero .lb-cup{animation:none}}
+/* leaderboard refresh */
+#tabLeaderboard{width:min(100%,860px);margin-inline:auto}
+.lb-hero{position:relative;overflow:hidden;isolation:isolate;min-height:150px;padding:24px clamp(18px,4vw,32px);border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 36px -18px #5c0b1eaa}
+.lb-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.14) 48%,transparent 68%);transform:translateX(-110%);animation:lbHeroShine 8s 1s ease-in-out infinite}
+@keyframes lbHeroShine{35%,100%{transform:translateX(110%)}}
+.lb-hero h2{font-size:clamp(22px,4vw,30px);letter-spacing:-.04em}
+.lb-hero p{max-width:48ch;line-height:1.55}
+.lb-count{border-color:rgba(224,168,42,.35);background:radial-gradient(ellipse at 85% 0,rgba(246,199,68,.22),transparent 52%),linear-gradient(135deg,#3f0714,#78152c 72%,#54101f);box-shadow:0 12px 28px -20px #3f0714}
+.lb-total{gap:16px}
+.lb-total b{background:linear-gradient(145deg,#fff7d5,#f2c34c);box-shadow:0 8px 22px -10px #f6c744;animation:lbCountIn .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes lbCountIn{from{opacity:0;transform:translateY(8px) scale(.92)}}
+.lb-bar{min-height:42px;padding:0 2px}
+.lb-bar p{font-weight:600}
+.lb-list{gap:14px 12px;margin:0;padding:14px 0 4px;align-items:end}
+.lb-list li:not(.pod):not(.lb-empty){position:relative;min-height:74px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--t) 20%,var(--lb-line));border-bottom:3px solid color-mix(in srgb,var(--t) 24%,var(--lb-line));border-left:5px solid var(--t);border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--t) 14%,var(--lb-bg)),color-mix(in srgb,var(--t) 5%,var(--lb-bg)) 32%,var(--lb-bg) 72%);box-shadow:0 2px 3px rgba(61,15,24,.07),0 7px 12px -5px rgba(61,15,24,.12),0 17px 25px -8px rgba(61,15,24,.2),0 28px 36px -18px rgba(61,15,24,.2),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s,border-color .2s}
+.lb-list li:not(.pod):not(.lb-empty):hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--t) 36%,var(--lb-line));box-shadow:0 4px 7px rgba(61,15,24,.08),0 12px 18px -5px rgba(61,15,24,.16),0 22px 32px -8px rgba(61,15,24,.24),0 32px 42px -18px rgba(61,15,24,.22),inset 0 1px 0 rgba(255,255,255,.95)}
+.lb-list .lb-pos{font-size:13px;letter-spacing:.01em}
+.lb-list .lb-name{font-size:15px;letter-spacing:-.02em}
+.lb-list .lb-tag{width:max-content;max-width:100%;margin-top:3px;padding:4px 10px;border:1px solid color-mix(in srgb,var(--t) 14%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--t) 20%,white),color-mix(in srgb,var(--t) 12%,white));box-shadow:0 2px 4px rgba(61,15,24,.08),inset 0 1px 0 rgba(255,255,255,.8);font-size:10px;letter-spacing:.01em}
+.lb-list .lb-gwa{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-align:right;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.lb-list .lb-gwa::before{content:"GWA";display:block;margin-bottom:2px;color:var(--lb-sub);font-size:9px;font-weight:800;letter-spacing:.12em}
+.lb-list li:not(.pod):not(.lb-empty) .lb-pos{border:1px solid color-mix(in srgb,var(--t) 28%,white);background:linear-gradient(145deg,color-mix(in srgb,var(--t) 30%,white),color-mix(in srgb,var(--t) 18%,var(--lb-bg)));box-shadow:0 3px 7px -2px color-mix(in srgb,var(--t) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.82);font-size:14px}
+.lb-list li.me{outline:2px solid #e0a82a;outline-offset:2px}
+.lb-list li.pod{overflow:visible;isolation:isolate;gap:7px;margin-top:42px;padding:48px 10px 16px;border:1px solid color-mix(in srgb,var(--m) 62%,white);border-bottom:7px solid var(--m);border-radius:22px 22px 16px 16px;background:linear-gradient(155deg,color-mix(in srgb,var(--m) 28%,#fff),var(--lb-bg) 68%);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--m) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.8);animation:lbPodiumGlow 4.8s ease-in-out infinite}
+.lb-list li.pod::before{content:"";position:absolute;z-index:-1;inset:-1px;border-radius:inherit;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.6) 48%,transparent 72%);background-size:230% 100%;opacity:.55;animation:lbPodiumShine 6s ease-in-out infinite}
+.lb-list li.p1{--m:#f2b90c;--tt:#765000;min-height:232px}
+.lb-list li.p2{--m:#9aaec8;--tt:#455a73;min-height:202px;animation-delay:.2s}
+.lb-list li.p3{--m:#cf8751;--tt:#80431c;min-height:184px;animation-delay:.4s}
+.lb-list li.pod .lb-pos{top:-29px;width:58px;height:58px;border:3px solid var(--lb-bg);font-size:22px;background:linear-gradient(145deg,color-mix(in srgb,var(--m) 72%,white),var(--m));color:var(--tt);box-shadow:0 5px 16px -5px color-mix(in srgb,var(--m) 85%,transparent);animation:lbMedalFloat 3.6s ease-in-out infinite}
+.lb-list li.p1 .lb-pos{width:66px;height:66px;top:-34px;font-size:26px}
+.lb-list li.pod .lb-name{max-width:100%;margin-top:5px;font-size:clamp(11px,2.4vw,14px);line-height:1.35;overflow-wrap:anywhere}
+.lb-list li.pod .lb-tag{max-width:100%;font-size:10px;line-height:1.25;padding:5px 9px}
+.lb-list li.pod .lb-gwa{margin-top:auto;font-size:clamp(17px,4vw,25px);letter-spacing:-.04em;text-align:center}
+.lb-list li.pod .lb-gwa::before{color:var(--lb-sub);font-size:9px}
+@keyframes lbPodiumGlow{50%{box-shadow:0 16px 32px -17px color-mix(in srgb,var(--m) 82%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}}
+@keyframes lbPodiumShine{50%,100%{background-position:120% 0}}
+@keyframes lbMedalFloat{50%{transform:translate(-50%,-3px)}}
+html[data-theme="dark"] .lb-list li.pod{background:linear-gradient(155deg,color-mix(in srgb,var(--m) 23%,#241419),#241419 72%);border-color:color-mix(in srgb,var(--m) 65%,#4a2a33);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--m) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] .lb-list li.pod::before{opacity:.18}
+html[data-theme="dark"] .lb-list li.pod .lb-pos{border-color:#241419}
+html[data-theme="dark"] .lb-list li:not(.pod):not(.lb-empty){border-color:color-mix(in srgb,var(--t) 40%,#4a2a33);background:linear-gradient(115deg,color-mix(in srgb,var(--t) 24%,#302128),#291a20 48%,#241419 82%);box-shadow:0 2px 4px rgba(0,0,0,.24),0 10px 22px -10px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07)}
+html[data-theme="dark"] .lb-list li:not(.pod):not(.lb-empty):hover{box-shadow:0 5px 8px rgba(0,0,0,.28),0 16px 28px -10px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.09)}
+html[data-theme="dark"] .lb-list li:not(.pod):not(.lb-empty) .lb-pos{border-color:color-mix(in srgb,var(--t) 46%,#4a2a33);background:linear-gradient(145deg,color-mix(in srgb,var(--t) 36%,#302128),color-mix(in srgb,var(--t) 18%,#241419));box-shadow:0 4px 9px -3px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+html[data-theme="dark"] .lb-list .lb-tag{border-color:color-mix(in srgb,var(--t) 35%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--t) 25%,#302128),color-mix(in srgb,var(--t) 15%,#241419));box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] .lb-list .lb-gwa{text-shadow:0 1px 0 rgba(0,0,0,.3)}
+@media(max-width:520px){
+  .lb-hero{min-height:132px;gap:10px;padding:18px}
+  .lb-hero .lb-cup{width:62px;height:62px}
+  .lb-list{gap:12px 7px;padding-top:12px}
+  .lb-list li.pod{padding:44px 6px 13px;border-radius:18px 18px 13px 13px}
+  .lb-list li.p1{min-height:204px}.lb-list li.p2{min-height:180px}.lb-list li.p3{min-height:164px}
+  .lb-list li.pod .lb-pos{width:50px;height:50px;top:-25px;font-size:20px}
+  .lb-list li.p1 .lb-pos{width:58px;height:58px;top:-30px}
+  .lb-list li.pod .lb-tag{padding:4px 6px;font-size:9px}
+  .lb-list li:not(.pod):not(.lb-empty){padding:12px;border-radius:15px}
+  .lb-list .lb-name{font-size:13px}
+  .lb-list .lb-gwa{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lb-hero::after,.lb-total b,.lb-list li.pod,.lb-list li.pod::before,.lb-list li.pod .lb-pos{animation:none}
+  .lb-list li:not(.pod):not(.lb-empty){transition:none}
+}
+</style>
+<style id="homepage-polish-css">
+#tabDashboard{max-width:720px}
+#tabDashboard #heroCard{position:relative;overflow:hidden;isolation:isolate;min-height:210px;padding:24px!important;border:1px solid rgba(255,255,255,.24);border-radius:28px!important;box-shadow:0 18px 34px -18px rgba(74,18,28,.62),inset 0 1px 0 rgba(255,255,255,.24)}
+#tabDashboard #heroCard::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.13) 48%,transparent 68%);transform:translateX(-120%);animation:homeHeroShine 8s 1.5s ease-in-out infinite}
+#tabDashboard #heroCard>*{position:relative;z-index:1}
+#tabDashboard #dashGwa{font-size:clamp(2.8rem,8vw,3.5rem)!important;letter-spacing:-.06em;text-shadow:0 3px 16px rgba(45,5,16,.22)}
+#tabDashboard>.bg-white.rounded-2xl{border:1px solid rgba(226,190,199,.8)!important;box-shadow:0 2px 5px rgba(72,24,36,.045),0 12px 26px -17px rgba(72,24,36,.32),inset 0 1px 0 rgba(255,255,255,.9)!important}
+#tabDashboard>.grid>div{position:relative;overflow:hidden;border:1px solid rgba(226,190,199,.8);background:linear-gradient(145deg,#fff,#fff5f7 72%,#fcecf0);box-shadow:0 3px 6px rgba(72,24,36,.05),0 12px 22px -16px rgba(72,24,36,.3),inset 0 1px 0 #fff}
+#tabDashboard>.grid>div::after{content:"";position:absolute;right:-28px;top:-34px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(224,168,42,.16),transparent 70%);pointer-events:none}
+#tabDashboard>.grid>div svg{width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(74,18,28,.15))}
+#tabDashboard #dashDlList>div{padding:10px 12px;border:1px solid #f0dfe3;border-radius:13px;background:linear-gradient(110deg,#fff,#fff8f9);box-shadow:0 2px 5px rgba(74,18,28,.04),inset 0 1px 0 #fff}
+#tabDashboard #dashYearList>div{border:1px solid #ecdde1!important;box-shadow:0 3px 7px rgba(74,18,28,.04),0 10px 18px -14px rgba(74,18,28,.3),inset 0 1px 0 #fff!important}
+#tabDashboard #dashSemesterGrid button{min-height:114px!important;padding:14px!important;border-radius:18px!important;box-shadow:0 3px 7px rgba(74,18,28,.05),0 10px 20px -15px rgba(74,18,28,.35),inset 0 1px 0 #fff;transition:transform .24s var(--ease),box-shadow .24s,border-color .2s}
+#tabDashboard #dashSemesterGrid button:hover{transform:translateY(-3px);box-shadow:0 7px 12px rgba(74,18,28,.08),0 16px 26px -14px rgba(74,18,28,.4),inset 0 1px 0 #fff}
+#tabDashboard .chip{box-shadow:0 3px 8px -4px rgba(74,18,28,.28),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s var(--ease),box-shadow .2s}
+#tabDashboard .chip:hover{transform:translateY(-2px);box-shadow:0 7px 14px -6px rgba(74,18,28,.32),inset 0 1px 0 rgba(255,255,255,.95)}
+.dl-explanation{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #edcf87;border-radius:16px;background:linear-gradient(135deg,#fff9e7,#fff1c8);box-shadow:0 5px 14px -9px rgba(120,76,0,.32),inset 0 1px 0 rgba(255,255,255,.9);color:#604600}
+.dl-explanation[hidden]{display:none!important}
+.dl-explanation-icon{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#f7d778,#e7aa28);box-shadow:0 3px 7px -2px rgba(120,76,0,.45);font-size:14px;font-weight:900;color:#4a3100}
+.dl-explanation-title{font-size:12px;font-weight:800;line-height:1.35}
+.dl-explanation-text{margin-top:3px;font-size:11px;line-height:1.55;color:#705b2a}
+@keyframes homeHeroShine{35%,100%{transform:translateX(120%)}}
+html #tabDashboard #heroWrap[data-gwa-tone="near"] #heroCard.bg-gradient-to-br{--h1:#14664e;--h2:#258366;--h3:#9abf60;--hs:rgba(20,102,78,.52)}
+html #tabDashboard #heroWrap[data-gwa-tone="steady"] #heroCard.bg-gradient-to-br{--h1:#806014;--h2:#b88920;--h3:#e5c15b;--hs:rgba(184,137,32,.5)}
+html #tabDashboard #heroWrap[data-gwa-tone="caution"] #heroCard.bg-gradient-to-br{--h1:#8a3c20;--h2:#c85e30;--h3:#e8a34a;--hs:rgba(178,72,35,.54)}
+html[data-theme="dark"] #tabDashboard>.bg-white.rounded-2xl{border-color:#4a2a33!important;box-shadow:0 3px 7px rgba(0,0,0,.25),0 14px 24px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.06)!important}
+html[data-theme="dark"] #tabDashboard>.grid>div{border-color:#4a2a33;background:linear-gradient(145deg,#2b171d,#241419 75%);box-shadow:0 3px 7px rgba(0,0,0,.25),0 12px 20px -15px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme="dark"] #tabDashboard #dashDlList>div{border-color:#4a2a33;background:linear-gradient(110deg,#2b171d,#241419);box-shadow:0 3px 7px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-theme="dark"] #tabDashboard #dashYearList>div{border-color:#4a2a33!important;box-shadow:0 3px 7px rgba(0,0,0,.25),0 12px 20px -15px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)!important}
+html[data-theme="dark"] #tabDashboard #dashSemesterGrid button{box-shadow:0 3px 7px rgba(0,0,0,.24),0 12px 18px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme="dark"] .dl-explanation{border-color:#705322;background:linear-gradient(135deg,#342914,#2a2114);color:#ffe8a6;box-shadow:0 5px 14px -9px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme="dark"] .dl-explanation-text{color:#e1cf9f}
+@media(max-width:520px){#tabDashboard #heroCard{min-height:190px;padding:20px!important}#tabDashboard #dashSemesterGrid button{min-height:104px!important;padding:12px!important}.dl-explanation{padding:12px}}
+@media(prefers-reduced-motion:reduce){#tabDashboard #heroCard::after,#tabDashboard .chip,#tabDashboard #dashSemesterGrid button{animation:none;transition:none;opacity:1;transform:none}}
 </style>
 <style id="insight-year-cards">
 #sumStack>.bg-white:has(>.mt-3>button){padding:0!important;overflow:hidden;border:1px solid #ecdde1!important;border-radius:24px!important;box-shadow:0 14px 30px -22px #5c0b1e99}
@@ -1333,12 +1441,82 @@ html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff
 #sumStack>.bg-white:has(>.mt-3>button)>div:first-child p{color:#fff!important}
 #sumStack>.bg-white:has(>.mt-3>button)>div:first-child p.text-sm{font-size:18px}
 #sumStack>.bg-white:has(>.mt-3>button)>div:first-child p.text-xl{font-size:28px;line-height:1.15;color:#ffe08a!important}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child .ih-year-status{display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin-top:6px;padding:4px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:#fff!important;font-size:10px;font-weight:800;line-height:1.35;text-align:center;white-space:normal}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child .ih-year-status.is-eligible{border-color:rgba(187,247,208,.45);background:rgba(22,101,52,.48);color:#e7ffed!important}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child .ih-year-status.is-disqualified{border-color:rgba(254,205,211,.65);background:rgba(136,19,55,.58);color:#ffe7eb!important}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child .ih-year-status.is-gwa-fail{border-color:rgba(253,230,138,.58);background:rgba(120,76,0,.48);color:#fff2c9!important}
 #sumStack>.bg-white:has(>.mt-3>button)>.mt-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0!important;padding:12px}
 #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:4px;margin:0!important;padding:14px!important;border:1px solid #ecdde1!important;border-top:4px solid var(--tc,#9c3144)!important;border-radius:18px!important}
 #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button>span:last-child{font-size:24px;line-height:1.2;margin-top:6px}
 #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button.bg-gray-50{border:1.5px dashed #dcc3ca!important}
 html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button),html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{border-color:#4a2a33!important}
 html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{border-top-color:var(--tc,#c4546a)!important}
+#sumStack .ih-card{overflow:hidden;padding:0;border:1px solid #ead8b4;border-radius:26px;background:linear-gradient(150deg,#fff,#fffaf0 65%,#fff5f5);box-shadow:0 18px 38px -28px rgba(61,15,24,.7)}
+#sumStack .ih-head{display:flex;align-items:center;gap:12px;padding:18px 20px;color:#fff;background:radial-gradient(circle at 90% 0,rgba(248,220,122,.35),transparent 38%),linear-gradient(130deg,#3d0f18,#762333 72%,#9b5b28)}
+#sumStack .ih-mark{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:linear-gradient(145deg,#ffe9a1,#e0a82a);color:#4a2d04;font-size:21px;font-weight:900;box-shadow:0 8px 18px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.8)}
+#sumStack .ih-title{min-width:0;flex:1}
+#sumStack .ih-eyebrow{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f8dc7a}
+#sumStack .ih-title h3{margin-top:2px;color:#fff;font-size:18px;font-weight:900;letter-spacing:-.02em}
+#sumStack .ih-status{flex:none;padding:6px 9px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:rgba(255,255,255,.12);color:#fff3c8;font-size:9px;font-weight:900;letter-spacing:.06em}
+#sumStack .ih-body{padding:18px}
+#sumStack .ih-progress-copy{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#775b4c;font-size:12px;font-weight:700}
+#sumStack .ih-progress-copy strong{color:#5d1828;font-size:14px;font-variant-numeric:tabular-nums}
+#sumStack .ih-track{height:10px;margin-top:10px;overflow:hidden;border:1px solid #eadfc8;border-radius:999px;background:#f4eee4;box-shadow:inset 0 2px 3px rgba(61,15,24,.08)}
+#sumStack .ih-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c89122,#f8dc7a 58%,#fff0b0);box-shadow:0 0 12px rgba(224,177,58,.38);transition:width .5s ease}
+#sumStack .ih-steps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}
+#sumStack .ih-step{display:grid;place-items:center;height:22px;border-radius:8px;background:#f4eee4;color:#927f75;font-size:9px;font-weight:800}
+#sumStack .ih-step.done{background:linear-gradient(145deg,#f8dc7a,#e8b638);color:#512e08;box-shadow:0 3px 8px -5px rgba(120,76,0,.8)}
+#sumStack .ih-tier-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:18px}
+#sumStack .ih-tier{position:relative;display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;min-height:126px;padding:17px 20px;border:1px solid var(--tier-accent);border-left-width:7px;border-radius:24px;background:linear-gradient(105deg,var(--tier-soft),#fff 70%);box-shadow:0 12px 24px -19px var(--tier-accent),inset 0 1px 0 rgba(255,255,255,.85);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#sumStack .ih-tier--summa{--tier-accent:#c49a3a;--tier-ribbon:#916816;--tier-soft:#fff4d4;--tier-ink:#9b711d}
+#sumStack .ih-tier--magna{--tier-accent:#8a98ad;--tier-ribbon:#5d6e87;--tier-soft:#eef3fa;--tier-ink:#304a70}
+#sumStack .ih-tier--cum{--tier-accent:#bd8261;--tier-ribbon:#8e4f30;--tier-soft:#fff0e7;--tier-ink:#914f2d}
+#sumStack .ih-tier-medal{position:relative;display:grid;place-items:start center;width:70px;height:84px;flex:none}
+#sumStack .ih-medal-tail{position:absolute;top:48px;z-index:0;width:19px;height:30px;background:linear-gradient(180deg,var(--tier-accent),var(--tier-ribbon));clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 3px 2px rgba(61,15,24,.14))}
+#sumStack .ih-medal-tail--left{left:13px;transform:rotate(7deg)}
+#sumStack .ih-medal-tail--right{right:13px;transform:rotate(-7deg);background:linear-gradient(180deg,var(--tier-ribbon),var(--tier-accent))}
+#sumStack .ih-medal-face{position:relative;z-index:1;display:grid;place-items:center;width:62px;height:62px;margin-top:1px;border:3px double var(--tier-accent);border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff,var(--tier-soft) 68%);color:var(--tier-ink);font-size:23px;font-weight:900;box-shadow:0 8px 16px -11px var(--tier-accent),inset 0 0 0 4px rgba(255,255,255,.72)}
+#sumStack .ih-tier-copy{min-width:0}
+#sumStack .ih-tier-name{display:block;color:var(--tier-ink);font-size:17px;font-weight:900;letter-spacing:-.02em}
+#sumStack .ih-tier-range{display:flex;align-items:center;gap:7px;margin-top:5px;color:#352a25;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#sumStack .ih-tier-range svg{width:17px;height:17px;flex:none;color:var(--tier-ribbon)}
+#sumStack .ih-tier-subtitle{display:block;margin-top:7px;color:#756c65;font-size:12px;font-weight:600;letter-spacing:.025em;text-transform:uppercase}
+#sumStack .ih-tier-aside{justify-self:end;padding:8px 12px;border:1px solid var(--tier-accent);border-radius:999px;background:rgba(255,255,255,.78);color:var(--tier-ink);font-size:10px;font-weight:900;letter-spacing:.04em;text-align:center;white-space:nowrap}
+#sumStack .ih-tier.current{border-color:var(--tier-accent);background:linear-gradient(130deg,var(--tier-soft),#fff 78%);box-shadow:0 0 0 2px rgba(224,177,58,.2),0 12px 20px -15px var(--tier-accent)}
+#sumStack .ih-tier.disqualified{border-color:var(--tier-accent);background:linear-gradient(135deg,var(--tier-soft),#fff 82%);box-shadow:inset 0 0 0 1px rgba(130,20,35,.12),0 8px 18px -16px rgba(130,20,35,.6)}
+#sumStack .ih-tier-lock{display:inline-flex;align-items:center;justify-self:end;gap:6px;padding:8px 12px;border:1px solid #e8b2b8;border-radius:999px;background:linear-gradient(180deg,#fff5f5,#ffe9eb);color:#8f2f3b;font-size:11px;font-weight:800;letter-spacing:.01em;text-align:center;white-space:nowrap;box-shadow:0 3px 8px -6px rgba(130,20,35,.6)}
+#sumStack .ih-tier-lock svg{width:14px;height:14px;flex:none}
+#sumStack .ih-status.disqualified{border-color:rgba(255,190,195,.6);background:rgba(130,20,35,.38);color:#ffe2e5}
+@media(hover:hover){#sumStack .ih-tier:not(.disqualified):hover{transform:translateY(-3px);box-shadow:0 14px 24px -16px rgba(61,15,24,.65)}}
+#sumStack .ih-note{margin-top:14px;padding:11px 13px;border:1px solid #eee3d7;border-radius:14px;background:linear-gradient(120deg,#fff,#fff9eb);color:#765d4f;font-size:11px;line-height:1.55}
+#sumStack .ih-note.disqualified{border-color:#e7adb3;background:linear-gradient(120deg,#fff1f2,#fff8f8);color:#842434}
+#sumStack .ih-dl-count{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid #e8dfd2;border-radius:15px;background:#fff}
+#sumStack .ih-dl-count span{color:#6b4a3e;font-size:12px;font-weight:800}
+#sumStack .ih-dl-count strong{color:#6b1d2b;font-size:15px;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] #sumStack .ih-card{border-color:#654d28;background:linear-gradient(150deg,#241419,#2d2021 70%,#2b2116);box-shadow:0 18px 38px -28px rgba(0,0,0,.8)}
+html[data-theme="dark"] #sumStack .ih-progress-copy,html[data-theme="dark"] #sumStack .ih-tier-range,html[data-theme="dark"] #sumStack .ih-note{color:#d5c3bb}
+html[data-theme="dark"] #sumStack .ih-progress-copy strong,html[data-theme="dark"] #sumStack .ih-tier-name{color:#ffe8a6}
+html[data-theme="dark"] #sumStack .ih-track,html[data-theme="dark"] #sumStack .ih-step{border-color:#4a2a33;background:#211419;color:#cdb3ba}
+html[data-theme="dark"] #sumStack .ih-step.done{background:linear-gradient(145deg,#8c641b,#d6a52e);color:#fff3c8}
+html[data-theme="dark"] #sumStack .ih-tier{border-color:#4a2a33;background:#2b1d22}
+html[data-theme="dark"] #sumStack .ih-tier.current{border-color:#b8892c;background:linear-gradient(130deg,#3b2e18,#33261a)}
+html[data-theme="dark"] #sumStack .ih-note,html[data-theme="dark"] #sumStack .ih-dl-count{border-color:#4a2a33;background:#241419}
+html[data-theme="dark"] #sumStack .ih-dl-count span{color:#e5d1d0}
+html[data-theme="dark"] #sumStack .ih-dl-count strong{color:#ffe8a6}
+html[data-theme="dark"] #sumStack .ih-tier--summa{--tier-accent:#d5a83b;--tier-ribbon:#9b7425;--tier-soft:#342b17;--tier-ink:#ffe8a6}
+html[data-theme="dark"] #sumStack .ih-tier--magna{--tier-accent:#9aa9c7;--tier-ribbon:#667995;--tier-soft:#242b38;--tier-ink:#dce7ff}
+html[data-theme="dark"] #sumStack .ih-tier--cum{--tier-accent:#c68156;--tier-ribbon:#8e5539;--tier-soft:#352319;--tier-ink:#ffd9c0}
+html[data-theme="dark"] #sumStack .ih-tier{border-color:var(--tier-accent);background:linear-gradient(135deg,var(--tier-soft),#2b1d22 82%)}
+html[data-theme="dark"] #sumStack .ih-tier.current{border-color:var(--tier-accent);background:linear-gradient(130deg,var(--tier-soft),#2b1d22 78%)}
+html[data-theme="dark"] #sumStack .ih-tier-name,html[data-theme="dark"] #sumStack .ih-tier-range{color:var(--tier-ink)}
+html[data-theme="dark"] #sumStack .ih-tier-subtitle{color:#cdb6b4}
+html[data-theme="dark"] #sumStack .ih-medal-face{border-color:var(--tier-accent);background:radial-gradient(circle at 32% 24%,#51402a,var(--tier-soft) 68%);color:var(--tier-ink);box-shadow:0 8px 16px -11px rgba(0,0,0,.7),inset 0 0 0 4px rgba(255,255,255,.08)}
+html[data-theme="dark"] #sumStack .ih-tier-aside{border-color:var(--tier-accent);background:#241419;color:var(--tier-ink)}
+html[data-theme="dark"] #sumStack .ih-tier.disqualified{border-color:var(--tier-accent);background:linear-gradient(135deg,var(--tier-soft),#2b1d22 82%);box-shadow:inset 0 0 0 1px rgba(255,184,192,.1)}
+html[data-theme="dark"] #sumStack .ih-tier-lock{border-color:#9c4a55;background:#3a2026;color:#ffb8c0}
+html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;background:linear-gradient(120deg,#321b20,#2b1d22);color:#ffc7cd}
+@media(prefers-reduced-motion:reduce){#sumStack .ih-tier{transition:none!important}#sumStack .ih-tier:not(.disqualified):hover{transform:none}}
+@media(max-width:520px){#sumStack .ih-head{padding:16px}#sumStack .ih-body{padding:14px}#sumStack .ih-tier{grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 12px;min-height:120px;padding:14px 13px}#sumStack .ih-tier-medal{grid-column:1;grid-row:1/3;transform:scale(.88);transform-origin:center}#sumStack .ih-tier-copy{grid-column:2;grid-row:1}#sumStack .ih-tier-aside,#sumStack .ih-tier-lock{grid-column:2;grid-row:2;justify-self:start;margin-top:4px}#sumStack .ih-tier-name{font-size:15px}#sumStack .ih-tier-range{font-size:12px}#sumStack .ih-tier-subtitle{font-size:10px}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1466,7 +1644,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         <div class="xl:col-span-2 bg-white border border-blush-100 rounded-2xl shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-blush-100 bg-gold-100/70">
             <h3 class="font-bold text-maroon-900">Dean's List Overview</h3>
-            <p class="text-xs text-gray-600 mt-1">Based on the current yearly cutoff of ≤ 1.74.</p>
+            <p class="text-xs text-gray-600 mt-1">Yearly GWA ≤ 1.74 with no final grade from 3.00 to 5.00.</p>
           </div>
           <div class="p-5">
             <div class="flex items-center justify-between gap-3">
@@ -1475,7 +1653,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
             </div>
             <div class="h-2.5 rounded-full bg-gray-100 overflow-hidden mt-3"><div id="dashDlBar" class="h-full rounded-full bg-gold-500 transition-all" style="width:0%"></div></div>
             <div id="dashDlList" class="mt-5 space-y-3"></div>
-            <p class="text-[11px] text-gray-400 mt-5">Eligibility shown here is an estimate based on GWA only. Your institution may apply additional requirements.</p>
+            <p class="text-[11px] text-gray-400 mt-5">Years without entered grades are not evaluated. Your institution may apply additional requirements.</p>
           </div>
         </div>
       </div>
@@ -1603,7 +1781,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
           </div>
           <div class="flex items-center justify-between px-6 py-3 text-sm bg-emerald-50/40">
             <span class="font-semibold text-gray-800">Dean's Lister Cutoff (per Academic Year)</span>
-            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs tabular-nums">&le; 1.74</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs">GWA ≤ 1.74; no grade 3–5</span>
           </div>
         </div>
       </div>
@@ -1735,7 +1913,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       <div class="lb-bar"><p id="gwaLeaderboardStatus" role="status" aria-live="polite">Loading rankings…</p>
         <button type="button" class="lb-btn lb-quiet" onclick="window.mygwaLeaderboardRefresh&&window.mygwaLeaderboardRefresh()">Refresh</button></div>
       <ol id="gwaLeaderboardRows" class="lb-list" aria-label="Rankings"></ol>
-      <p class="lb-note">Lower GWA ranks higher. Red means above the 1.74 Dean’s List cutoff. You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname and your GWA. GWAs come from grades each student enters and aren’t verified by any school.</p>
+      <p class="lb-note">Lower GWA ranks higher. This board shows whether a student meets the 1.74 GWA cutoff only; your institution may apply other requirements. You’re added once you’re signed in, have a leaderboard nickname and have a graded subject. Others see only that nickname and your GWA. GWAs come from grades each student enters and aren’t verified by any school.</p>
     </section>
 
     <section id="tabModerator" class="tab-panel hidden space-y-6">
@@ -2168,6 +2346,61 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         gradedCount,
         included,
         gwa
+      };
+    }
+
+    const DEANS_LIST_DISQUALIFYING_GRADE = 3.0;
+    function getYearEligibility(year) {
+      const sems = allDefs().filter((sem) => sem.year === year);
+      let totalUnits = 0;
+      let totalWeighted = 0;
+      let gradedSubjects = 0;
+      let hasGrades = false;
+      const disqualifyingGrades = [];
+
+      sems.forEach((sem) => {
+        const stats = calcSemesterStats(sem.id);
+        totalUnits += stats.totalUnits;
+        totalWeighted += stats.totalWeighted;
+        gradedSubjects += stats.gradedCount;
+        (state[sem.id]?.rows || []).forEach((row, index) => {
+          const grade = validateGrade(row.grade);
+          if (!grade.valid || grade.empty) return;
+          hasGrades = true;
+          if (grade.value >= DEANS_LIST_DISQUALIFYING_GRADE) {
+            const subject = [String(row.code || '').trim(), String(row.title || '').trim()].filter(Boolean).join(' — ') || `Subject ${index + 1}`;
+            disqualifyingGrades.push({ semester: sem.semLabel, subject, grade: grade.value });
+          }
+        });
+      });
+
+      const gwa = totalUnits > 0 ? totalWeighted / totalUnits : null;
+      return {
+        year,
+        yearLabel: sems[0]?.yearLabel || `${year} Year`,
+        sems,
+        units: totalUnits,
+        weighted: totalWeighted,
+        gradedSubjects,
+        gwa,
+        hasGrades,
+        disqualifyingGrades,
+        qualified: gwa !== null && gwa <= DEANS_LIST_CUTOFF && disqualifyingGrades.length === 0
+      };
+    }
+
+    function formatDisqualifyingFinalGrades(grades) {
+      return grades.map((item) => `${item.semester}: ${item.subject} (final grade ${item.grade.toFixed(2)})`).join('; ');
+    }
+
+    function getOverallDeanListEligibility(overallGwa) {
+      const years = [1, 2, 3, 4].map(getYearEligibility);
+      const yearsWithGrades = years.filter((item) => item.hasGrades || item.gwa !== null);
+      return {
+        years,
+        yearsWithGrades,
+        hasDisqualifyingGrades: yearsWithGrades.some((item) => item.disqualifyingGrades.length),
+        eligible: overallGwa !== null && overallGwa <= DEANS_LIST_CUTOFF && yearsWithGrades.length > 0 && yearsWithGrades.every((item) => item.qualified)
       };
     }
 
@@ -2625,29 +2858,19 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
 
       let qualifiedYears = 0;
       for (let year = 1; year <= 4; year++) {
-        const sems = allDefs().filter((sem) => sem.year === year);
-        let units = 0;
-        let weighted = 0;
-        let gradedSubjects = 0;
-        sems.forEach((sem) => {
-          const stats = calcSemesterStats(sem.id);
-          units += stats.totalUnits;
-          weighted += stats.totalWeighted;
-          gradedSubjects += stats.gradedCount;
-        });
-        const gwa = units > 0 ? weighted / units : null;
-        const qualified = gwa !== null && gwa <= DEANS_LIST_CUTOFF;
-        if (qualified) qualifiedYears += 1;
-        years.push({ year, units, weighted, gwa, gradedSubjects, qualified, sems });
+        const eligibility = getYearEligibility(year);
+        if (eligibility.qualified) qualifiedYears += 1;
+        years.push(eligibility);
       }
 
       document.getElementById('dashYearList').innerHTML = years.map((item) => {
-        const label = ['1st', '2nd', '3rd', '4th'][item.year - 1] + ' Year';
         const progress = item.gwa === null ? 0 : Math.max(0, Math.min(100, ((4 - item.gwa) / 3) * 100));
-        const status = item.gwa === null ? 'No grades yet' : item.qualified ? "Dean's List range" : 'Above cutoff';
+        const status = item.disqualifyingGrades.length
+          ? 'Final grade 3–5'
+          : item.gwa === null ? 'No grades yet' : item.qualified ? "Dean's List range" : 'Above GWA cutoff';
         return `<div class="border border-blush-100 rounded-xl p-4">
-          <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-bold text-maroon-900">${label}</p><p class="text-xs text-gray-500 mt-0.5">${item.gradedSubjects} graded subject(s) · ${item.units.toFixed(1)} units</p></div>
-          <div class="text-right"><p class="text-xl font-extrabold tabular-nums ${item.gwa === null ? 'text-gray-300' : 'text-maroon-800'}">${item.gwa === null ? '—' : item.gwa.toFixed(4)}</p><p class="text-[11px] ${item.qualified ? 'text-emerald-700' : 'text-gray-500'}">${status}</p></div></div>
+          <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-bold text-maroon-900">${item.yearLabel}</p><p class="text-xs text-gray-500 mt-0.5">${item.gradedSubjects} graded subject(s) · ${item.units.toFixed(1)} units</p></div>
+          <div class="text-right"><p class="text-xl font-extrabold tabular-nums ${item.gwa === null ? 'text-gray-300' : 'text-maroon-800'}">${item.gwa === null ? '—' : item.gwa.toFixed(4)}</p><p class="text-[11px] ${item.qualified ? 'text-emerald-700' : item.disqualifyingGrades.length ? 'text-rose-700' : 'text-gray-500'}">${status}</p></div></div>
           <div class="h-2 rounded-full bg-gray-100 overflow-hidden mt-3"><div class="h-full rounded-full ${item.qualified ? 'bg-gold-500' : 'bg-maroon-600'}" style="width:${progress}%"></div></div>
         </div>`;
       }).join('');
@@ -2655,11 +2878,24 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       document.getElementById('dashDlCount').textContent = `${qualifiedYears} / 4`;
       document.getElementById('dashDlBar').style.width = `${qualifiedYears * 25}%`;
       document.getElementById('dashDlList').innerHTML = years.map((item) => {
-        const label = ['1st', '2nd', '3rd', '4th'][item.year - 1] + ' Year';
-        const status = item.gwa === null ? 'Awaiting grades' : item.qualified ? 'Qualified by GWA' : 'Not qualified';
-        const color = item.gwa === null ? 'text-gray-400' : item.qualified ? 'text-emerald-700' : 'text-gray-600';
-        return `<div class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-gray-700">${label}</span><span class="text-xs font-semibold ${color}">${status}</span></div>`;
+        const status = item.disqualifyingGrades.length
+          ? 'Final grade 3–5'
+          : item.gwa === null ? 'Awaiting grades' : item.qualified ? 'Qualified by GWA' : 'Above GWA cutoff';
+        const color = item.qualified ? 'text-emerald-700' : item.disqualifyingGrades.length ? 'text-rose-700' : 'text-gray-600';
+        return `<div class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-gray-700">${item.yearLabel}</span><span class="text-xs font-semibold ${color}">${status}</span></div>`;
       }).join('');
+      const ineligibleYears = years.filter((item) => !item.qualified && (item.gwa !== null || item.disqualifyingGrades.length));
+      const dlExplanation = document.getElementById('dashDlExplanation');
+      const dlExplanationText = document.getElementById('dashDlExplanationText');
+      dlExplanation.hidden = ineligibleYears.length === 0;
+      dlExplanationText.textContent = ineligibleYears.length
+        ? `Dean’s List requires a yearly GWA of ${DEANS_LIST_CUTOFF.toFixed(4)} or lower and no final grade from 3.00 to 5.00. ${ineligibleYears.map((item) => {
+          const reasons = [];
+          if (item.gwa !== null && item.gwa > DEANS_LIST_CUTOFF) reasons.push(`yearly GWA ${item.gwa.toFixed(4)} is above the cutoff`);
+          if (item.disqualifyingGrades.length) reasons.push(`disqualifying final grade(s): ${formatDisqualifyingFinalGrades(item.disqualifyingGrades)}`);
+          return `${item.yearLabel}: ${reasons.join('; ')}`;
+        }).join('. ')}. Years without entered grades are not evaluated.`
+        : '';
 
       document.getElementById('dashSemesterGrid').innerHTML = allDefs().map((sem) => {
         const stats = calcSemesterStats(sem.id);
@@ -2714,6 +2950,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       let grandWeighted = 0;
       let includedSemCount = 0;
       let dlYearCount = 0;
+      const outOfRangeYears = [];
 
       const rowsHtml = [];
 
@@ -2738,14 +2975,15 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         }
 
         if (stm && stm.included) { grandUnits += stm.totalUnits; grandWeighted += stm.totalWeighted; } // optional term: adds to GWA, not to the "of 8" count
-        const yearUnits = st1.totalUnits + st2.totalUnits + (stm ? stm.totalUnits : 0);
-        const yearWeighted = st1.totalWeighted + st2.totalWeighted + (stm ? stm.totalWeighted : 0);
-        const yearIncluded = yearUnits > 0;
-        const yearGwa = yearIncluded ? yearWeighted / yearUnits : null;
-        const isDl = yearIncluded && yearGwa <= DEANS_LIST_CUTOFF;
+        const eligibility = getYearEligibility(year);
+        const yearUnits = eligibility.units;
+        const yearGwa = eligibility.gwa;
+        const yearIncluded = yearGwa !== null;
+        const isDl = eligibility.qualified;
+        if (!isDl && (yearIncluded || eligibility.disqualifyingGrades.length)) outOfRangeYears.push(eligibility);
         if (isDl) dlYearCount += 1;
 
-        const dlBadge = !yearIncluded
+        const dlBadge = !yearIncluded && !eligibility.disqualifyingGrades.length
           ? '<span class="text-xs text-gray-400">—</span>'
           : isDl
             ? '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-gold-100 text-maroon-900 border border-gold-200">Dean\'s Lister</span>'
@@ -2822,8 +3060,20 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
 
       document.getElementById('summarySemCount').textContent = `${includedSemCount} of 8`;
       document.getElementById('summaryTotalUnits').textContent = grandUnits.toFixed(1);
+      const overallEligibility = getOverallDeanListEligibility(overallGwa);
       document.getElementById('summaryDlStatus').textContent =
-        overallGwa === null ? '—' : overallGwa <= DEANS_LIST_CUTOFF ? 'Eligible' : 'Regular';
+        overallGwa === null && !overallEligibility.hasDisqualifyingGrades ? '—' : overallEligibility.eligible ? 'Eligible' : 'Not qualified';
+      const summaryDlExplanation = document.getElementById('summaryDlExplanation');
+      const summaryDlExplanationText = document.getElementById('summaryDlExplanationText');
+      summaryDlExplanation.hidden = outOfRangeYears.length === 0;
+      summaryDlExplanationText.textContent = outOfRangeYears.length
+        ? `Dean’s List requires a yearly GWA of ${DEANS_LIST_CUTOFF.toFixed(4)} or lower and no final grade from 3.00 to 5.00. ${outOfRangeYears.map((item) => {
+          const reasons = [];
+          if (item.gwa !== null && item.gwa > DEANS_LIST_CUTOFF) reasons.push(`yearly GWA ${item.gwa.toFixed(4)} is above the cutoff`);
+          if (item.disqualifyingGrades.length) reasons.push(`disqualifying final grade(s): ${formatDisqualifyingFinalGrades(item.disqualifyingGrades)}`);
+          return `${item.yearLabel}: ${reasons.join('; ')}`;
+        }).join('. ')}. Years without entered grades are not evaluated.`
+        : '';
       document.getElementById('summarySubtext').textContent =
         overallGwa === null
           ? 'Enter grades on the "All Semesters Input" tab to calculate your cumulative standing.'
@@ -2878,13 +3128,19 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         s.rows.forEach((r) => { if (r.status === 'invalid-grade' || r.status === 'invalid-units') excludedRows++; });
       });
       const overall = grandUnits > 0 ? grandWeighted / grandUnits : null;
-      const years = [1, 2, 3, 4].map((yr) => {
-        const list = sems.filter((s) => s.def.year === yr);
-        const u = list.reduce((a, s) => a + s.st.totalUnits, 0), w = list.reduce((a, s) => a + s.st.totalWeighted, 0);
-        const gwa = u > 0 ? w / u : null;
-        return { yr, units: u, gwa, dl: gwa !== null && gwa <= DEANS_LIST_CUTOFF };
+      const overallEligibility = getOverallDeanListEligibility(overall);
+      const years = overallEligibility.years.map((eligibility) => {
+        return {
+          yr: eligibility.year,
+          units: eligibility.units,
+          gwa: eligibility.gwa,
+          dl: eligibility.qualified,
+          hasGrades: eligibility.hasGrades,
+          disqualifyingGrades: eligibility.disqualifyingGrades
+        };
       });
-      const evaluatedYears = years.filter((r) => r.gwa !== null).length, dlYears = years.filter((r) => r.dl).length;
+      const evaluatedYears = years.filter((r) => r.gwa !== null || r.disqualifyingGrades.length).length, dlYears = years.filter((r) => r.dl).length;
+      const overallDeanEligible = overallEligibility.eligible;
       let cu = 0, cw = 0;
       sems.forEach((s) => { if (s.st.included) { cu += s.st.totalUnits; cw += s.st.totalWeighted; s.cum = cw / cu; } else s.cum = null; });
 
@@ -2918,12 +3174,12 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       // ----- B. Academic summary -----
       section('Academic Summary');
       const gap = 3.5, bw = (CW - 3 * gap) / 4, bh = 25;
-      const dlValue = overall === null ? 'Not evaluated' : (overall <= DEANS_LIST_CUTOFF ? 'Eligible' : 'Not qualified');
+      const dlValue = overall === null && !years.some((r) => r.disqualifyingGrades.length) ? 'Not evaluated' : (overallDeanEligible ? 'Eligible' : 'Not qualified');
       const cards = [
         { label: 'CUMULATIVE GWA', value: overall === null ? 'N/A' : overall.toFixed(4), sub: overall === null ? 'No valid grades yet' : 'Weighted by units', hero: true },
         { label: 'SEMESTERS RECORDED', value: includedSemesters + ' of 8', sub: 'With valid grades' },
         { label: 'UNITS IN GWA', value: grandUnits > 0 ? fmt(grandUnits) : '0', sub: gradedSubjects + ' graded subject' + (gradedSubjects === 1 ? '' : 's') },
-        { label: "DEAN'S LIST", value: dlValue, sub: 'Overall GWA vs ' + DEANS_LIST_CUTOFF.toFixed(2) + ' cutoff' }
+        { label: "DEAN'S LIST", value: dlValue, sub: 'Yearly GWA ≤ ' + DEANS_LIST_CUTOFF.toFixed(2) + '; no final grade 3.00–5.00' }
       ];
       cards.forEach((c, i) => {
         const x = M + i * (bw + gap);
@@ -2938,7 +3194,9 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...ink);
       const summaryLines = [];
       summaryLines.push('Academic standing: ' + (overall === null ? 'No grades recorded yet' : getHonorsRange(overall).label));
-      summaryLines.push("Dean's List years: " + (evaluatedYears ? dlYears + ' of ' + evaluatedYears + ' academic year' + (evaluatedYears === 1 ? '' : 's') + ' with grades (year GWA at or below ' + DEANS_LIST_CUTOFF.toFixed(2) + ')' : 'not evaluated yet'));
+      summaryLines.push("Dean's List years: " + (evaluatedYears ? dlYears + ' of ' + evaluatedYears + ' academic year' + (evaluatedYears === 1 ? '' : 's') + ' qualified (year GWA at or below ' + DEANS_LIST_CUTOFF.toFixed(2) + ' with no final grade from 3.00 to 5.00)' : 'not evaluated yet'));
+      const disqualifyingFinalGrades = years.flatMap((r) => r.disqualifyingGrades.map((grade) => `${ordinal[r.yr - 1]} Year — ${formatDisqualifyingFinalGrades([grade])}`));
+      if (disqualifyingFinalGrades.length) summaryLines.push('Disqualifying final grades: ' + disqualifyingFinalGrades.join('; '));
       if (includedSemesters > 0 && includedSemesters < 8) summaryLines.push('Based on ' + includedSemesters + ' of 8 semesters. The record is incomplete, so these figures will change as more grades are added.');
       if (overall === null) summaryLines.push('No valid grades are recorded, so no GWA can be computed.');
       if (excludedRows > 0) summaryLines.push('Notice: ' + excludedRows + ' subject row' + (excludedRows === 1 ? ' has' : 's have') + ' an invalid grade or units value and ' + (excludedRows === 1 ? 'was' : 'were') + ' left out of every calculation.');
@@ -2971,7 +3229,8 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
           const unitsShown = r.unitsOk ? fmt(Number(r.unitsRaw)) : (r.unitsRaw || '-');
           return [pdfSafe(r.code) || '-', pdfSafe(r.title) || '-', pdfSafe(unitsShown), r.gradeRaw === '' ? '-' : pdfSafe(r.gradeRaw), remark];
         });
-        const dlText = !s.st.included ? '-' : (s.st.gwa <= DEANS_LIST_CUTOFF ? "Dean's List: Yes" : "Dean's List: No");
+        const year = years.find((r) => r.yr === s.def.year);
+        const dlText = !s.st.included ? '-' : (year && year.dl ? "Dean's List: Yes" : "Dean's List: No");
         doc.autoTable({
           startY: y,
           head: [['Code', 'Subject Title', 'Units', 'Final Grade', 'Remarks']],
@@ -3004,8 +3263,11 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       doc.autoTable({
         startY: y,
         head: [['Semester', 'Subjects', 'Units', 'Semester GWA', 'Cumulative GWA', "Dean's List"]],
-        body: sems.map((s) => [pdfSafe(s.def.yearLabel + ' - ' + s.def.semLabel), s.st.included ? String(s.st.gradedCount) : '-', s.st.included ? fmt(s.st.totalUnits) : '-',
-          s.st.included ? s.st.gwa.toFixed(4) : 'No grades yet', s.cum !== null ? s.cum.toFixed(4) : '-', s.st.included ? (s.st.gwa <= DEANS_LIST_CUTOFF ? 'Yes' : 'No') : '-']),
+        body: sems.map((s) => {
+          const year = years.find((r) => r.yr === s.def.year);
+          return [pdfSafe(s.def.yearLabel + ' - ' + s.def.semLabel), s.st.included ? String(s.st.gradedCount) : '-', s.st.included ? fmt(s.st.totalUnits) : '-',
+            s.st.included ? s.st.gwa.toFixed(4) : 'No grades yet', s.cum !== null ? s.cum.toFixed(4) : '-', s.st.included ? (year && year.dl ? 'Yes' : 'No') : '-'];
+        }),
         foot: [['Overall', String(gradedSubjects), grandUnits > 0 ? fmt(grandUnits) : '-', '', overall !== null ? overall.toFixed(4) : 'N/A', '']],
         showFoot: 'lastPage', rowPageBreak: 'avoid', theme: 'grid',
         styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 2, valign: 'middle', textColor: ink, lineColor: line, lineWidth: 0.2 },
@@ -3077,7 +3339,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       ensure(52);
       doc.autoTable({
         startY: y,
-        head: [['Academic Year', 'Units', 'Year GWA', "Dean's List (GWA at or below " + DEANS_LIST_CUTOFF.toFixed(2) + ')']],
+        head: [['Academic Year', 'Units', 'Year GWA', "Dean's List (GWA + final-grade rules)"]],
         body: years.map((r) => [ordinal[r.yr - 1] + ' Year', r.gwa === null ? '-' : fmt(r.units), r.gwa === null ? 'No grades yet' : r.gwa.toFixed(4), r.gwa === null ? '-' : (r.dl ? 'Qualified' : 'Not qualified')]),
         rowPageBreak: 'avoid', theme: 'grid',
         styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 2, valign: 'middle', textColor: ink, lineColor: line, lineWidth: 0.2 },
@@ -3091,7 +3353,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
 
       // Method note
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
-      const notes = doc.splitTextToSize('How GWA is computed: the sum of (grade x units) divided by the sum of units, using only subjects with a valid grade from 1.0 to 5.0 and units above 0. Subjects without a grade (for example NSTP) and subjects with invalid values are not counted. Dean\'s List in MyGWA is a GWA-only estimate evaluated per academic year; your school may apply other requirements.', CW);
+      const notes = doc.splitTextToSize('How GWA is computed: the sum of (grade x units) divided by the sum of units, using only subjects with a valid grade from 1.0 to 5.0 and units above 0. Subjects without a grade (for example NSTP) and subjects with invalid values are not counted. Dean\'s List in MyGWA requires an annual GWA at or below ' + DEANS_LIST_CUTOFF.toFixed(2) + ' and no valid final grade from 3.00 to 5.00; your school may apply other requirements.', CW);
       ensure(notes.length * 3.5 + 40);
       doc.text(notes, M, y); y += notes.length * 3.5 + 6;
 
@@ -3725,6 +3987,10 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
             <div><p id="dashUnits" class="text-xl font-extrabold tabular-nums">0.0</p><p class="text-[11px] text-rose-100/80">Total units</p></div>
             <div class="text-center"><p id="dashSemesters" class="text-xl font-extrabold tabular-nums">0</p><p class="text-[11px] text-rose-100/80">Semesters</p></div>
             <div class="text-right"><p id="dashSubjects" class="text-xl font-extrabold tabular-nums">0</p><p class="text-[11px] text-rose-100/80">Subjects</p></div></div>
+          <div id="dashDlExplanation" class="dl-explanation mt-4" hidden role="status" aria-live="polite">
+            <span class="dl-explanation-icon" aria-hidden="true">!</span>
+            <div><p class="dl-explanation-title">Why you’re not qualified for the Dean’s List</p><p id="dashDlExplanationText" class="dl-explanation-text"></p></div>
+          </div>
           <span id="dashSubjectNote" class="hidden"></span><span id="dashProgressLabel" class="hidden"></span></div></div>
         <div class="lb-home"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
           <div class="lb-home-text"><p class="lb-home-title">Your leaderboard rank</p>
@@ -3745,10 +4011,10 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
           <div class="bg-white rounded-2xl p-4"><svg class="w-4 h-4 text-gold-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="M9 13.500L7.500 21 12 18.500 16.500 21 15 13.500"/></svg><p id="ovDl" class="text-xl font-extrabold text-maroon-900 mt-2">—</p><p class="text-[11px] text-gray-500">Academic standing</p></div></div>
         <div class="bg-white rounded-2xl p-5"><h3 class="${h3}">GWA progress</h3><p class="text-xs text-gray-500 mt-0.5 mb-2">Each semester. Higher on the chart is a better grade.</p><div id="gwaChart"></div></div>
         <div class="bg-white rounded-2xl p-5">
-          <div class="flex items-center justify-between"><div><h3 class="${h3}">Dean's List tracker</h3><p class="text-xs text-gray-500 mt-0.5">Yearly cutoff of ≤ ${DEANS_LIST_CUTOFF}</p></div><span id="dashDlCount" class="text-2xl font-extrabold text-maroon-900 tabular-nums">0 / 4</span></div>
+          <div class="flex items-center justify-between"><div><h3 class="${h3}">Dean's List tracker</h3><p class="text-xs text-gray-500 mt-0.5">Yearly GWA ≤ ${DEANS_LIST_CUTOFF}; no final grade 3–5</p></div><span id="dashDlCount" class="text-2xl font-extrabold text-maroon-900 tabular-nums">0 / 4</span></div>
           <div class="h-2.5 rounded-full bg-gray-100 overflow-hidden mt-3"><div id="dashDlBar" class="h-full rounded-full bg-gold-500" style="width:0%"></div></div>
           <div id="dashDlList" class="mt-4 space-y-2.5"></div>
-          <p class="text-[11px] text-gray-400 mt-4">Estimate based on GWA only. Your school may add other requirements.</p></div>
+          <p class="text-[11px] text-gray-400 mt-4">Years without entered grades are not evaluated. Your school may add other Dean’s List requirements.</p></div>
         <div class="bg-white rounded-2xl p-5"><h3 class="${h3} mb-3">By academic year</h3><div id="dashYearList" class="space-y-3"></div></div>
         <div class="flex items-center justify-between"><h3 class="${h3}">Recent semesters</h3><button class="text-xs font-semibold text-maroon-800" style="min-height:0" onclick="switchTab('input')">View all</button></div>
         <div id="dashSemesterGrid" class="space-y-2.5"></div>`;
@@ -3899,14 +4165,22 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         const data = allDefs().map((s) => ({ s, st: calcSemesterStats(s.id) }));
         let U = 0, W = 0;
         data.forEach((d) => { U += d.st.totalUnits; W += d.st.totalWeighted; });
-        const gwa = U > 0 ? W / U : null, ok = gwa !== null && gwa <= DEANS_LIST_CUTOFF;
+        const gwa = U > 0 ? W / U : null;
+        const overallEligibility = getOverallDeanListEligibility(gwa);
+        const hasDisqualifyingGrades = overallEligibility.hasDisqualifyingGrades;
+        const ok = overallEligibility.eligible;
         const done = data.filter((d) => d.st.included);
         const doneRegular = done.filter((d) => !d.s.optional);
         document.getElementById('ovSems').textContent = doneRegular.length;
-        document.getElementById('ovDl').textContent = gwa === null ? '—' : ok ? "Dean's List" : 'Not qualified';
-        document.getElementById('ovDl').parentElement.dataset.st = gwa === null ? 'none' : ok ? 'dl' : 'no';
-        document.getElementById('heroWrap').classList.toggle('dl-on', ok);
-        document.getElementById('heroWrap').classList.toggle('red-on', gwa !== null && gwa >= 3);
+        document.getElementById('ovDl').textContent = gwa === null && !hasDisqualifyingGrades ? '—' : ok ? "Dean's List" : 'Not qualified';
+        document.getElementById('ovDl').parentElement.dataset.st = gwa === null && !hasDisqualifyingGrades ? 'none' : ok ? 'dl' : 'no';
+        const heroWrap = document.getElementById('heroWrap');
+        heroWrap.classList.toggle('dl-on', ok);
+        heroWrap.classList.toggle('red-on', gwa !== null && gwa >= 3);
+        heroWrap.dataset.gwaTone = gwa === null ? 'none' : ok ? 'dean' : gwa < 2 ? 'near' : gwa < 2.5 ? 'steady' : gwa < 3 ? 'caution' : 'risk';
+        document.getElementById('dashStanding').textContent = gwa === null && !hasDisqualifyingGrades
+          ? 'No grades recorded yet'
+          : ok ? "Dean's List eligible" : "Dean's List: not qualified";
         window.__gwa = [gwa, ok, { sems: doneRegular.length, units: U, cut: DEANS_LIST_CUTOFF }]; if (window.updateMascot) window.updateMascot(gwa, ok, window.__gwa[2]);
         document.getElementById('dashSemesterGrid').innerHTML = done.length
           ? done.slice().reverse().slice(0, 4).map((d) => `<button type="button" onclick="openSemesterFromDashboard('${d.s.id}')" class="w-full flex items-center justify-between bg-white rounded-2xl px-4 py-3.5 text-left border border-blush-100 shadow-sm"><span><span class="block text-sm font-semibold text-maroon-900">${d.s.yearLabel} · ${d.s.semLabel}</span><span class="block text-[11px] text-gray-500">Completed · ${d.st.totalUnits.toFixed(0)} units</span></span><span class="text-base font-extrabold tabular-nums text-maroon-800">${d.st.gwa.toFixed(2)}</span></button>`).join('')
@@ -3924,7 +4198,7 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       const _gh = getHonorsRange;
       getHonorsRange = function (g) {
         if (g === null || isNaN(g) || allFiled()) { const r = _gh(g); return r.label === 'Regular Standing' ? { ...r, label: 'Not qualified' } : r; }
-        return g <= DEANS_LIST_CUTOFF
+        return getOverallDeanListEligibility(g).eligible
           ? { label: "Dean's List eligible", badgeClass: 'bg-gold-100 text-maroon-900 border-gold-200' }
           : { label: "Dean's List: not qualified", badgeClass: 'bg-white/15 text-gold-100 border-white/20' };
       };
@@ -3941,7 +4215,12 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
           <div class="flex items-end justify-between">
             <div><p id="summaryTotalUnits" class="text-xl font-extrabold tabular-nums">0.0</p><p class="text-[11px] text-rose-100/80">Total units</p></div>
             <div class="text-center"><p id="summarySemCount" class="text-xl font-extrabold tabular-nums">0 of 8</p><p class="text-[11px] text-rose-100/80">Semesters</p></div>
-            <div class="text-right"><p id="summaryDlStatus" class="text-xl font-extrabold">—</p><p class="text-[11px] text-rose-100/80">Dean's List</p></div></div></div>
+            <div class="text-right"><p id="summaryDlStatus" class="text-xl font-extrabold">—</p><p class="text-[11px] text-rose-100/80">Dean's List</p></div></div>
+          <div id="summaryDlExplanation" class="dl-explanation mt-4" hidden role="status" aria-live="polite">
+            <span class="dl-explanation-icon" aria-hidden="true">!</span>
+            <div><p class="dl-explanation-title">Why you’re not qualified for the Dean’s List</p><p id="summaryDlExplanationText" class="dl-explanation-text"></p></div>
+          </div>
+        </div>
         <div class="chips"><button class="chip gold" onclick="exportToPDF()">Academic report (PDF)</button><button class="chip" onclick="switchTab('input')">Edit grades</button></div>
         <div id="sumStack" class="space-y-4"></div>
         <table class="hidden"><tbody id="summaryTableBody"></tbody><tfoot id="summaryTableFoot"></tfoot></table>`;
@@ -3951,31 +4230,63 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
         if (!el) return;
         let filed = 0, dlYears = 0, U = 0, W = 0, years = '';
         for (let y = 1; y <= 4; y++) {
+          const eligibility = getYearEligibility(y);
           const sems = allDefs().filter((s) => s.year === y).map((s) => ({ s, st: calcSemesterStats(s.id) }));
-          const yu = sems.reduce((a, d) => a + d.st.totalUnits, 0), yw = sems.reduce((a, d) => a + d.st.totalWeighted, 0);
+          const yu = eligibility.units, yw = eligibility.weighted;
           sems.forEach((d) => { if (d.st.included && !d.s.optional) filed++; });
           U += yu; W += yw;
-          const g = yu > 0 ? yw / yu : null, dl = g !== null && g <= DEANS_LIST_CUTOFF;
+          const g = eligibility.gwa;
+          const dl = eligibility.qualified;
           if (dl) dlYears++;
+          const yearStatus = dl ? "Dean's Lister" : eligibility.disqualifyingGrades.length
+            ? 'Not qualified · final grade 3–5'
+            : g === null ? '' : 'Not qualified · GWA above cutoff';
+          const yearStatusClass = dl ? 'is-eligible' : eligibility.disqualifyingGrades.length
+            ? 'is-disqualified'
+            : g === null ? '' : 'is-gwa-fail';
           years += `<div class="bg-white rounded-2xl p-4">
             <div class="flex items-center justify-between"><div><p class="text-sm font-extrabold text-maroon-900">${sems[0].s.yearLabel}</p><p class="text-[11px] text-gray-500">${yu.toFixed(1)} graded units</p></div>
-              <div class="text-right"><p class="text-xl font-extrabold tabular-nums ${g === null ? 'text-gray-300' : 'text-maroon-800'}">${g === null ? '—' : g.toFixed(4)}</p>${dl ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-100 text-maroon-900 border border-gold-200">Dean\'s Lister</span>' : ''}</div></div>
+              <div class="text-right"><p class="text-xl font-extrabold tabular-nums ${g === null ? 'text-gray-300' : 'text-maroon-800'}">${g === null ? '—' : g.toFixed(4)}</p>${yearStatus ? `<span class="ih-year-status ${yearStatusClass}">${yearStatus}</span>` : ''}</div></div>
             <div class="mt-3 space-y-1.5">${sems.map((d) => `<button type="button"${d.st.included ? `` : ''} onclick="openSemesterFromDashboard('${d.s.id}')" class="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-left ${d.st.included ? 'bg-blush-50' : 'bg-gray-50'}" style="min-height:0"><span class="text-xs font-semibold text-gray-700">${d.s.semLabel}</span><span class="text-[11px] text-gray-500">${d.st.included ? d.st.totalUnits.toFixed(1) + ' units' : 'No grades yet'}</span><span class="text-sm font-extrabold tabular-nums ${d.st.included ? 'text-maroon-800' : 'text-gray-300'}">${d.st.included ? d.st.gwa.toFixed(4) : '—'}</span></button>`).join('')}</div></div>`;
         }
         const gwa = U > 0 ? W / U : null, all = filed === 8;
         const tiers = [['Summa Cum Laude', '1.00 – 1.24', 1.25], ['Magna Cum Laude', '1.25 – 1.49', 1.5], ['Cum Laude', '1.50 – 1.74', 1.75]];
-        const cur = gwa === null ? -1 : tiers.findIndex((t) => gwa < t[2]);
-        const honors = all
-          ? `<div class="space-y-2 mt-3">${tiers.map((t, i) => `<div class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm ${i === cur ? 'bg-gold-100 border border-gold-200' : 'bg-gray-50'}"><span class="font-semibold text-maroon-900">${t[0]}${i === cur ? ' · yours' : ''}</span><span class="text-xs font-bold tabular-nums text-maroon-800">${t[1]}</span></div>`).join('')}</div>`
-          : `<div class="flex gap-1.5 mt-3">${Array.from({ length: 8 }, (_, i) => `<span class="seg ${i < filed ? 'on' : ''}" style="animation-delay:${i * 70}ms"></span>`).join('')}</div>
-             <p class="text-xs text-gray-500 mt-2.5">Latin honors unlock once all 8 semesters have grades. ${8 - filed} to go. Until then, only Dean's List eligibility is shown.</p>`;
-        el.innerHTML = `<div class="bg-white rounded-2xl p-5">
-            <div class="flex items-center justify-between"><h3 class="text-[15px] font-extrabold text-maroon-900">${all ? 'Latin honors' : 'Latin honors · locked'}</h3><span class="text-xs font-bold text-gray-500 tabular-nums">${filed} / 8 semesters</span></div>${honors}
-            <div class="flex items-center justify-between rounded-xl px-3.5 py-2.5 mt-3 text-sm bg-emerald-50 border border-emerald-100"><span class="font-semibold text-gray-800">Dean's List years <span class="text-xs font-normal text-gray-500">(≤ ${DEANS_LIST_CUTOFF})</span></span><span class="font-extrabold text-emerald-800 tabular-nums">${dlYears} / 4</span></div></div>
-          ${years}`;
+        const eligibility = getOverallDeanListEligibility(gwa);
+        const latinDisqualified = eligibility.hasDisqualifyingGrades;
+        const disqualificationDetails = eligibility.years
+          .filter((year) => year.disqualifyingGrades.length)
+          .map((year) => `${year.yearLabel}: ${formatDisqualifyingFinalGrades(year.disqualifyingGrades)}`)
+          .join('; ');
+        const cur = !latinDisqualified && all && gwa !== null ? tiers.findIndex((t) => gwa < t[2]) : -1;
+        const honorsStatus = latinDisqualified ? 'DISQUALIFIED' : all ? 'ALL SEMESTERS COMPLETE' : filed === 0 ? 'READY WHEN YOU ARE' : 'IN PROGRESS';
+        const honorsNote = latinDisqualified
+          ? `A valid final grade from 3.00 to 5.00 automatically disqualifies you from Latin Honors. ${disqualificationDetails}`
+          : all
+            ? cur >= 0 ? `All 8 regular semesters have grades. Your final GWA is in the ${tiers[cur][0]} range.` : 'All 8 regular semesters have grades, but the final GWA is outside the listed Latin honors ranges.'
+            : filed === 0 ? 'Add final grades to begin tracking Latin honors. Empty or ungraded rows are not counted.'
+              : `Latin honors are finalized after all 8 regular semesters have valid grades. ${8 - filed} semester${filed === 7 ? '' : 's'} remaining.`;
+        const tierClasses = ['summa', 'magna', 'cum'];
+        const tierDescriptions = ['Highest distinction', 'High distinction', 'Honors distinction'];
+        const honors = `<div class="ih-card">
+          <div class="ih-head"><span class="ih-mark" aria-hidden="true">L</span>
+            <div class="ih-title"><p class="ih-eyebrow">Academic milestone</p><h3>Latin Honors</h3></div>
+            <span class="ih-status ${latinDisqualified ? 'disqualified' : ''}">${honorsStatus}</span></div>
+          <div class="ih-body">
+            <div class="ih-progress-copy"><span>Regular semesters with grades</span><strong>${filed} / 8</strong></div>
+            <div class="ih-track" role="progressbar" aria-label="Regular semesters with grades" aria-valuenow="${filed}" aria-valuemin="0" aria-valuemax="8"><span style="width:${filed / 8 * 100}%"></span></div>
+            <div class="ih-steps" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<span class="ih-step ${i < filed ? 'done' : ''}">${i + 1}</span>`).join('')}</div>
+            <div class="ih-tier-grid" role="list" aria-label="Latin Honors tiers">${tiers.map((t, i) => `<div class="ih-tier ih-tier--${tierClasses[i]} ${i === cur ? 'current' : ''} ${latinDisqualified ? 'disqualified' : ''}" role="listitem">
+              <span class="ih-tier-medal" aria-hidden="true"><span class="ih-medal-tail ih-medal-tail--left"></span><span class="ih-medal-tail ih-medal-tail--right"></span><span class="ih-medal-face">${['S', 'M', 'C'][i]}</span></span>
+              <span class="ih-tier-copy"><span class="ih-tier-name">${t[0]}</span><span class="ih-tier-range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>GWA ${t[1]}</span><span class="ih-tier-subtitle">${tierDescriptions[i]}</span></span>
+              ${latinDisqualified ? '<span class="ih-tier-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Not eligible</span></span>' : i === cur ? '<span class="ih-tier-aside">YOUR RANGE</span>' : `<span class="ih-tier-aside">${String(i + 1).padStart(2, '0')}</span>`}</div>`).join('')}</div>
+            <p class="ih-note ${latinDisqualified ? 'disqualified' : ''}" role="status">${escapeHtml(honorsNote)}</p>
+            <div class="ih-dl-count"><span>Dean’s List years <small>GWA ≤ ${DEANS_LIST_CUTOFF.toFixed(2)}; no final grade 3–5</small></span><strong>${dlYears} / 4</strong></div>
+          </div>
+        </div>`;
+        el.innerHTML = `${honors}${years}`;
       }
       const _rs = renderSummary;
-      renderSummary = function () { _rs(); const d = document.getElementById('summaryDlStatus'); if (d && d.textContent === 'Regular') d.textContent = 'Not qualified'; renderSum2(); };
+      renderSummary = function () { _rs(); renderSum2(); };
 
       // Grades tab header with year filter
       document.querySelector('#tabInput>div:first-child').outerHTML = `<div class="space-y-3">
@@ -4158,7 +4469,6 @@ html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{bord
       window.toggleEdit = () => {
         if (editing) { commitEdit(); return; }
         committed = clone(state); window.__committed = committed; editing = true; badCells.clear(); applyLock();
-        showToast('Editing on. Changes are saved only when you tap Done.');
       };
       window.cancelEdit = () => discardEdit();
       window.__gradeEditReset = () => { editing = false; committed = null; window.__committed = null; badCells.clear(); hideConfirm(); applyLock(); };
@@ -7111,7 +7421,7 @@ onAuth(window.mygwaFirebaseUser || null);
       li.children[1].textContent = e.name + (mine ? ' (you)' : '');
       li.children[2].textContent = e.gwa.toFixed(4);
       li.dataset.tier = tierOf(e.gwa);
-      li.children[3].textContent = e.gwa > 1.74 ? 'Not qualified' : 'Eligible for Dean’s List';
+      li.children[3].textContent = e.gwa > 1.74 ? 'Above cutoff' : 'GWA cutoff met';
       return li;
     });
     if (!items.length) {
