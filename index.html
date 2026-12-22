@@ -1327,6 +1327,19 @@ html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff
 @keyframes lbFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.lb-hero .lb-cup{animation:none}}
 </style>
+<style id="insight-year-cards">
+#sumStack>.bg-white:has(>.mt-3>button){padding:0!important;overflow:hidden;border:1px solid #ecdde1!important;border-radius:24px!important;box-shadow:0 14px 30px -22px #5c0b1e99}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child{padding:16px 18px;gap:12px;color:#fff;background:radial-gradient(circle at 90% 0,#f6c74455,transparent 45%),linear-gradient(130deg,#4a0a18,#8a1730)}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child p{color:#fff!important}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child p.text-sm{font-size:18px}
+#sumStack>.bg-white:has(>.mt-3>button)>div:first-child p.text-xl{font-size:28px;line-height:1.15;color:#ffe08a!important}
+#sumStack>.bg-white:has(>.mt-3>button)>.mt-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0!important;padding:12px}
+#sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:4px;margin:0!important;padding:14px!important;border:1px solid #ecdde1!important;border-top:4px solid var(--tc,#9c3144)!important;border-radius:18px!important}
+#sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button>span:last-child{font-size:24px;line-height:1.2;margin-top:6px}
+#sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button.bg-gray-50{border:1.5px dashed #dcc3ca!important}
+html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button),html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{border-color:#4a2a33!important}
+html[data-theme="dark"] #sumStack>.bg-white:has(>.mt-3>button)>.mt-3>button{border-top-color:var(--tc,#c4546a)!important}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
