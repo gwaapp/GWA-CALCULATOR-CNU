@@ -1280,7 +1280,7 @@ body.is-mod [onclick*="openFeedback"],body.is-mod .mygwa-fb-btn,body.is-mod .fb-
 .lb-home,.lb-hero,.lb-join,.lb-list li{--lb-bg:#fff;--lb-line:#f3d9df;--lb-text:#2b1a20;--lb-sub:#6b5560;--lb-main:#6e0f24}
 html[data-theme="dark"] :is(.lb-home,.lb-join,.lb-list li){--lb-bg:#241419;--lb-line:#4a2a33;--lb-text:#f6e9ec;--lb-sub:#d2bcc2;--lb-main:#ffd9df}
 .lb-home,.lb-join{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--lb-bg);border:1px solid var(--lb-line);border-radius:18px;padding:14px 16px;color:var(--lb-text)}
-.lb-home .lb-cup{width:48px;height:48px}.lb-home-text{flex:1;min-width:140px}
+.lb-home .lb-cup{width:62px;height:62px;overflow:visible;filter:drop-shadow(0 4px 5px rgba(122,75,5,.3))}.hc-spark{transform-box:fill-box;transform-origin:center;animation:hcSpark 2.4s ease-in-out infinite}.hc-spark.s2{animation-delay:1.2s}@keyframes hcSpark{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.hc-spark{animation:none}}.lb-home-text{flex:1;min-width:140px}
 .lb-home-title{font-size:13px;font-weight:700}.lb-home-rank{font-size:28px;font-weight:800;color:var(--lb-main);line-height:1.2;font-variant-numeric:tabular-nums}
 .lb-home-hint,.lb-note,.lb-bar p{font-size:12px;color:var(--lb-sub,#8a727b)}
 .lb-join p{flex:1;min-width:180px;font-size:13px}
@@ -1334,6 +1334,7 @@ html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff
 @keyframes lbGlow{50%{box-shadow:0 0 18px var(--m),0 0 40px color-mix(in srgb,var(--m) 75%,transparent)}}
 @media(prefers-reduced-motion:reduce){.lb-list li.pod{animation:none}}
 .lb-list li.me{outline:3px solid #e0a82a;outline-offset:2px}
+.lb-list .lb-you{display:inline-block;vertical-align:middle;padding:2px 9px;border-radius:999px;background:#7d1228;color:#ffe08a;font-size:11px;font-weight:800;letter-spacing:0;line-height:1.4;box-shadow:0 0 0 2px #e0a82a}
 .lb-list li.lb-empty{display:block;text-align:center;border-left-width:1px}
 @keyframes lbFloat{50%{transform:translateY(-6px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.lb-hero .lb-cup{animation:none}}
@@ -4172,7 +4173,7 @@ html[data-theme="dark"] #sumStack .ih-note.disqualified{border-color:#85434c;bac
             <div><p class="dl-explanation-title">Why you’re not qualified for the Dean’s List</p><p id="dashDlExplanationText" class="dl-explanation-text"></p></div>
           </div>
           <span id="dashSubjectNote" class="hidden"></span><span id="dashProgressLabel" class="hidden"></span></div></div>
-        <div class="lb-home"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#d99a1e" stroke-width="4" d="M18 14H8v5c0 8 5 13 13 13M46 14h10v5c0 8-5 13-13 13"/><path fill="#f6c744" d="M17 8h30v17c0 10-6 17-15 17S17 35 17 25z"/><path fill="#d99a1e" d="M32 8h15v17c0 10-6 17-15 17z"/><path fill="#d99a1e" d="M28 40h8v9h-8z"/><path fill="#f6c744" d="M21 48h22l2 6H19z"/><rect x="16" y="53" width="32" height="7" rx="2" fill="#6e0f24"/><path fill="#fff6cf" d="m32 14 3 6.5 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.8z"/><path stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".6" d="M22 13v12"/></svg>
+        <div class="lb-home"><svg class="lb-cup" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5bd2c"/><stop offset="1" stop-color="#b9740a"/></linearGradient><radialGradient id="hcGlow"><stop offset="0" stop-color="#ffd65a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd65a" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="30" r="31" fill="url(#hcGlow)"/><path fill="none" stroke="url(#hcGold)" stroke-width="4.5" stroke-linecap="round" d="M18 13h-7c-3 10 2 19 12 20M46 13h7c3 10-2 19-12 20"/><path fill="url(#hcGold)" stroke="#9c6108" stroke-width="1" d="M17 9h30v15c0 11-6 18-12 19l1 7h-8l1-7c-6-1-12-8-12-19z"/><rect x="15" y="6" width="34" height="6" rx="3" fill="url(#hcGold)" stroke="#9c6108" stroke-width="1"/><path fill="url(#hcGold)" d="M22 49h20l2 5H20z"/><rect x="16" y="53" width="32" height="8" rx="2.5" fill="#6e0f24"/><rect x="25" y="55.5" width="14" height="3" rx="1.5" fill="#f5bd2c"/><path fill="#fff" d="m32 16 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".65" d="M21 15v9c0 4 1 7 3 9"/><path class="hc-spark" fill="#f5bd2c" d="m56 0 1.8 4.7L62.5 6.500l-4.700 1.800L56 13l-1.800-4.700L49.5 6.500l4.700-1.800z"/><path class="hc-spark s2" fill="#f5bd2c" d="m7 39 1.3 3.200 3.200 1.300-3.200 1.300L7 48l-1.300-3.200-3.200-1.300 3.200-1.300z"/></svg>
           <div class="lb-home-text"><p class="lb-home-title">Your leaderboard rank</p>
             <p id="dashLeaderboardRank" class="lb-home-rank">—</p>
             <p id="dashLeaderboardHint" class="lb-home-hint">Loading rankings…</p></div>
@@ -7602,9 +7603,10 @@ onAuth(window.mygwaFirebaseUser || null);
       rank = '#' + me.rank;
       const above = list.filter((e) => e.gwa < me.gwa).pop();
       const tied = list.filter((e) => e.gwa === me.gwa).length - 1;
-      hint = `Out of ${list.length}. Your GWA is ${me.gwa.toFixed(4)}. ` + (above
-        ? `#${above.rank} has ${above.gwa.toFixed(4)}, which is ${(me.gwa - above.gwa).toFixed(4)} better.`
-        : 'No one has a better GWA.') + (tied ? ` You’re tied with ${tied} other${tied === 1 ? '' : 's'}.` : '');
+      const gap = above ? (me.gwa - above.gwa).toFixed(4) : '';
+      hint = (above ? `#${above.rank} is just ${gap} ahead of you.` : 'No one is ahead of you.')
+        + (tied ? ` You’re tied with ${tied} other${tied === 1 ? '' : 's'}.` : '')
+        + ` Your GWA: ${me.gwa.toFixed(4)}, out of ${list.length} ranked.`;
       if (me.dq || window.__mygwaBoardDq?.()) hint += ' Disqualified: you have a final grade of 3.00 or worse.';
     }
     if ($('dashLeaderboardRank')) $('dashLeaderboardRank').textContent = rank;
@@ -7634,7 +7636,8 @@ onAuth(window.mygwaFirebaseUser || null);
       const mine = signedIn() && e.uid === myKey;
       li.className = (i < 3 ? `pod p${i + 1}` : '') + (mine ? ' me' : '');
       li.children[0].textContent = e.rank;
-      li.children[1].textContent = e.name + (mine ? ' (you)' : '');
+      li.children[1].textContent = e.name;
+      if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'You'; li.children[1].append(' ', you); }
       li.children[2].textContent = e.gwa.toFixed(4);
       const dq = e.dq || (mine && !!window.__mygwaBoardDq?.()); // any GWA, same as Home 
       li.dataset.tier = dq ? 'out' : tierOf(e.gwa);
@@ -7717,9 +7720,18 @@ onAuth(window.mygwaFirebaseUser || null);
   window.addEventListener('mygwa-local-state-saved', () => schedule(true));
   window.mygwaLeaderboardRefresh = () => { render(); schedule(false); };
   window.mygwaLeaderboardOpen = () => { nodes.clear(); render(); };
+  // After "View board", glide down to your own row (waits for rankings to load).
+  function scrollToMe(tries = 20) {
+    setTimeout(() => {
+      if ($('tabLeaderboard').classList.contains('hidden')) return;
+      const row = document.querySelector('#gwaLeaderboardRows li.me');
+      if (row) row.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+      else if (tries > 0) scrollToMe(tries - 1);
+    }, tries === 20 ? 700 : 250);
+  }
   window.mygwaLeaderboardAction = () => {
     if (!signedIn()) window.mygwaLeaderboardSignIn();
-    else { window.switchTab('leaderboard'); if (nickname === '') $('lbNick')?.focus(); }
+    else { window.switchTab('leaderboard'); if (nickname === '') $('lbNick')?.focus(); else scrollToMe(); }
   };
   async function saveNickname(event) {
     event.preventDefault();
