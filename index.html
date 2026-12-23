@@ -7714,7 +7714,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
   window.mygwaRefreshModerator = () => { if (access) startDashboard(); };
   window.addEventListener("mygwa-auth-state", event => handleAuth(event.detail?.user || null));
   if (window.mygwaFirebaseUser !== undefined) handleAuth(window.mygwaFirebaseUser);
-</sfcript>
+</script>
 
 <script>
 (() => {
@@ -8698,6 +8698,22 @@ html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-note{color:var(--r-
 html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod{--d:48px}
 html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.p1{--d:56px}
 }
+</style>
+<style id="retro-chat-fix">
+html[data-retro] #tabChat .gc-shell .gc-msg.other .gc-bubble:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-paper)!important;background-image:none!important;color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important;border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--r-ink)!important}
+html[data-retro] #tabChat .gc-shell .gc-msg.own .gc-bubble:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-ink)!important;background-image:none!important;color:var(--r-paper)!important;-webkit-text-fill-color:var(--r-paper)!important;border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--r-ink)!important}
+html[data-retro] #tabChat .gc-shell .gc-bubble .gc-text:not(#_):not(#_):not(#_):not(#_):not(#_){color:inherit!important;-webkit-text-fill-color:inherit!important}
+html[data-retro] #tabChat .gc-shell .gc-msg.other .gc-bubble .gc-text:not(#_):not(#_):not(#_):not(#_):not(#_),html[data-retro] #tabChat .gc-shell .gc-msg.other .gc-bubble .gc-time:not(#_):not(#_):not(#_):not(#_):not(#_){color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important}
+html[data-retro] #tabChat .gc-shell .gc-msg.own .gc-bubble .gc-text:not(#_):not(#_):not(#_):not(#_):not(#_),html[data-retro] #tabChat .gc-shell .gc-msg.own .gc-bubble .gc-time:not(#_):not(#_):not(#_):not(#_):not(#_){color:var(--r-paper)!important;-webkit-text-fill-color:var(--r-paper)!important}
+html[data-retro] #tabChat .gc-shell .gc-msg .gc-time:not(#_):not(#_):not(#_):not(#_):not(#_){opacity:1!important}
+html[data-retro] #tabChat .gc-shell .gc-name:not(#_):not(#_):not(#_):not(#_):not(#_),html[data-retro] #tabChat .gc-shell .gc-sep:not(#_):not(#_):not(#_):not(#_):not(#_){color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important}
+html[data-retro] #tabChat .gc-shell .gc-kebab:not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-paper)!important;color:var(--r-ink)!important;border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:2px 2px 0 var(--r-ink)!important;opacity:1!important}
+html[data-retro] #tabChat #gcOnlineBtn:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-paper)!important;color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important;border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--r-ink)!important}
+html[data-retro] #tabChat #gcOnlineCount:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:transparent!important;color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important}
+html[data-retro] #tabChat #gcOnlineBtn span:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:transparent!important;color:var(--r-ink)!important;-webkit-text-fill-color:var(--r-ink)!important}
+html[data-retro] #tabChat .gc-head .gc-dot[data-mode="on"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:#5ee6a0!important}
+html[data-retro] #tabChat .gc-head .gc-dot[data-mode="wait"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:#f7d774!important}
+html[data-retro] #tabChat .gc-head .gc-dot[data-mode="off"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:#ff9aa8!important}
 </style>
 <div id="themeOverlay"><div id="themeSheet" role="dialog" aria-modal="true" aria-label="Theme"><header><h2>Theme</h2><button type="button" id="themeClose" aria-label="Close">×</button></header><h3>Style</h3><div class="s"></div><h3>Color</h3><div class="g"></div></div></div>
 <script>
