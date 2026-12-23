@@ -5847,12 +5847,39 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
     }
 
     let signedInUid = null;
+    let themeUid = null, themePicks = 0; // themeUid: account whose saved theme has been loaded
+
+    const themeRef = uid => ref(database(), "users/" + uid + "/theme");
+    const saveTheme = uid => set(themeRef(uid), window.__mygwaGetTheme())
+      .catch(error => console.warn("MyGWA: theme could not be saved.", error));
+
+    // Restore the account's theme. A first-time account keeps the one currently on screen.
+    async function loadTheme(user) {
+      if (!user || user.isAnonymous) return;
+      const uid = user.uid, picks = themePicks;
+      try {
+        const saved = await get(themeRef(uid));
+        if (getAuth(getApp()).currentUser?.uid !== uid) return;
+        themeUid = uid;
+        if (saved.exists() && picks === themePicks) window.__mygwaSetTheme?.(saved.val());
+        else saveTheme(uid);
+      } catch (error) {
+        console.warn("MyGWA: theme could not be loaded.", error);
+      }
+    }
+
+    window.addEventListener("mygwa-theme-picked", () => {
+      themePicks++;
+      const user = getAuth(getApp()).currentUser;
+      if (user && !user.isAnonymous) { themeUid = user.uid; saveTheme(user.uid); }
+    });
 
     // On logout, remove the account's grades from this device. The cloud copy is not touched.
     function clearOnSignOut(user) {
       if (user && !user.isAnonymous) { signedInUid = user.uid; return; }
       if (!signedInUid && !localStorage.getItem(OWNER_KEY)) return; // real guests keep their data
       stopSync();
+      themeUid = null;
       window.__mygwaResetLocalState?.();
       window.__mygwaResetTheme?.();
       signedInUid = null;
@@ -5865,6 +5892,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       const user = auth.currentUser;
       if (!user || user.isAnonymous || nextUser?.uid === user.uid) return;
       clearTimeout(writeTimer);
+      if (themeUid === user.uid) saveTheme(user.uid);
       try {
         if (!syncReady || activeUid !== user.uid) throw new Error("Cloud sync is not ready.");
         await Promise.race([
@@ -5880,11 +5908,12 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
     window.addEventListener("mygwa-auth-state", event => {
       const user = event.detail?.user || null;
       clearOnSignOut(user);
+      loadTheme(user);
       if (user) startSync(user);
       else stopSync();
     });
     window.addEventListener("mygwa-local-state-saved", queueCloudSave);
-    if (window.mygwaFirebaseUser) startSync(window.mygwaFirebaseUser);
+    if (window.mygwaFirebaseUser) { loadTheme(window.mygwaFirebaseUser); startSync(window.mygwaFirebaseUser); }
   </script>
 
   <!-- Global Chat bottom sheet (menu, sign-in prompt, nickname, message actions, report) -->
@@ -8154,12 +8183,14 @@ html[data-theme="dark"] #themeSheet .s [aria-pressed=true]{background:color-mix(
 const flat=document.createElement('style');flat.id='themeFlat';document.head.appendChild(flat);
 let q=0;const queue=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})};
 const sheet=document.getElementById('themeSheet'),[styles,colors]=[sheet.querySelector('.s'),sheet.querySelector('.g')];
-function choose(n){const go=()=>set(n);if(document.startViewTransition&&Object.keys(n).length&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(go);else go()}
+function choose(n){const go=()=>{set(n);dispatchEvent(new CustomEvent('mygwa-theme-picked'))};if(document.startViewTransition&&Object.keys(n).length&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(go);else go()}
 function set(n){Object.assign(p,n);try{localStorage.setItem('mygwa_palette',JSON.stringify(p))}catch(e){}
   flat.textContent=p.f?'*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *),*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *)::before,*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *)::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}':'';paint();
   sheet.querySelectorAll('.g i').forEach(i=>{const n=i.parentNode.dataset.v,c=T[n]?shades(n):['#4a121c','#822536','#c08a2e'];i.style.background=p.f?c[1]:`linear-gradient(140deg,${c.join()})`});
   sheet.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String('c'in b.dataset?p.c:p.f)));run()}
 window.__mygwaResetTheme=()=>{set({c:'Maroon',f:false});try{localStorage.removeItem('mygwa_palette')}catch(e){}};
+window.__mygwaGetTheme=()=>({c:p.c,f:!!p.f});
+window.__mygwaSetTheme=t=>{if(t&&Object.prototype.hasOwnProperty.call(T,t.c))set({c:t.c,f:!!t.f})};
 const mk=(parent,label,v,fn,isC)=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;if(isC)b.dataset.c=1;b.textContent=label;b.onclick=fn;parent.appendChild(b);return b};
 mk(styles,'Gradient',false,()=>choose({f:false}));mk(styles,'Flat',true,()=>choose({f:true}));
 for(const n in T){const b=mk(colors,n,n,()=>choose({c:n}),true),i=document.createElement('i');b.prepend(i)}
