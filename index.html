@@ -227,6 +227,13 @@
     .qa-save{background:linear-gradient(140deg,#6b1d2b,#8d3445);color:#fff}
     .qa-sheet input,.qa-sheet select{min-height:46px;border-radius:12px}
     .qa-sheet input:focus,.qa-sheet select:focus{outline:2px solid rgba(107,29,43,.35);border-color:#6b1d2b}
+    #gConfirm .g-confirm-actions{display:flex;gap:8px;width:100%}
+    #gConfirm .g-confirm-actions button{flex:1 1 0;min-width:0;min-height:38px!important;padding:10px 8px!important;border-radius:12px!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important}
+    #gConfirm #gcKeep{background:#f3eef0!important;color:#4b3a3f!important;border:1px solid #eee5e7!important}
+    #gConfirm #gcDrop{background:var(--theme-main,var(--app-primary,#6b1d2b))!important;color:#fff!important;border:1px solid var(--theme-main,var(--app-primary,#6b1d2b))!important}
+    html[data-theme="dark"] #gConfirm .qa-sheet{background:#241419!important;color:#f6e9ec!important;border:1px solid #4a2a33}
+    html[data-theme="dark"] #gConfirm #gcT{color:#f6e9ec!important}
+    html[data-theme="dark"] #gConfirm #gcKeep{background:#33202a!important;color:#f6e9ec!important;border-color:#4a2a33!important}
     body.qa-lock{overflow:hidden}
     .field-invalid{border-color:#c0263f!important;background-color:#fff1f3!important;box-shadow:0 0 0 2px rgba(192,38,63,.12)}
     .fe{margin-top:4px;font-size:11px;line-height:1.3;font-weight:600;color:#b4213a}
@@ -4775,7 +4782,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       // keep an invalid entry visible while editing (the old handler would silently revert it on blur)
       document.addEventListener('focusout', (e) => { const el = e.target; if (editing && el && el.dataset && el.dataset.invalid === '1' && el.closest && el.closest('#semestersContainer')) e.stopImmediatePropagation(); }, true);
 
-      document.body.insertAdjacentHTML('beforeend', '<div id="gConfirm" class="qa" style="z-index:95;align-items:center" role="alertdialog" aria-modal="true" aria-labelledby="gcT"><div class="qa-sheet" style="border-radius:24px;margin:16px"><h3 id="gcT" class="text-lg font-extrabold text-maroon-900 mb-4">You haven’t tapped Done yet. Leaving now will discard any unsaved grade changes. Do you want to leave editing?</h3><div class="flex gap-2"><button id="gcKeep" class="flex-1 rounded-xl bg-gray-100 text-gray-700 text-sm font-bold" style="padding:12px">Continue Editing</button><button id="gcDrop" class="flex-1 rounded-xl bg-maroon-800 text-white text-sm font-bold" style="padding:12px">Discard Changes</button></div></div></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="gConfirm" class="qa" style="z-index:95;align-items:center" role="alertdialog" aria-modal="true" aria-labelledby="gcT"><div class="qa-sheet" style="border-radius:24px;margin:16px"><h3 id="gcT" class="text-lg font-extrabold text-maroon-900 mb-4">You haven’t tapped Done yet. Leaving now will discard any unsaved grade changes. Do you want to leave editing?</h3><div class="g-confirm-actions"><button id="gcKeep" type="button">Continue Editing</button><button id="gcDrop" type="button">Discard Changes</button></div></div></div>');
       let afterDiscard = null;
       const hideConfirm = () => { $('gConfirm').classList.remove('open'); afterDiscard = null; };
       function askDiscard(cb) { afterDiscard = cb || null; $('gConfirm').classList.add('open'); $('gcKeep').focus(); }
@@ -4825,7 +4832,10 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       addEventListener('beforeunload', (e) => { if (editing) { e.preventDefault(); e.returnValue = ''; } });
       const _sw1 = switchTab;
       switchTab = function (t) {
-        if (editing && t !== 'input') { askDiscard(() => { _sw1(t); applyLock(); }); return; }
+        if (editing && t !== 'input') {
+          askDiscard(() => { _sw1(t); applyLock(); });
+          return;
+        }
         _sw1(t); applyLock();
       };
 
@@ -8050,9 +8060,9 @@ function flatten(v){ // replace every gradient with one solid color
     out+=v.slice(i,m.index)+`linear-gradient(${c},${c})`;i=re.lastIndex=j}
   return out+v.slice(i);
 }
-const css=v=>v.split(/(?<=\})/).map(r=>{const sel=r.split('{')[0];if(/#tabLeaderboard|mascot-av|fly-trophy|fwBoard|fwCanvas|fw-note|fwFull|ih-tier|ih-medal|ih-mark|lb-trophy|home-latin-medal|summary-honor-medal|mygwa-(brand|version|title)/.test(sel)||/\.lb-|data-tier/.test(sel))return r;r=recolor(r);return p.f?flatten(r):r}).join('');
+const css=v=>v.split(/(?<=\})/).map(r=>{const sel=r.split('{')[0];if(/#tabLeaderboard|#gConfirm|mascot-av|fly-trophy|fwBoard|fwCanvas|fw-note|fwFull|ih-tier|ih-medal|ih-mark|lb-trophy|home-latin-medal|summary-honor-medal|mygwa-(brand|version|title)/.test(sel)||/\.lb-|data-tier/.test(sel))return r;r=recolor(r);return p.f?flatten(r):r}).join('');
 const seen=new WeakMap();
-const ART='.lb-home,.lb-join,#fwBoard,#fwView,#tabLeaderboard,.ih-tier,.mascot-av,.fly-trophy,.ih-tier-medal,.ih-mark,.lb-trophy,.home-latin-medal,.summary-honor-medal,.mygwa-brand,.mygwa-logo,#themeOverlay';
+const ART='.lb-home,.lb-join,#fwBoard,#fwView,#tabLeaderboard,#gConfirm,.ih-tier,.mascot-av,.fly-trophy,.ih-tier-medal,.ih-mark,.lb-trophy,.home-latin-medal,.summary-honor-medal,.mygwa-brand,.mygwa-logo,#themeOverlay';
 function apply(el,key,get,set){
   let m=seen.get(el);if(!m)seen.set(el,m={});
   const now=get();if(now==null)return;
