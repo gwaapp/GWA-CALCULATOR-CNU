@@ -1639,6 +1639,37 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
 #tabInput #semestersContainer>div>div:first-child p{margin:0}
 #tabInput #semestersContainer tbody td:nth-child(5) input::placeholder{font-size:11px;font-weight:600}
 </style>
+<style>
+  #tabMoney .money-period-trigger{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e8cfd5;border-radius:12px;background:#fff;padding:9px 12px;color:#403039;text-align:left;box-shadow:0 2px 6px rgba(74,18,28,.04)}
+  #tabMoney .money-period-trigger:hover{border-color:#b86a7a;background:#fffafb}
+  #tabMoney .money-period-trigger:focus-visible,#tabMoney .money-period-option:focus-visible{outline:2px solid #a8213b;outline-offset:2px}
+  #tabMoney #moneyBudgetPeriodToggle svg{transition:transform .16s ease}
+  #tabMoney #moneyBudgetPeriodToggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  #tabMoney .money-period-menu{margin-top:5px;padding:3px;border:1px solid #e8cfd5;border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(74,18,28,.08)}
+  #tabMoney .money-period-menu[hidden]{display:none!important}
+  #tabMoney .money-period-option{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:30px!important;border-radius:7px;padding:5px 8px;color:#51434a;text-align:left;font-size:13px;font-weight:650}
+  #tabMoney .money-period-option:hover:not([aria-selected="true"]){background:#fbf2f4;color:#6b1d2b}
+  #tabMoney .money-period-option[aria-selected="true"]{background:color-mix(in srgb,var(--theme-main,#6b1d2b) 11%,#fff);color:var(--theme-main,#6b1d2b);font-weight:750}
+  html[data-theme="dark"] #tabMoney .money-period-trigger{border-color:#5a3340;background:#1a0e12;color:#f6e9ec}
+  html[data-theme="dark"] #tabMoney .money-period-trigger:hover{background:#2b171d}
+  html[data-theme="dark"] #tabMoney .money-period-menu{border-color:#5a3340;background:#1a0e12}
+  html[data-theme="dark"] #tabMoney .money-period-option{color:#e6d3d8}
+  html[data-theme="dark"] #tabMoney .money-period-option:hover:not([aria-selected="true"]){background:#2b171d}
+  html[data-theme="dark"] #tabMoney .money-period-option[aria-selected="true"]{background:color-mix(in srgb,var(--theme-main,#6b1d2b) 26%,#1a0e12);color:#fff}
+  #moneyPiggyArt{position:relative;overflow:visible}
+  #moneyPiggyArt.dispensing{animation:moneyPiggyBounce .65s ease-in-out}
+  .money-piggy-art#moneyPiggyArt.dispensing:after{position:absolute;top:-5px;right:-5px;display:grid;width:19px;height:19px;place-items:center;border:1px solid #a97117;border-radius:50%;background:linear-gradient(145deg,#fff1ad,#e7a719 60%,#bb7411);color:#71430d;content:"₱";font-size:11px;font-weight:900;animation:moneyCoinDispense .75s ease-out both}
+  #moneyPiggyArt .pg-coin{animation:pgCoin 2.8s ease-in infinite}
+  #moneyPiggyArt .pg-eye{transform-origin:22px 34px;animation:pgBlink 3.6s infinite}
+  #moneyPiggyArt .pg-tail{transform-origin:54px 38px;animation:pgWag 1.4s ease-in-out infinite}
+  @keyframes pgCoin{0%{opacity:0;transform:translateY(-3px)}15%,45%{opacity:1;transform:translateY(0)}70%,100%{opacity:1;transform:translateY(26px)}}
+  @keyframes pgBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  @keyframes pgWag{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
+  @media(prefers-reduced-motion:reduce){#moneyPiggyArt .pg-coin,#moneyPiggyArt .pg-eye,#moneyPiggyArt .pg-tail{animation:none}}
+  @keyframes moneyPiggyBounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-4px) rotate(-4deg)}65%{transform:translateY(1px) rotate(3deg)}}
+  @keyframes moneyCoinDispense{0%{opacity:0;transform:translate(-3px,10px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translate(6px,-18px) scale(1)}}
+  @media(prefers-reduced-motion:reduce){#moneyPiggyArt.dispensing,#moneyPiggyArt.dispensing:after{animation:none!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
@@ -1786,6 +1817,135 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
         </div>
         <div id="dashSemesterGrid" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
+    </section>
+
+    <section id="tabMoney" class="tab-panel hidden mx-auto max-w-3xl space-y-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-600">Personal finance</p>
+          <h2 class="mt-1 text-xl font-extrabold text-maroon-900">Budget &amp; savings</h2>
+          <p id="moneyPeriodLabel" class="mt-1 text-sm text-gray-500"></p>
+        </div>
+        <button type="button" onclick="switchTab('dashboard')" class="inline-flex self-start items-center justify-center gap-2 rounded-xl border border-blush-100 bg-white px-3 py-2 text-sm font-bold text-maroon-800 sm:self-auto">← Back to dashboard</button>
+      </div>
+      <p id="moneyStorageStatus" class="text-xs text-gray-500" role="status">Your finance data is saved on this device and kept separate from your grade records.</p>
+
+      <div class="rounded-2xl bg-gradient-to-br from-maroon-800 to-maroon-900 p-4 text-white shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-rose-200">Available budget</p>
+            <p id="moneyRemaining" class="mt-1 text-2xl font-extrabold tabular-nums">₱0.00</p>
+            <p id="moneyBudgetCaption" class="mt-1 text-sm text-rose-100">Set a monthly budget to get started.</p>
+          </div>
+          <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2M15 15h2"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Monthly budget used" aria-valuemin="0" aria-valuemax="100">
+          <div id="moneyBudgetBar" class="h-full rounded-full bg-gold-500 transition-all" style="width:0%"></div>
+        </div>
+        <div class="mt-2 flex justify-between text-xs text-rose-100">
+          <span id="moneySpentLabel">Spent ₱0.00 this month</span>
+          <span id="moneyBudgetLabel">Monthly budget ₱0.00</span>
+        </div>
+      </div>
+
+      <form class="rounded-2xl border border-blush-100 bg-white p-4 shadow-sm" onsubmit="saveMoneySettings(event)">
+        <div class="flex items-center justify-between gap-3">
+          <div><h3 class="font-bold text-maroon-900">Budget plan</h3><p class="mt-0.5 text-xs text-gray-500">Choose a monthly or Monday–Sunday weekly limit.</p></div>
+        </div>
+        <div class="mt-3 grid grid-cols-2 items-start gap-2 sm:grid-cols-[1fr_1.2fr_auto]">
+          <div class="block text-xs font-semibold text-gray-700">
+            <span class="block">Budget period</span>
+            <div id="moneyBudgetPeriodPicker" class="money-period-picker mt-1">
+              <button id="moneyBudgetPeriodToggle" type="button" class="money-period-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="moneyBudgetPeriodMenu" aria-label="Budget period" onclick="toggleMoneyBudgetPeriod()" onkeydown="handleMoneyBudgetPeriodKeydown(event)">
+                <span id="moneyBudgetPeriodValue">Monthly</span>
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div id="moneyBudgetPeriodMenu" class="money-period-menu" role="listbox" aria-label="Choose a budget period" hidden>
+                <button type="button" class="money-period-option" role="option" data-period="monthly" aria-selected="true" onclick="selectMoneyBudgetPeriod('monthly')" onkeydown="handleMoneyBudgetPeriodKeydown(event)">Monthly</button>
+                <button type="button" class="money-period-option" role="option" data-period="weekly" aria-selected="false" onclick="selectMoneyBudgetPeriod('weekly')" onkeydown="handleMoneyBudgetPeriodKeydown(event)">Weekly</button>
+              </div>
+            </div>
+            <input id="moneyBudgetPeriod" type="hidden" value="monthly">
+          </div>
+          <label class="block text-xs font-semibold text-gray-700">Budget amount (₱)
+            <input id="moneyBudgetInput" type="number" min="0" step="0.01" inputmode="decimal" class="mt-1 w-full border bg-white px-3 py-2 text-sm" placeholder="e.g. 8000" required>
+          </label>
+          <button type="submit" class="col-span-2 rounded-xl bg-maroon-800 px-4 py-2 text-sm font-bold text-white sm:col-span-1">Save plan</button>
+        </div>
+        <div class="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 border-t border-blush-100 pt-3">
+          <label class="block text-xs font-semibold text-gray-700">Add money to current budget (₱)
+            <input id="moneyBudgetTopUp" type="number" min="0.01" step="0.01" inputmode="decimal" class="mt-1 w-full border bg-white px-3 py-2 text-sm" placeholder="e.g. 500">
+            <span class="mt-1 block text-[11px] font-normal text-gray-500">Adds to your saved budget without changing its period.</span>
+          </label>
+          <button type="button" class="rounded-xl bg-maroon-800 px-3 py-2 text-sm font-bold text-white" onclick="addToCurrentBudget()">Add money</button>
+        </div>
+      </form>
+
+      <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <form class="rounded-2xl border border-blush-100 bg-white p-4 shadow-sm" onsubmit="addMoneyExpense(event)">
+          <h3 class="font-bold text-maroon-900">Add an expense</h3>
+          <p class="mt-0.5 text-xs text-gray-500">Description is optional.</p>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <label class="block text-xs font-semibold text-gray-700">Description (optional)
+              <input id="moneyExpenseDescription" type="text" maxlength="80" class="mt-1 w-full border bg-white px-3 py-2 text-sm" placeholder="e.g. Transportation">
+            </label>
+            <label class="block text-xs font-semibold text-gray-700">Amount (₱)
+              <input id="moneyExpenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" class="mt-1 w-full border bg-white px-3 py-2 text-sm" placeholder="e.g. 150" required>
+            </label>
+          </div>
+          <p id="moneyExpenseLimit" class="mt-2 text-[11px] text-gray-500" aria-live="polite"></p>
+          <button type="submit" class="mt-3 rounded-xl bg-maroon-800 px-4 py-2 text-sm font-bold text-white">Add expense</button>
+        </form>
+
+        <div class="rounded-2xl border border-blush-100 bg-white p-4 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span id="moneyPiggyArt" class="money-piggy-art flex h-14 w-14 shrink-0 items-center justify-center" aria-hidden="true">
+              <svg class="h-14 w-14" viewBox="0 0 64 64" role="img" aria-label="Pink piggy bank with a falling gold coin">
+                <defs><clipPath id="piggySlot"><path d="M0-10H64V30.500H52Q46.500 25.500 39 25H0Z"/></clipPath></defs>
+                <ellipse cx="33" cy="60" rx="20" ry="2.2" fill="#c96f88" opacity=".18"/>
+                <path class="pg-tail" d="M54 38q7 1 6-4-1-3-3.500-1.500t.500 2.500" fill="none" stroke="#ee8fa6" stroke-width="2.6" stroke-linecap="round"/>
+                <g fill="#e9809a"><rect x="18" y="49" width="9" height="11" rx="3.500"/><rect x="41" y="49" width="9" height="11" rx="3.500"/></g>
+                <ellipse cx="34" cy="40" rx="23" ry="18" fill="#f7a5b6"/>
+                <path d="M12 45c10 11 34 11 44 0-4 8-12 13-22 13s-18-5-22-13Z" fill="#ee8fa6"/>
+                <path d="M15 31Q12 19 16 17q8 0 12 8-6 2-13 6Z" fill="#f7a5b6"/>
+                <path d="M17 27q-2-7 0-7 4 1 6 4-3 1-6 3Z" fill="#e9809a"/>
+                <rect x="4" y="35" width="13" height="13" rx="5.500" fill="#fbc0cc"/>
+                <g fill="#c65b77"><ellipse cx="8" cy="41.500" rx="1.200" ry="2"/><ellipse cx="12.500" cy="41.500" rx="1.200" ry="2"/></g>
+                <path d="M26.500 32Q26 23 34 19.500q4 7 0 13.500-3-3-7.500-1Z" fill="#e9809a"/>
+                <path d="M29 28.500q0-4 3.500-6 1.500 3.500 0 7-1.500-1.500-3.500-1Z" fill="#d96785"/>
+                <g class="pg-eye"><circle cx="22" cy="34" r="2.300" fill="#3f2a33"/><circle cx="21.300" cy="33.200" r=".8" fill="#fff"/></g>
+                <ellipse cx="24" cy="42" rx="3.200" ry="2" fill="#ee7894" opacity=".65"/>
+                <path d="M52 36q2 3 2 6" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".55"/>
+                <path d="M39 25Q46.500 25.500 52 30.500" fill="none" stroke="#5b4450" stroke-width="3.800" stroke-linecap="round"/>
+                <g clip-path="url(#piggySlot)"><g class="pg-coin"><circle cx="45" cy="11" r="8" fill="#ffd93d"/><circle cx="45" cy="11" r="5.700" fill="#fbbf14"/><text x="45" y="14.600" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#8a5a0a">₱</text></g></g>
+              </svg>
+            </span>
+            <div><h3 class="font-bold text-maroon-900">Piggy bank</h3><p class="mt-0.5 text-xs text-gray-500">Add money or take some out</p></div>
+          </div>
+          <div class="mt-3 flex items-baseline justify-between gap-2">
+            <p class="text-xs text-gray-500">Piggy bank balance</p>
+            <p id="moneySavingsBalance" class="text-xl font-extrabold tabular-nums text-maroon-900">₱0.00</p>
+          </div>
+          <form class="mt-3" onsubmit="addSavingsContribution(event)">
+            <label class="block text-xs font-semibold text-gray-700">Amount (₱)
+              <input id="moneySavingsContribution" type="number" min="0.01" step="0.01" inputmode="decimal" class="mt-1 w-full border bg-white px-3 py-2 text-sm" placeholder="e.g. 500" required>
+            </label>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <button type="submit" class="rounded-xl bg-maroon-800 px-3 py-2 text-sm font-bold text-white">Add to piggy bank</button>
+              <button type="button" class="rounded-xl border border-blush-100 bg-white px-3 py-2 text-sm font-bold text-maroon-800" onclick="withdrawSavings()" aria-label="Withdraw money from piggy bank">Withdraw</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <section class="overflow-hidden rounded-2xl border border-blush-100 bg-white shadow-sm" aria-labelledby="moneyExpenseListTitle">
+        <div class="border-b border-blush-100 bg-maroon-50 px-4 py-3">
+          <h3 id="moneyExpenseListTitle" class="text-sm font-bold text-maroon-900">Expenses this month</h3>
+        </div>
+        <div id="moneyExpenseList" class="divide-y divide-blush-100 px-4"></div>
+      </section>
     </section>
 
     <!-- TAB 2: ALL SEMESTERS INPUT -->
@@ -2023,7 +2183,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       <button type="button" data-go="leaderboard">Leaderboard</button>
       <button type="button" data-go="notif">Notifications</button>
       <button type="button" id="sbHelp" onclick="document.getElementById('howTo').showModal()">How to use</button>
-      <button type="button" id="sbTheme">Dark theme</button>
+      
       <button type="button" id="sbInstall" hidden>Install app</button>
             <button type="button" data-go="announce" id="sbAnn" hidden>Manage Announcements</button>
     </dialog>
@@ -2375,6 +2535,346 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
     }
     window.showMyGWAToast = showToast;
 
+    const MONEY_STORAGE_KEY = 'mygwa_money_budget_v1';
+    const MONEY_PRIVACY_NOTICE = 'Your finance data is saved on this device and kept separate from your grade records.';
+    let moneyStorageNotice = '';
+
+    function emptyMoneyData() {
+      return { budgetPeriod: 'monthly', budgetAmount: 0, savingsBalance: 0, expenses: [] };
+    }
+
+    function loadMoneyData() {
+      try {
+        const raw = localStorage.getItem(MONEY_STORAGE_KEY);
+        if (!raw) return emptyMoneyData();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid saved finance data.');
+        const amountOrZero = (value) => Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
+        const expenses = Array.isArray(parsed.expenses) ? parsed.expenses
+          .filter((item) => item && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || '')))
+          .slice(-100)
+          .map((item) => ({
+            id: String(item.id || ''),
+            description: String(item.description || '').slice(0, 80),
+            amount: Number(item.amount),
+            date: String(item.date),
+            createdAt: typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)) ? item.createdAt : ''
+          })) : [];
+        return {
+          budgetPeriod: parsed.budgetPeriod === 'weekly' ? 'weekly' : 'monthly',
+          budgetAmount: amountOrZero(parsed.budgetAmount == null ? parsed.monthlyBudget : parsed.budgetAmount),
+          savingsBalance: amountOrZero(parsed.savingsBalance),
+          expenses
+        };
+      } catch (error) {
+        console.warn('Could not load saved budget data:', error);
+        moneyStorageNotice = 'Saved finance data could not be loaded. A new local budget is ready; check this device’s browser storage if you expected older data.';
+        return emptyMoneyData();
+      }
+    }
+
+    let moneyData = loadMoneyData();
+
+    function moneyCurrency(amount) {
+      return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
+    }
+
+    function localMoneyDate(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function moneyExpenseDateTime(item) {
+      const date = item.createdAt ? new Date(item.createdAt) : new Date(`${item.date}T12:00:00`);
+      const dateLabel = Number.isFinite(date.getTime())
+        ? date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+        : item.date;
+      const timeLabel = item.createdAt && Number.isFinite(date.getTime())
+        ? date.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true })
+        : 'Time not recorded';
+      return `${dateLabel} · ${timeLabel}`;
+    }
+
+    function moneyPeriodDetails() {
+      const today = new Date();
+      if (moneyData.budgetPeriod === 'weekly') {
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        const dateOptions = { month: 'short', day: 'numeric' };
+        return {
+          key: `week:${localMoneyDate(start)}`,
+          label: `Week of ${start.toLocaleDateString('en-PH', dateOptions)}–${end.toLocaleDateString('en-PH', { ...dateOptions, year: 'numeric' })}`,
+          unit: 'week'
+        };
+      }
+      return {
+        key: `month:${localMoneyDate(today).slice(0, 7)}`,
+        label: today.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }),
+        unit: 'month'
+      };
+    }
+
+    function moneyExpensePeriodKey(date, period = moneyData.budgetPeriod) {
+      if (period !== 'weekly') return `month:${date.slice(0, 7)}`;
+      const day = new Date(`${date}T00:00:00`);
+      day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+      return `week:${localMoneyDate(day)}`;
+    }
+
+    function currentMoneyPeriodExpenses() {
+      const key = moneyPeriodDetails().key;
+      return moneyData.expenses.filter((item) => moneyExpensePeriodKey(item.date) === key);
+    }
+
+    function currentMoneyAvailableCents() {
+      const budgetCents = Math.round(moneyData.budgetAmount * 100);
+      const spentCents = currentMoneyPeriodExpenses().reduce((sum, item) => sum + Math.round(item.amount * 100), 0);
+      return Math.max(0, budgetCents - spentCents);
+    }
+
+    function renderMoneySummary() {
+      const periodSpent = currentMoneyPeriodExpenses().reduce((sum, item) => sum + item.amount, 0);
+      const remaining = Math.max(0, moneyData.budgetAmount - periodSpent);
+      const remainingEl = document.getElementById('dashMoneyRemaining');
+      const savedEl = document.getElementById('dashMoneySaved');
+      const periodLabel = document.getElementById('dashMoneyPeriodLabel');
+      if (!remainingEl || !savedEl) return;
+      remainingEl.textContent = moneyCurrency(remaining);
+      savedEl.textContent = moneyCurrency(moneyData.savingsBalance);
+      if (periodLabel) periodLabel.textContent = `Budget left this ${moneyData.budgetPeriod === 'weekly' ? 'week' : 'month'}`;
+    }
+
+    function renderMoneyDetails() {
+      const period = moneyPeriodDetails();
+      const expenses = currentMoneyPeriodExpenses();
+      const spent = expenses.reduce((sum, item) => sum + item.amount, 0);
+      const balance = moneyData.budgetAmount - spent;
+      const availableCents = currentMoneyAvailableCents();
+      const budgetUsed = moneyData.budgetAmount > 0 ? Math.min(100, (spent / moneyData.budgetAmount) * 100) : 0;
+      const periodLabel = document.getElementById('moneyPeriodLabel');
+      if (!periodLabel) return;
+      periodLabel.textContent = period.label;
+      document.getElementById('moneyBudgetInput').value = moneyData.budgetAmount || '';
+      document.getElementById('moneyBudgetPeriod').value = moneyData.budgetPeriod;
+      setMoneyBudgetPeriodSelection(moneyData.budgetPeriod);
+      document.getElementById('moneyRemaining').textContent = moneyCurrency(Math.max(0, balance));
+      document.getElementById('moneyBudgetCaption').textContent = moneyData.budgetAmount > 0
+        ? balance < 0 ? `Over budget by ${moneyCurrency(Math.abs(balance))} this ${period.unit}.` : `${moneyCurrency(spent)} spent of ${moneyCurrency(moneyData.budgetAmount)} this ${period.unit}.`
+        : `Set a ${period.unit} budget to get started.`;
+      document.getElementById('moneyBudgetBar').style.width = `${budgetUsed}%`;
+      document.getElementById('moneyBudgetBar').parentElement.setAttribute('aria-valuenow', String(Math.round(budgetUsed)));
+      document.getElementById('moneyBudgetBar').parentElement.setAttribute('aria-label', `${period.unit === 'week' ? 'Weekly' : 'Monthly'} budget used`);
+      document.getElementById('moneySpentLabel').textContent = `Spent ${moneyCurrency(spent)} this ${period.unit}`;
+      document.getElementById('moneyBudgetLabel').textContent = `${period.unit === 'week' ? 'Weekly' : 'Monthly'} budget ${moneyCurrency(moneyData.budgetAmount)}`;
+      document.getElementById('moneyExpenseLimit').textContent = `Available for expenses this ${period.unit}: ${moneyCurrency(availableCents / 100)}.`;
+      document.getElementById('moneySavingsBalance').textContent = moneyCurrency(moneyData.savingsBalance);
+      document.getElementById('moneyStorageStatus').textContent = moneyStorageNotice || MONEY_PRIVACY_NOTICE;
+      document.getElementById('moneyExpenseList').innerHTML = expenses.length
+        ? expenses.slice().reverse().map((item) => `<div class="flex items-center justify-between gap-3 py-3">
+            <div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-800">${escapeHtml(item.description || 'Expense')}</p><p class="mt-0.5 text-xs text-gray-500">${escapeHtml(moneyExpenseDateTime(item))}</p></div>
+            <div class="flex shrink-0 items-center gap-3"><span class="text-sm font-bold tabular-nums text-maroon-900">${moneyCurrency(item.amount)}</span><button type="button" class="rounded-lg border border-blush-100 px-2 py-1 text-xs font-semibold text-gray-500" data-expense-id="${escapeHtml(item.id)}" onclick="deleteMoneyExpense(this.dataset.expenseId)" aria-label="Delete ${escapeHtml(item.description || 'expense')}">Delete</button></div>
+          </div>`).join('')
+        : `<p class="py-4 text-sm text-gray-500">No expenses recorded this ${period.unit}.</p>`;
+      document.getElementById('moneyExpenseListTitle').textContent = `Expenses this ${period.unit}`;
+      renderMoneySummary();
+    }
+
+    function saveMoneyData(next) {
+      try {
+        localStorage.setItem(MONEY_STORAGE_KEY, JSON.stringify(next));
+        moneyData = next;
+        moneyStorageNotice = '';
+        renderMoneyDetails();
+        return true;
+      } catch (error) {
+        console.warn('Could not save budget data:', error);
+        moneyStorageNotice = 'Your changes could not be saved to this device. Check available browser storage and try again.';
+        document.getElementById('moneyStorageStatus').textContent = moneyStorageNotice;
+        showToast('Budget changes could not be saved.', { variant: 'error' });
+        return false;
+      }
+    }
+
+    function moneyInputAmount(id, allowZero) {
+      const raw = document.getElementById(id).value.trim();
+      const amount = Number(raw);
+      return raw && Number.isFinite(amount) && (allowZero ? amount >= 0 : amount > 0) ? amount : null;
+    }
+
+    function setMoneyBudgetPeriodSelection(period) {
+      if (!['monthly', 'weekly'].includes(period)) return;
+      document.getElementById('moneyBudgetPeriod').value = period;
+      document.getElementById('moneyBudgetPeriodValue').textContent = period === 'weekly' ? 'Weekly' : 'Monthly';
+      document.querySelectorAll('#moneyBudgetPeriodMenu [data-period]').forEach((option) => {
+        option.setAttribute('aria-selected', String(option.dataset.period === period));
+      });
+    }
+
+    function toggleMoneyBudgetPeriod(forceOpen) {
+      const menu = document.getElementById('moneyBudgetPeriodMenu');
+      const toggle = document.getElementById('moneyBudgetPeriodToggle');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        requestAnimationFrame(() => {
+          const selected = menu.querySelector('[aria-selected="true"]');
+          if (selected) selected.focus();
+        });
+      }
+    }
+
+    function selectMoneyBudgetPeriod(period) {
+      if (!['monthly', 'weekly'].includes(period)) return;
+      setMoneyBudgetPeriodSelection(period);
+      toggleMoneyBudgetPeriod(false);
+      document.getElementById('moneyBudgetPeriodToggle').focus();
+    }
+
+    function handleMoneyBudgetPeriodKeydown(event) {
+      const menu = document.getElementById('moneyBudgetPeriodMenu');
+      const toggle = document.getElementById('moneyBudgetPeriodToggle');
+      const options = [...menu.querySelectorAll('[role="option"]')];
+      if (event.key === 'Escape') {
+        toggleMoneyBudgetPeriod(false);
+        toggle.focus();
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (menu.hidden) {
+          toggleMoneyBudgetPeriod(true);
+          return;
+        }
+        const activeIndex = options.indexOf(document.activeElement);
+        const index = activeIndex < 0 ? options.findIndex((option) => option.getAttribute('aria-selected') === 'true') : activeIndex;
+        const offset = event.key === 'ArrowDown' ? 1 : -1;
+        options[(index + offset + options.length) % options.length].focus();
+      } else if (!menu.hidden && (event.key === 'Home' || event.key === 'End')) {
+        event.preventDefault();
+        options[event.key === 'Home' ? 0 : options.length - 1].focus();
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const picker = document.getElementById('moneyBudgetPeriodPicker');
+      if (picker && !picker.contains(event.target)) toggleMoneyBudgetPeriod(false);
+    });
+
+    function saveMoneySettings(event) {
+      event.preventDefault();
+      const budgetAmount = moneyInputAmount('moneyBudgetInput', true);
+      const budgetPeriod = document.getElementById('moneyBudgetPeriod').value;
+      if (budgetAmount === null || !['monthly', 'weekly'].includes(budgetPeriod)) {
+        showToast('Enter a valid budget amount and choose monthly or weekly.', { variant: 'error' });
+        return;
+      }
+      if (saveMoneyData({ ...moneyData, budgetAmount, budgetPeriod })) showToast('Budget plan saved on this device.');
+    }
+
+    function addToCurrentBudget() {
+      const amount = moneyInputAmount('moneyBudgetTopUp', false);
+      if (amount === null) {
+        showToast('Enter a valid amount to add to your budget.', { variant: 'error' });
+        return;
+      }
+      const amountCents = Math.round(amount * 100);
+      const currentBudgetCents = Math.round(moneyData.budgetAmount * 100);
+      const newBudgetCents = currentBudgetCents + amountCents;
+      if (!Number.isSafeInteger(amountCents) || amountCents < 1 || !Number.isSafeInteger(newBudgetCents)) {
+        showToast('Enter an amount that can be added safely to your budget.', { variant: 'error' });
+        return;
+      }
+      if (saveMoneyData({ ...moneyData, budgetAmount: newBudgetCents / 100 })) {
+        document.getElementById('moneyBudgetTopUp').value = '';
+        showToast(`${moneyCurrency(amountCents / 100)} added to your current budget.`);
+      }
+    }
+
+    function addMoneyExpense(event) {
+      event.preventDefault();
+      const description = document.getElementById('moneyExpenseDescription').value.trim();
+      const amount = moneyInputAmount('moneyExpenseAmount', false);
+      if (amount === null) {
+        showToast('Enter a valid expense amount.', { variant: 'error' });
+        return;
+      }
+      const amountCents = Math.round(amount * 100);
+      if (!Number.isSafeInteger(amountCents) || amountCents < 1) {
+        showToast('Enter an expense of at least ₱0.01.', { variant: 'error' });
+        return;
+      }
+      const availableCents = currentMoneyAvailableCents();
+      if (amountCents > availableCents) {
+        showToast(availableCents
+          ? `This expense exceeds your remaining budget of ${moneyCurrency(availableCents / 100)} this ${moneyPeriodDetails().unit}.`
+          : `No money is left in your ${moneyPeriodDetails().unit} budget. Add money to your current budget first.`, { variant: 'error' });
+        return;
+      }
+      const expense = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        description: description.slice(0, 80),
+        amount: amountCents / 100,
+        date: localMoneyDate(),
+        createdAt: new Date().toISOString()
+      };
+      if (saveMoneyData({ ...moneyData, expenses: [...moneyData.expenses, expense].slice(-100) })) {
+        event.target.reset();
+        showToast('Expense added.');
+      }
+    }
+
+    function addSavingsContribution(event) {
+      event.preventDefault();
+      const amount = moneyInputAmount('moneySavingsContribution', false);
+      if (amount === null) {
+        showToast('Enter a valid savings amount.', { variant: 'error' });
+        return;
+      }
+      const amountCents = Math.round(amount * 100);
+      if (amountCents < 1) {
+        showToast('Enter an amount of at least ₱0.01.', { variant: 'error' });
+        return;
+      }
+      const balanceCents = Math.round(moneyData.savingsBalance * 100);
+      if (saveMoneyData({ ...moneyData, savingsBalance: (balanceCents + amountCents) / 100 })) {
+        event.target.reset();
+        showToast('Savings contribution added.');
+      }
+    }
+
+    function withdrawSavings() {
+      const amount = moneyInputAmount('moneySavingsContribution', false);
+      if (amount === null) {
+        showToast('Enter a valid withdrawal amount.', { variant: 'error' });
+        return;
+      }
+      const balanceCents = Math.round(moneyData.savingsBalance * 100);
+      const amountCents = Math.round(amount * 100);
+      if (amountCents < 1) {
+        showToast('Enter an amount of at least ₱0.01.', { variant: 'error' });
+        return;
+      }
+      if (amountCents > balanceCents) {
+        showToast('There is not enough money in your piggy bank.', { variant: 'error' });
+        return;
+      }
+      if (saveMoneyData({ ...moneyData, savingsBalance: (balanceCents - amountCents) / 100 })) {
+        document.getElementById('moneySavingsContribution').form.reset();
+        const piggy = document.getElementById('moneyPiggyArt');
+        piggy.classList.remove('dispensing');
+        void piggy.offsetWidth;
+        piggy.classList.add('dispensing');
+        window.setTimeout(() => piggy.classList.remove('dispensing'), 850);
+        showToast(`${moneyCurrency(amount)} dispensed from your piggy bank.`);
+      }
+    }
+
+    function deleteMoneyExpense(id) {
+      const expenses = moneyData.expenses.filter((item) => item.id !== String(id));
+      if (expenses.length === moneyData.expenses.length) return;
+      if (saveMoneyData({ ...moneyData, expenses })) showToast('Expense removed.');
+    }
+
     function loadScriptOnce(src, test) {
       if (test()) return Promise.resolve();
       if (window._mygwaScriptLoads && window._mygwaScriptLoads[src]) return window._mygwaScriptLoads[src];
@@ -2578,6 +3078,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       const wasHidden = document.getElementById('tabDashboard').classList.contains('hidden');
       const tabs = {
         dashboard: ['tabDashboard', 'tabBtnDashboard'],
+        money: ['tabMoney', null],
         input: ['tabInput', 'tabBtnInput'],
         summary: ['tabSummary', 'tabBtnSummary'],
         leaderboard: ['tabLeaderboard', 'tabBtnLeaderboard'],
@@ -2589,12 +3090,14 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       Object.entries(tabs).forEach(([key, ids]) => {
         const panel = document.getElementById(ids[0]);
         const button = document.getElementById(ids[1]);
-        const active = key === tab;
-        panel.classList.toggle('hidden', !active);
-        button?.classList.toggle('active', active);
+        const panelActive = key === tab;
+        const buttonActive = panelActive || (key === 'dashboard' && tab === 'money');
+        panel.classList.toggle('hidden', !panelActive);
+        button?.classList.toggle('active', buttonActive);
       });
       if (tab === 'dashboard') { renderDashboard(); if (wasHidden && window.homeEnter) window.homeEnter(); }
       else if (window.homeLeave) window.homeLeave();
+      if (tab === 'money') renderMoneyDetails();
       if (tab === 'summary') renderSummary();
       if (tab === 'wall') window.mygwaWallOpen?.();
       if (tab === 'leaderboard') window.mygwaLeaderboardOpen?.();
@@ -3064,6 +3567,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
           <span class="block text-[11px] ${stats.included ? 'text-emerald-700' : 'text-gray-400'} mt-0.5">${stats.included ? `${stats.totalUnits.toFixed(1)} graded units` : 'No grades yet'}</span>
         </button>`;
       }).join('');
+      renderMoneySummary();
     }
 
     function openSemesterFromDashboard(semId) {
@@ -4327,6 +4831,31 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
           <button class="chip" onclick="manualSave()">Save</button>
           <button class="chip" onclick="openResetModal()">Reset</button>
           <input id="prospectusInput" type="file" accept=".pdf,.csv,.xlsx,.xls,.txt,.json,.jpg,.jpeg,.png,.webp,.bmp" class="hidden" onchange="handleProspectusUpload(event)"></div>
+        <section class="rounded-2xl border border-blush-100 bg-white p-3 shadow-sm sm:p-4" aria-labelledby="dashMoneyTitle">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+              <span class="money-3d-art flex h-14 w-14 shrink-0 items-center justify-center" aria-hidden="true">
+                <svg class="h-10 w-10" viewBox="0 0 48 48" role="img" aria-label="Simple green peso banknote">
+                  <rect x="5" y="11" width="38" height="26" rx="4" fill="#eaf7ed" stroke="#16834a" stroke-width="2.4"/>
+                  <path d="M11 17c2 0 3-1 3-3m20 0c0 2 1 3 3 3m0 14c-2 0-3 1-3 3m-20 0c0-2-1-3-3-3" fill="none" stroke="#16834a" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="24" cy="24" r="7" fill="#fff" stroke="#16834a" stroke-width="1.8"/>
+                  <text x="24" y="27.5" text-anchor="middle" fill="#16834a" font-size="9" font-weight="800">₱</text>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <h3 id="dashMoneyTitle" class="font-bold text-maroon-900">Money budget</h3>
+                <p class="mt-0.5 text-xs text-gray-500">Spending &amp; savings</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-1 sm:justify-center sm:gap-5">
+              <div><p id="dashMoneyPeriodLabel" class="text-[11px] font-semibold text-gray-500">Budget left this month</p><p id="dashMoneyRemaining" class="mt-0.5 text-base font-extrabold tabular-nums text-maroon-900">₱0.00</p></div>
+              <div><p class="text-[11px] font-semibold text-gray-500">Piggy bank</p><p id="dashMoneySaved" class="mt-0.5 text-base font-extrabold tabular-nums text-maroon-900">₱0.00</p></div>
+            </div>
+            <button type="button" onclick="switchTab('money')" class="shrink-0 self-start rounded-xl bg-maroon-800 px-3.5 py-2 text-sm font-bold text-white transition hover:bg-maroon-900 sm:self-auto">
+              View budget
+            </button>
+          </div>
+        </section>
         <div class="flex items-center justify-between"><h3 class="${h3}">Academic overview</h3><span class="text-xs text-gray-500">${s0}–${s0 + 1}</span></div>
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-2xl p-4"><svg class="w-4 h-4 text-maroon-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 6v13M12 6C10 4.5 7 4 4 4v13c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2z"/></svg><p id="ovSems" class="text-2xl font-extrabold text-maroon-900 mt-2">0</p><p class="text-[11px] text-gray-500">Semesters completed</p></div>
@@ -4887,7 +5416,11 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       switchTab = function (t) {
         _switchTab(t);
         movePill();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (t === 'money') {
+          document.getElementById('tabMoney')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
       };
       window.addEventListener('resize', movePill);
       window.addEventListener('load', movePill);
@@ -4916,6 +5449,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
         const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = t; label();
         try { localStorage.setItem('mygwa_theme', t); } catch (e) {}
+        dispatchEvent(new CustomEvent('mygwa-theme-picked'));
       };
       label();
       bar.appendChild(btn);
@@ -7180,11 +7714,11 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
   window.mygwaRefreshModerator = () => { if (access) startDashboard(); };
   window.addEventListener("mygwa-auth-state", event => handleAuth(event.detail?.user || null));
   if (window.mygwaFirebaseUser !== undefined) handleAuth(window.mygwaFirebaseUser);
-</script>
+</sfcript>
 
 <script>
 (() => {
-  const CURRENT_BUILD_VERSION = "2.0";
+  const CURRENT_BUILD_VERSION = "2.1";
   const VERSION_FILE = "./version.json";
   const POLL_INTERVAL_MS = 120000;
   let updateAvailable = false;
@@ -7733,7 +8267,7 @@ onAuth(window.mygwaFirebaseUser || null);
   brand.prepend(open);
   sb.onclick = e => {
     const go = e.target.dataset.go;
-    if (e.target.id === 'sbTheme') document.querySelector('.theme-tog')?.click();
+    
     if (go) { window.switchTab(go); if (go === 'notif') window.mygwaFeed?.(); }
     sb.close();
   };
@@ -8082,12 +8616,95 @@ html body #themeOverlay #themeSheet .g button{background:var(--soft)!important}
 html body #themeOverlay #themeSheet .g button[aria-pressed=true]{background:var(--bg)!important;border:2px solid var(--theme-main,#6b1d2b)!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
 html[data-theme="dark"] body #themeOverlay #themeSheet .g button[aria-pressed=true]{border-color:#fff!important}
 </style>
+<style id="retroCss">
+:root{--r-ink:#3b1018;--r-paper:#fff8e3}
+html[data-retro][data-theme="dark"]{--r-ink:#f7d774;--r-paper:#2a1a16}
+html[data-retro] *:not(svg,svg *){font-family:ui-monospace,"Courier New",monospace!important;letter-spacing:0!important}
+html[data-retro] body:not(#_):not(#_):not(#_):not(#_){background:repeating-linear-gradient(0deg,#f2e3bf 0 3px,#ecdab0 3px 4px)!important;color:#3b1018!important}
+html[data-retro][data-theme="dark"] body:not(#_):not(#_):not(#_):not(#_){background:repeating-linear-gradient(0deg,#1c1210 0 3px,#241714 3px 4px)!important;color:#f8ead0!important}
+html[data-retro] header.app-top:not(#_):not(#_):not(#_):not(#_){background:var(--theme-main,#6b1d2b)!important;border-radius:0!important;border-bottom:6px solid #e0782f!important;box-shadow:0 7px 0 #e3a82a!important}
+html[data-retro] header.app-top h1:not(#_):not(#_):not(#_):not(#_){color:#f7d774!important;text-shadow:3px 3px 0 #000!important}
+html[data-retro] main .rounded-2xl:not(#_):not(#_):not(#_):not(#_),html[data-retro] main .rounded-3xl:not(#_):not(#_):not(#_):not(#_),html[data-retro] main .rounded-xl:not(#_):not(#_):not(#_):not(#_),html[data-retro] #heroCard:not(#_):not(#_):not(#_):not(#_),html[data-retro] #semestersContainer>div:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-shell:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-sheet:not(#_):not(#_):not(#_):not(#_),html[data-retro] .qa-sheet:not(#_):not(#_):not(#_):not(#_),html[data-retro] .fw-dlg:not(#_):not(#_):not(#_):not(#_),html[data-retro] #resetModal>div:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeSheet:not(#_):not(#_):not(#_):not(#_),html[data-retro] .lb-board:not(#_):not(#_):not(#_):not(#_),html[data-retro] .lb-home:not(#_):not(#_):not(#_):not(#_),html[data-retro] .lb-join:not(#_):not(#_):not(#_):not(#_),html[data-retro] .ih-tier:not(#_):not(#_):not(#_):not(#_),html[data-retro] .home-latin-honor:not(#_):not(#_):not(#_):not(#_),html[data-retro] .fb-inbox:not(#_):not(#_):not(#_):not(#_){border-radius:0!important;border:3px solid var(--r-ink)!important;box-shadow:5px 5px 0 var(--r-ink)!important;background:var(--r-paper)!important;backdrop-filter:none!important}
+html[data-retro] #heroCard *:not(.stand-badge):not(#_):not(#_):not(#_):not(#_),html[data-retro] #heroWrap.dl-on #heroCard *:not(.stand-badge):not(#_):not(#_):not(#_):not(#_){color:#3b1018!important;text-shadow:none!important}
+html[data-retro][data-theme="dark"] #heroCard *:not(.stand-badge):not(#_):not(#_):not(#_):not(#_),html[data-retro][data-theme="dark"] #heroWrap.dl-on #heroCard *:not(.stand-badge):not(#_):not(#_):not(#_):not(#_){color:#f8ead0!important}
+html[data-retro] #dashGwa:not(#_):not(#_):not(#_):not(#_){text-shadow:4px 4px 0 #e3a82a!important}
+html[data-retro] main h3:not(#_):not(#_):not(#_):not(#_){text-transform:uppercase!important;border-bottom:3px double var(--r-ink)!important;padding-bottom:4px!important}
+html[data-retro] button:not(.theme-choice):not(#_):not(#_):not(#_):not(#_),html[data-retro] input:not(#_):not(#_):not(#_):not(#_),html[data-retro] select:not(#_):not(#_):not(#_):not(#_),html[data-retro] textarea:not(#_):not(#_):not(#_):not(#_),html[data-retro] .chip:not(#_):not(#_):not(#_):not(#_),html[data-retro] .stand-badge:not(#_):not(#_):not(#_):not(#_),html[data-retro] .seg-ctl:not(#_):not(#_):not(#_):not(#_),html[data-retro] .seg:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeSheet .s:not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
+html[data-retro] main button:not(#_):not(#_):not(#_):not(#_),html[data-retro] .qa-sheet button:not(#_):not(#_):not(#_):not(#_),html[data-retro] #resetModal button:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-send:not(#_):not(#_):not(#_):not(#_),html[data-retro] .fw-btn:not(#_):not(#_):not(#_):not(#_),html[data-retro] .lb-btn:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeBtn:not(#_):not(#_):not(#_):not(#_){border:2px solid var(--r-ink)!important;box-shadow:3px 3px 0 var(--r-ink)!important}
+html[data-retro] main button:active:not(#_):not(#_):not(#_):not(#_),html[data-retro] .qa-sheet button:active:not(#_):not(#_):not(#_):not(#_),html[data-retro] #resetModal button:active:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-send:active:not(#_):not(#_):not(#_):not(#_),html[data-retro] .bottom-nav button:active:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeBtn:active:not(#_):not(#_):not(#_):not(#_){transform:translate(3px,3px)!important;box-shadow:none!important}
+html[data-retro] input:not(#_):not(#_):not(#_):not(#_),html[data-retro] select:not(#_):not(#_):not(#_):not(#_),html[data-retro] textarea:not(#_):not(#_):not(#_):not(#_){border:2px solid var(--r-ink)!important;box-shadow:inset 3px 3px 0 rgba(0,0,0,.15)!important}
+html[data-retro] #tabInput.locked input:not(#_):not(#_):not(#_):not(#_){border-color:transparent!important;box-shadow:none!important}
+html[data-retro] .rounded-full:not(#_):not(#_):not(#_):not(#_),html[data-retro] .h-2\.5:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-avatar:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-online:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeSheet i:not(#_):not(#_):not(#_):not(#_){border-radius:0!important}
+html[data-retro] #dashDlBar:not(#_):not(#_):not(#_):not(#_){background:repeating-linear-gradient(90deg,#e0782f 0 12px,transparent 12px 15px)!important}
+html[data-retro] #semestersContainer>div>div:first-child:not(#_):not(#_):not(#_):not(#_),html[data-retro] #semestersContainer tfoot tr:not(#_):not(#_):not(#_):not(#_){background:#e3a82a!important;color:#3b1018!important}
+html[data-retro] #semestersContainer>div>div:first-child *:not(#_):not(#_):not(#_):not(#_),html[data-retro] #semestersContainer tfoot td:not(#_):not(#_):not(#_):not(#_),html[data-retro] #semestersContainer tfoot td::before:not(#_):not(#_):not(#_):not(#_){color:#3b1018!important}
+html[data-retro] #semestersContainer tbody tr:not(#_):not(#_):not(#_):not(#_){border-radius:0!important;border:2px solid var(--r-ink)!important;background:var(--r-paper)!important}
+html[data-retro] .bottom-nav:not(#_):not(#_):not(#_):not(#_){border-radius:0!important;border:3px solid var(--r-ink)!important;box-shadow:5px 5px 0 var(--r-ink)!important;background:var(--r-paper)!important;backdrop-filter:none!important}
+html[data-retro] .bottom-nav button:not(#_):not(#_):not(#_):not(#_){border-radius:0!important;text-transform:uppercase!important}
+html[data-retro] .gc-head:not(#_):not(#_):not(#_):not(#_),html[data-retro] #themeSheet header:not(#_):not(#_):not(#_):not(#_){background:var(--theme-main,#6b1d2b)!important;border-radius:0!important;border-bottom:4px solid #e0782f!important}
+html[data-retro] .gc-body:not(#_):not(#_):not(#_):not(#_),html[data-retro] .gc-composer:not(#_):not(#_):not(#_):not(#_){background:var(--r-paper)!important;color:var(--r-ink)!important}
+
+/* readability: one text colour on one surface */
+html[data-retro]{--r-text:#3b1018}
+html[data-retro][data-theme="dark"]{--r-text:#f8ead0}
+html[data-retro] :is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav):not(#_):not(#_):not(#_):not(#_):not(#_),html[data-retro] :is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav) *:not(svg,svg *):not(#_):not(#_):not(#_):not(#_):not(#_){color:var(--r-text)!important;-webkit-text-fill-color:var(--r-text)!important;text-shadow:none!important;opacity:1}
+html[data-retro] :is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav) :is(div,span,p,li,td,th,tr,thead,tbody,tfoot,h1,h2,h3,label,small,b,strong):not(#dashDlBar,.h-2\.5,.h-px,.seg):not(#_):not(#_):not(#_):not(#_):not(#_){background:transparent!important}
+html[data-retro] :is(:is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav) button,input,select,textarea):not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-paper)!important;color:var(--r-text)!important;-webkit-text-fill-color:var(--r-text)!important}
+html[data-retro] ::placeholder{color:var(--r-text)!important;-webkit-text-fill-color:var(--r-text)!important;opacity:.7}
+html[data-retro] :is(.bottom-nav button.active,.bottom-nav button.active *,:is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav) [aria-pressed=true],:is(main .rounded-2xl,main .rounded-3xl,main .rounded-xl,#heroCard,#semestersContainer>div,.gc-shell,.gc-sheet,.qa-sheet,.fw-dlg,#resetModal>div,#themeSheet,.lb-board,.lb-home,.lb-join,.ih-tier,.home-latin-honor,.fb-inbox,.bottom-nav) [aria-pressed=true] *:not(i)):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:var(--r-ink)!important;color:var(--r-paper)!important;-webkit-text-fill-color:var(--r-paper)!important}
+html[data-retro] :is(header.app-top,#themeSheet header,.gc-head):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:color-mix(in srgb,var(--theme-main,#6b1d2b) 70%,#000)!important}
+html[data-retro] :is(header.app-top,#themeSheet header,.gc-head) :is(h1,h2,h3,p,span,small,b,div):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){color:#fff3c4!important;-webkit-text-fill-color:#fff3c4!important;background:transparent!important}
+/* Retro switch */
+html body #themeSheet #retroSwitch{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);color:var(--fg);text-align:left}
+#retroSwitch b,#retroSwitch small{display:block}#retroSwitch small{font-size:12px;opacity:.8}
+#retroSwitch em{position:relative;flex:none;width:52px;height:30px;border-radius:99px;background:#8b8f98;transition:background .2s}
+#retroSwitch em::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+#retroSwitch[aria-checked=true] em{background:#e0782f}#retroSwitch[aria-checked=true] em::after{transform:translateX(22px)}
+html[data-retro] body #themeSheet #retroSwitch em,html[data-retro] body #themeSheet #retroSwitch em::after{border-radius:0!important}
+html[data-retro] body #themeSheet #retroSwitch[aria-checked=true] em:not(#_):not(#_):not(#_):not(#_):not(#_){background:#e0782f!important}
+html[data-retro] body #themeOverlay #themeSheet .g [aria-pressed=true] i::after{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* Dark switch */
+html body #themeSheet #darkSwitch{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);color:var(--fg);text-align:left}
+#darkSwitch b,#darkSwitch small{display:block}#darkSwitch small{font-size:12px;opacity:.8}
+#darkSwitch em{position:relative;flex:none;width:52px;height:30px;border-radius:99px;background:#8b8f98;transition:background .2s}
+#darkSwitch em::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+#darkSwitch[aria-checked=true] em{background:#e0782f}#darkSwitch[aria-checked=true] em::after{transform:translateX(22px)}
+html[data-retro] body #themeSheet #darkSwitch em,html[data-retro] body #themeSheet #darkSwitch em::after{border-radius:0!important}
+html[data-retro] body #themeSheet #darkSwitch[aria-checked=true] em:not(#_):not(#_):not(#_):not(#_):not(#_){background:#e0782f!important}
+html[data-retro] body #themeOverlay #themeSheet .g [aria-pressed=true] i::after{color:#fff!important;-webkit-text-fill-color:#fff!important}
+</style>
+<style id="retroBoardFix">
+/* retro leaderboard: solid medals, ribbons and counter */
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-hero{background:var(--theme-main,#6b1d2b)!important;border:0!important;border-bottom:6px solid #e0782f!important;border-radius:0!important;box-shadow:none!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-hero::after,html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-trophy::before,html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod::before{display:none!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-hero :is(h2,div>p,#lbTotalLabel){color:#fff3c4!important;-webkit-text-fill-color:#fff3c4!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-total b{background:#f7d774!important;color:#3b1018!important;-webkit-text-fill-color:#3b1018!important;border:3px solid #3b1018!important;border-radius:0!important;box-shadow:4px 4px 0 #000!important;animation:none!important}
+
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod{--d:56px;background:var(--r-paper)!important;border:3px solid var(--r-ink)!important;border-bottom:10px solid var(--m)!important;border-radius:0!important;box-shadow:4px 4px 0 var(--r-ink)!important;animation:none!important;padding:calc(var(--d) / 2 + 32px) 8px 12px!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.p1{--d:64px}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod .lb-pos{width:var(--d)!important;height:var(--d)!important;top:calc(var(--d) / -2)!important;background:var(--m)!important;color:#2b1700!important;-webkit-text-fill-color:#2b1700!important;border:3px solid var(--r-ink)!important;border-radius:0!important;box-shadow:3px 3px 0 var(--r-ink)!important;animation:none!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod::after{top:calc(var(--d) / 2 - 3px)!important;width:28px!important;height:26px!important;background:linear-gradient(90deg,#b3243f 50%,#7d1228 50%)!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod .lb-name{margin-top:0!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod .lb-gwa{background:var(--m)!important;color:#2b1700!important;-webkit-text-fill-color:#2b1700!important;border-radius:0!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod .lb-gwa::before{color:#2b1700!important;-webkit-text-fill-color:#2b1700!important}
+
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li:not(.pod):not(.lb-empty){background:var(--r-paper)!important;border:3px solid var(--r-ink)!important;border-left:8px solid var(--t)!important;border-radius:0!important;box-shadow:4px 4px 0 var(--r-ink)!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li:not(.pod) .lb-pos{border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:none!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list :is(.lb-tag,li:not(.pod) .lb-gwa){border-radius:0!important;box-shadow:none!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list .lb-you{background:#f7d774!important;color:#3b1018!important;-webkit-text-fill-color:#3b1018!important;border-radius:0!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-body{border:0!important;border-radius:0!important}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-note{color:var(--r-ink)!important}
+@media(max-width:520px){
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.pod{--d:48px}
+html[data-retro] #tabLeaderboard:not(#_#_#_#_#_#_#_#_#_) .lb-list li.p1{--d:56px}
+}
+</style>
 <div id="themeOverlay"><div id="themeSheet" role="dialog" aria-modal="true" aria-label="Theme"><header><h2>Theme</h2><button type="button" id="themeClose" aria-label="Close">×</button></header><h3>Style</h3><div class="s"></div><h3>Color</h3><div class="g"></div></div></div>
 <script>
 (()=>{
 // name: [main hue, accent hue, saturation multiplier]
 const T={Maroon:null,Crimson:[0,40,1],Rose:[332,345,1],Blush:[345,8,.9],Plum:[300,320,.85],Lavender:[278,300,.9],Violet:[262,280,1],Indigo:[232,250,1],Midnight:[225,205,.8],Ocean:[212,195,1],Arctic:[195,215,.9],Sky:[198,210,1],Teal:[180,165,1],Mint:[160,178,.85],Emerald:[152,135,.9],Forest:[125,75,.65],Lime:[105,82,.8],Olive:[75,55,.75],Sunset:[22,42,1],Coral:[12,28,.95],Coffee:[24,32,.5],Slate:[215,215,.22],Mono:[0,0,0]};
-let p={c:'Maroon',f:false};try{p=Object.assign(p,JSON.parse(localStorage.getItem('mygwa_palette')))}catch(e){}
+let p={c:'Maroon',f:false,r:false};try{p=Object.assign(p,JSON.parse(localStorage.getItem('mygwa_palette')))}catch(e){}
 if(!(p.c in T))p.c='Maroon';
 const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));const h=M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;return[h*60,s,l]};
 const rgb=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]};
@@ -8116,9 +8733,9 @@ function flatten(v){ // replace every gradient with one solid color
     out+=v.slice(i,m.index)+`linear-gradient(${c},${c})`;i=re.lastIndex=j}
   return out+v.slice(i);
 }
-const css=v=>v.split(/(?<=\})/).map(r=>{const sel=r.split('{')[0];if(/#tabLeaderboard|mascot-av|fly-trophy|fwBoard|fwCanvas|fw-note|fwFull|ih-tier|ih-medal|ih-mark|lb-trophy|home-latin-medal|summary-honor-medal|mygwa-(brand|version|title)/.test(sel)||/\.lb-|data-tier/.test(sel))return r;r=recolor(r);return p.f?flatten(r):r}).join('');
+const css=v=>v.split(/(?<=\})/).map(r=>{const sel=r.split('{')[0];if(/#tabLeaderboard|mascot-av|fly-trophy|fwBoard|fwCanvas|fw-note|fwFull|ih-tier|ih-medal|ih-mark|lb-trophy|home-latin-medal|summary-honor-medal|mygwa-(brand|version|title)|money-(3d|piggy)-art/.test(sel)||/\.lb-|data-tier/.test(sel))return r;r=recolor(r);return p.f?flatten(r):r}).join('');
 const seen=new WeakMap();
-const ART='.lb-home,.lb-join,#fwBoard,#fwView,#tabLeaderboard,.ih-tier,.mascot-av,.fly-trophy,.ih-tier-medal,.ih-mark,.lb-trophy,.home-latin-medal,.summary-honor-medal,.mygwa-brand,.mygwa-logo,#themeOverlay';
+const ART='.lb-home,.lb-join,#fwBoard,#fwView,#tabLeaderboard,.ih-tier,.mascot-av,.fly-trophy,.ih-tier-medal,.ih-mark,.lb-trophy,.home-latin-medal,.summary-honor-medal,.mygwa-brand,.mygwa-logo,.money-3d-art,.money-piggy-art,#themeOverlay';
 function apply(el,key,get,set){
   let m=seen.get(el);if(!m)seen.set(el,m={});
   const now=get();if(now==null)return;
@@ -8185,14 +8802,21 @@ let q=0;const queue=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})};
 const sheet=document.getElementById('themeSheet'),[styles,colors]=[sheet.querySelector('.s'),sheet.querySelector('.g')];
 function choose(n){const go=()=>{set(n);dispatchEvent(new CustomEvent('mygwa-theme-picked'))};if(document.startViewTransition&&Object.keys(n).length&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(go);else go()}
 function set(n){Object.assign(p,n);try{localStorage.setItem('mygwa_palette',JSON.stringify(p))}catch(e){}
-  flat.textContent=p.f?'*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *),*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *)::before,*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *)::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}':'';paint();
+  flat.textContent=p.f?'*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *,.money-3d-art,.money-3d-art *,.money-piggy-art,.money-piggy-art *),*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *,.money-3d-art,.money-3d-art *,.money-piggy-art,.money-piggy-art *)::before,*:not(#themeOverlay,#themeOverlay *,#fwBoard,#fwBoard *,.ih-tier,.ih-tier *,#tabLeaderboard,#tabLeaderboard *,.lb-home,.lb-home *,.money-3d-art,.money-3d-art *,.money-piggy-art,.money-piggy-art *)::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}':'';paint();
+  document.documentElement.toggleAttribute('data-retro',!!p.r);
+  document.getElementById('retroSwitch')?.setAttribute('aria-checked',!!p.r);
   sheet.querySelectorAll('.g i').forEach(i=>{const n=i.parentNode.dataset.v,c=T[n]?shades(n):['#4a121c','#822536','#c08a2e'];i.style.background=p.f?c[1]:`linear-gradient(140deg,${c.join()})`});
   sheet.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String('c'in b.dataset?p.c:p.f)));run()}
-window.__mygwaResetTheme=()=>{set({c:'Maroon',f:false});try{localStorage.removeItem('mygwa_palette')}catch(e){}};
-window.__mygwaGetTheme=()=>({c:p.c,f:!!p.f});
-window.__mygwaSetTheme=t=>{if(t&&Object.prototype.hasOwnProperty.call(T,t.c))set({c:t.c,f:!!t.f})};
+const applyDark=d=>document.documentElement.setAttribute('data-theme',d?'dark':'light');
+window.__mygwaResetTheme=()=>{set({c:'Maroon',f:false,r:false});applyDark(matchMedia('(prefers-color-scheme: dark)').matches);try{localStorage.removeItem('mygwa_palette');localStorage.removeItem('mygwa_theme')}catch(e){}};
+window.__mygwaGetTheme=()=>({c:p.c,f:!!p.f,r:!!p.r,d:document.documentElement.getAttribute('data-theme')==='dark'});
+window.__mygwaSetTheme=t=>{if(!t||!Object.prototype.hasOwnProperty.call(T,t.c))return;set({c:t.c,f:!!t.f,r:'r' in t?!!t.r:p.r});
+  if('d' in t){applyDark(t.d);try{localStorage.setItem('mygwa_theme',t.d?'dark':'light')}catch(e){}}};
 const mk=(parent,label,v,fn,isC)=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;if(isC)b.dataset.c=1;b.textContent=label;b.onclick=fn;parent.appendChild(b);return b};
 mk(styles,'Gradient',false,()=>choose({f:false}));mk(styles,'Flat',true,()=>choose({f:true}));
+const sw=document.createElement('button');sw.type='button';sw.id='retroSwitch';sw.setAttribute('role','switch');sw.innerHTML='<span><b>Retro style</b><small>Old-school windows and pixel bars</small></span><em aria-hidden="true"></em>';sw.onclick=()=>choose({r:!p.r});styles.after(sw);
+const dk=document.createElement('button');dk.type='button';dk.id='darkSwitch';dk.setAttribute('role','switch');dk.innerHTML='<span><b>Dark mode</b><small>Easier on the eyes at night</small></span><em aria-hidden="true"></em>';dk.onclick=()=>document.querySelector('.theme-tog')?.click();sw.after(dk);
+const syncDark=()=>dk.setAttribute('aria-checked',document.documentElement.getAttribute('data-theme')==='dark');syncDark();new MutationObserver(syncDark).observe(document.documentElement,{attributeFilter:['data-theme']});
 for(const n in T){const b=mk(colors,n,n,()=>choose({c:n}),true),i=document.createElement('i');b.prepend(i)}
 const overlay=document.getElementById('themeOverlay');
 const show=o=>{overlay.classList.toggle('open',o);document.body.style.overflow=o?'hidden':''};
@@ -8203,6 +8827,47 @@ if(actions)actions.prepend(btn);else document.body.appendChild(btn);
 addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
 new MutationObserver(queue).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style','fill','stroke']});
 choose({});
+})();
+</script>
+<style id="whatsNewCss">
+#whatsNew{margin:auto;width:min(92vw,380px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #e7c9cf;border-radius:20px;background:#fff;color:#2b1a20}
+#whatsNew::backdrop{background:rgba(20,5,10,.6)}
+#whatsNew h2{font-size:20px;font-weight:800;margin:0 0 10px}
+#whatsNew ul{list-style:disc;padding-left:20px;margin:0 0 16px;font-size:14px;line-height:1.5}
+#whatsNew li{margin-bottom:6px}
+#whatsNew button{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:12px;border:2px solid var(--theme-main,#6b1d2b);font-weight:700;cursor:pointer;background:transparent;color:inherit}
+#whatsNew #wnOk{background:var(--theme-main,#6b1d2b);color:#fff}
+html[data-theme="dark"] #whatsNew{background:#241419;color:#f6e9ec;border-color:#4a2a33}
+html[data-theme="dark"] #whatsNew #wnNever{border-color:#d2bcc2}
+html[data-retro] #whatsNew{background:var(--r-paper);color:var(--r-ink);border:3px solid var(--r-ink);border-radius:0;box-shadow:6px 6px 0 var(--r-ink)}
+html[data-retro] #whatsNew button{border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 var(--r-ink)}
+#whatsNew[open]{display:flex;flex-direction:column;overflow:hidden;max-height:85vh;max-height:85dvh}
+#whatsNew h2,#whatsNew button{flex:none}
+#whatsNew ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+</style>
+<dialog id="whatsNew" aria-labelledby="wnTitle">
+  <h2 id="wnTitle">What’s new</h2>
+  <!-- Edit this list for each update -->
+  <ul>
+    <li>GWA Leaderboard: see where you rank using a nickname.</li>
+    <li>Latin honors: check your standing and honor tiers.</li>
+    <li>Prospectus upload: add your subjects faster.</li>
+    <li>Global Chat: talk with other students.</li>
+    <li>Themes: pick a color, dark mode or retro style.</li>
+    <li>Budget &amp; savings: set a weekly or monthly budget and track expenses.</li>
+  </ul>
+  <button type="button" id="wnOk" autofocus>OK</button>
+  <button type="button" id="wnNever">Don’t show this again</button>
+</dialog>
+<script>
+(()=>{
+  const VERSION='2026-12-24'; // change this to show the window again to everyone
+  const KEY='mygwa_whatsnew_hidden';
+  const box=document.getElementById('whatsNew');
+  let hidden=null; try{hidden=localStorage.getItem(KEY)}catch(e){}
+  document.getElementById('wnOk').onclick=()=>box.close();
+  document.getElementById('wnNever').onclick=()=>{try{localStorage.setItem(KEY,VERSION)}catch(e){} box.close()};
+  if(hidden!==VERSION && box.showModal) box.showModal();
 })();
 </script>
 </body>
