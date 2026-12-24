@@ -943,7 +943,27 @@
     #gConfirm .qa-sheet h3{font-size:15px!important;line-height:1.45!important}
     #gConfirm .qa-sheet button{min-height:38px!important;padding:8px 10px!important;font-size:12px!important}
 </style>
-<style id="gwen-emotes">.mascot{position:relative}</style>
+<style id="gwen-emotes">
+.mascot{position:relative}
+html[data-retro] .mascot-av{filter:drop-shadow(3px 4px 0 #3b1018)}
+html[data-retro] .mascot-av svg{shape-rendering:crispEdges;image-rendering:pixelated;animation:mbob 4.5s steps(2,end) infinite}
+html[data-retro] .mascot .body-orb,html[data-retro] .mascot .body-shade,html[data-retro] .mascot .body-glint{display:none}
+.mascot .retro-body,.mascot .retro-headset,.mascot .retro-kit,.mascot .retro-boots{display:none}
+html[data-retro] .mascot .retro-body,html[data-retro] .mascot .retro-headset,html[data-retro] .mascot .retro-kit,html[data-retro] .mascot .retro-boots{display:inline}
+html[data-retro] .mascot .ft:not(.retro-boot){display:none}
+html[data-retro] .mascot .retro-boot{display:inline}
+html[data-retro] .mascot-b{padding:12px 14px;border:3px solid #3b1018!important;border-radius:0!important;background:#f8ead0!important;box-shadow:4px 4px 0 #e0782f!important}
+html[data-retro] .mascot-b::before{left:-9px;top:31px;width:12px;height:12px;border:0!important;border-left:3px solid #3b1018!important;border-bottom:3px solid #3b1018!important;border-radius:0!important;background:#f8ead0!important}
+html[data-retro] .mascot[data-mood="dean"] .mascot-b{background:#f7d774!important}
+html[data-retro][data-theme="dark"] .mascot-b{background:#2a1a16!important;color:#f7d774}
+html[data-retro][data-theme="dark"] .mascot-b::before{background:#2a1a16!important}
+html[data-retro] .mascot-m{color:#3b1018!important}
+html[data-retro][data-theme="dark"] .mascot-m{color:#f8ead0!important}
+html[data-retro] .gwen-friend svg{shape-rendering:crispEdges;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 #3b1018)}
+.gwen-friend .friend-retro-body,.gwen-friend .friend-retro-kit,.gwen-friend .friend-retro-boots{display:none}
+html[data-retro] .gwen-friend .friend-retro-body,html[data-retro] .gwen-friend .friend-retro-kit,html[data-retro] .gwen-friend .friend-retro-boots{display:inline}
+html[data-retro] .gwen-friend .friend-orb,html[data-retro] .gwen-friend .friend-foot{display:none}
+</style>
   <style id="mygwa-chat-css">
     /* ===== MyGWA Global Chat ===== */
     :root{--gc-card:#fff;--gc-feed:#fbf6f7;--gc-line:#eee5e7;--gc-ink:#2b1a20;--gc-muted:#8b7479;--gc-name:#9c5260;--gc-in:#fff;--gc-in-ink:#2b1a20;--gc-in-line:#eadde1;--gc-out-a:#8d3445;--gc-out-b:#6b1d2b;--gc-field:#fbf6f7;--gc-sheet:#fff;--gc-soft:#f5e8ea;--gc-gold:#e0b13a}
@@ -1345,9 +1365,12 @@ html[data-theme="dark"] :is([data-tier="1"],[data-tier="2"],[data-tier="3"],[dat
 .lb-list .lb-gwa{grid-area:gwa;font-size:17px;color:var(--tt)}
 /* top 3 podium */
 .lb-list li.pod{--t:var(--m);grid-row:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-width:0;margin-top:44px;padding:36px 6px 14px;text-align:center;border:3px solid var(--m);border-bottom-width:10px;border-radius:26px 26px 16px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 38%,var(--lb-bg)),var(--lb-bg) 80%);animation:lbGlow 2.4s ease-in-out infinite;box-shadow:0 0 10px var(--m),0 0 26px color-mix(in srgb,var(--m) 55%,transparent)}
-.lb-list li.p1{--m:#f2b90c;--tt:#855b00;grid-column:2;min-height:220px}
-.lb-list li.p2{--m:#8fa6c4;--tt:#47607f;grid-column:1;min-height:192px}
-.lb-list li.p3{--m:#cd7f32;--tt:#8a4f16;grid-column:3;min-height:176px}
+.lb-list li.p1{--m:#f2b90c;--tt:#855b00;min-height:220px}
+.lb-list li.p2{--m:#8fa6c4;--tt:#47607f;min-height:192px}
+.lb-list li.p3{--m:#cd7f32;--tt:#8a4f16;min-height:176px}
+.lb-list li.pod.slot1{grid-column:2}
+.lb-list li.pod.slot2{grid-column:1}
+.lb-list li.pod.slot3{grid-column:3}
 html[data-theme="dark"] .lb-list li.pod{--tt:color-mix(in srgb,var(--m) 60%,#fff)}
 .lb-list li.pod .lb-pos{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;font-size:24px;background:var(--m);color:#231500;box-shadow:0 0 0 4px var(--lb-bg),0 0 18px var(--m)}
 .lb-list li.pod .lb-name{font-size:13px;flex:none;max-width:100%}
@@ -1436,6 +1459,7 @@ html[data-theme="dark"] .lb-list .lb-gwa{text-shadow:0 1px 0 rgba(0,0,0,.3)}
 html[data-theme="dark"] .lb-body{background:#1d1115;border-color:#4a2a33}
 /* podium and row extras on top of the original design */
 #tabLeaderboard .lb-list li.p1{margin-top:58px}
+#tabLeaderboard .lb-list{padding-top:38px}
 #tabLeaderboard .lb-list li.p1 .lb-pos::after{content:"";position:absolute;left:50%;bottom:100%;width:40px;height:28px;margin:0 0 -1px -20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath fill='%23f6c744' stroke='%238a5a0c' stroke-width='1.5' stroke-linejoin='round' d='M3 8l9 7 8-12 8 12 9-7-4 17H7z'/%3E%3Cpath fill='%23fff6cf' d='M9 20h22v3H9z'/%3E%3C/svg%3E") center/contain no-repeat}
 #tabLeaderboard .lb-list li.pod::after{content:"";position:absolute;z-index:1;opacity:1;filter:none;animation:none;top:16px;left:50%;width:30px;height:24px;transform:translateX(-50%);background:linear-gradient(90deg,#9b1c37 50%,#6e0f24 50%);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
 #tabLeaderboard .lb-list li.pod .lb-pos{z-index:2}
@@ -5656,6 +5680,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       const faceHTML = (m, expr) => { const F = expr ? EXPR[expr] : FACE[m]; return '<g class="look"><g class="blink">' + F[0] + '</g></g><g class="mouth">' + F[1] + '</g>'; };
       function svg(m) {
         const feet = '<ellipse class="ft ftL" cx="35" cy="93" rx="10" ry="5.5" fill="#e8a92f" stroke="#d9951f" stroke-width="2"/><ellipse class="ft ftR" cx="65" cy="93" rx="10" ry="5.5" fill="#e8a92f" stroke="#d9951f" stroke-width="2"/>';
+        const retroBoots = '<g class="retro-boots" shape-rendering="crispEdges"><rect class="ft ftL retro-boot" x="24" y="87" width="21" height="9" fill="#3b1018"/><rect class="ft ftR retro-boot" x="55" y="87" width="21" height="9" fill="#3b1018"/><rect x="24" y="94" width="21" height="3" fill="#e0782f"/><rect x="55" y="94" width="21" height="3" fill="#e0782f"/></g>';
         const steam = '<g class="steam"><circle cx="20" cy="26" r="5"/><circle cx="80" cy="26" r="5"/><circle cx="31" cy="16" r="4"/><circle cx="69" cy="16" r="4"/></g>';
         const stubs = '<g class="stub sL">' + hand(12, 74) + '</g><g class="stub sR">' + hand(88, 74) + '</g>';
         const tro = m === 'dean' ? '<g class="troph"><g transform="translate(36 12) scale(.58)">' + trophyIcon('trgW') + '</g></g><g class="mini"><g transform="translate(74 68) scale(.46)">' + trophyIcon('trgM') + '</g></g>' : '';
@@ -5663,13 +5688,16 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
           (m === 'dean' ? '<g class="tw">' + sparkle(12, 18, 7) + sparkle(90, 14, 6) + sparkle(6, 62, 5) + '</g>' : '') +
           '<ellipse class="shd" cx="50" cy="95" rx="26" ry="4" fill="rgba(110,15,36,.18)"/>' +
           '<g class="hopper">' + feet + '<g class="dancer">' + arms(m) +
-          '<g class="breath"><circle cx="50" cy="56" r="38" fill="url(#mgB)" stroke="#d9951f" stroke-width="2"/>' +
-          '<circle cx="50" cy="56" r="38" fill="url(#mgS)"/><ellipse cx="34" cy="32" rx="14" ry="7" fill="#fff" opacity=".4" transform="rotate(-28 34 32)"/>' +
-          '<path d="M44 19q6-12 14-4q-5 0-6 6" fill="#c2354f" stroke="#8f1730" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<g class="breath"><path class="retro-body" d="M35 17h30v5h7v7h6v9h5v29h-5v7h-6v8h-7v7H35v-7h-7v-8h-6v-7h-5V38h5v-9h6v-7h7z" fill="#f7d25e" stroke="#3b1018" stroke-width="3"/>' +
+          '<circle class="body-orb" cx="50" cy="56" r="38" fill="url(#mgB)" stroke="#d9951f" stroke-width="2"/>' +
+          '<circle class="body-shade" cx="50" cy="56" r="38" fill="url(#mgS)"/><ellipse class="body-glint" cx="34" cy="32" rx="14" ry="7" fill="#fff" opacity=".4" transform="rotate(-28 34 32)"/>' +
+          '<g class="retro-headset" shape-rendering="crispEdges"><path d="M23 52V41h5v-7h6v-5h32v5h6v7h5v11" fill="none" stroke="#3b1018" stroke-width="5"/><rect x="16" y="46" width="13" height="19" fill="#7d1228" stroke="#3b1018" stroke-width="2"/><rect x="71" y="46" width="13" height="19" fill="#7d1228" stroke="#3b1018" stroke-width="2"/><rect x="20" y="51" width="5" height="7" fill="#f7d774"/><rect x="75" y="51" width="5" height="7" fill="#f7d774"/></g>' +
+          '<g class="retro-kit" shape-rendering="crispEdges"><path d="M35 21v-6h6v-5h18v5h6v6h6v6H29v-6z" fill="#7d1228" stroke="#3b1018" stroke-width="2"/><rect x="47" y="15" width="7" height="6" fill="#f7d774" stroke="#3b1018" stroke-width="1.5"/><path d="M31 80h38v5h-5v8H36v-8h-5z" fill="#7d1228" stroke="#3b1018" stroke-width="2.5"/><rect x="43" y="83" width="14" height="8" fill="#f7d774" stroke="#3b1018" stroke-width="2"/><rect x="47" y="86" width="6" height="2" fill="#3b1018"/><rect x="37" y="78" width="5" height="5" fill="#e0782f"/><rect x="58" y="78" width="5" height="5" fill="#e0782f"/></g>' +
+          '<path class="tuft" d="M44 19q6-12 14-4q-5 0-6 6" fill="#c2354f" stroke="#8f1730" stroke-width="1.5" stroke-linejoin="round"/>' +
           '<g class="p-cap"><path d="M28 28Q44-12 78 16Q66 10 60 24z" fill="#6366f1" stroke="#4338ca" stroke-width="1.5"/><circle cx="78" cy="16" r="5" fill="#fff"/></g><g class="p-hp"><path d="M15 56Q13 16 50 17Q87 16 85 56" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/><rect x="9" y="50" width="10" height="18" rx="5" fill="#ef4468"/><rect x="81" y="50" width="10" height="18" rx="5" fill="#ef4468"/></g><g class="p-wiz"><path d="M32 26L50-8 68 26z" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.5"/><circle cx="50" cy="8" r="2.5" fill="#fde047"/></g><g class="p-hat"><path d="M38 24L50-2 62 24z" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/><circle cx="50" cy="-3" r="4" fill="#fde047"/><path d="M42 18h16M45 10h10" stroke="#fde047" stroke-width="2"/></g>' +
           '<circle class="madtint" cx="50" cy="56" r="38" fill="#ef4444"/>' +
           '<g class="face"><g class="cheeks"><ellipse cx="25" cy="63" rx="7.5" ry="5" fill="#ff7f98" opacity=".55"/><ellipse cx="75" cy="63" rx="7.5" ry="5" fill="#ff7f98" opacity=".55"/></g><g class="fin">' + faceHTML(m) + '</g></g>' +
-          '</g>' + steam + stubs + tro + HELD + '</g></g></svg>';
+          retroBoots + '</g>' + steam + stubs + tro + HELD + '</g></g></svg>';
       }
       // ---- 100+ messages built from the real numbers, never repeating back to back ----
       // ---- generated message bank: opener + advice combos (1,400+ unique lines) ----
@@ -6011,7 +6039,15 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       let friendEl = null, lastFriend = -1;
       function killFriend() { if (friendEl) { friendEl.remove(); friendEl = null; } }
       const hnd = (cls, x, c) => '<g class="' + cls + '"><circle cx="' + x + '" cy="72" r="7" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/></g>';
-      const friendSVG = (c, acc) => '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible"><ellipse cx="50" cy="95" rx="24" ry="4" fill="rgba(0,0,0,.12)"/><ellipse cx="38" cy="92" rx="9" ry="5" fill="' + c[1] + '"/><ellipse cx="62" cy="92" rx="9" ry="5" fill="' + c[1] + '"/>' + hnd('fa', 14, c) + hnd('fb', 86, c) + '<g class="fbd"><circle cx="50" cy="58" r="34" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/><g class="fe"><circle cx="38" cy="54" r="5" fill="' + INK + '"/><circle cx="62" cy="54" r="5" fill="' + INK + '"/><circle cx="36.5" cy="52" r="1.7" fill="#fff"/><circle cx="60.5" cy="52" r="1.7" fill="#fff"/></g><ellipse cx="28" cy="66" rx="6" ry="4" fill="#ff7f98" opacity=".5"/><ellipse cx="72" cy="66" rx="6" ry="4" fill="#ff7f98" opacity=".5"/><path d="M42 68q8 8 16 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' + acc + '</g></svg>';
+      const friendSVG = (c, acc) => '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible" shape-rendering="crispEdges">' +
+        '<ellipse cx="50" cy="95" rx="24" ry="4" fill="rgba(0,0,0,.12)"/><ellipse class="friend-foot" cx="38" cy="92" rx="9" ry="5" fill="' + c[1] + '"/><ellipse class="friend-foot" cx="62" cy="92" rx="9" ry="5" fill="' + c[1] + '"/>' +
+        hnd('fa', 14, c) + hnd('fb', 86, c) +
+        '<g class="fbd"><path class="friend-retro-body" d="M37 24h26v5h7v7h6v8h5v28h-5v7h-6v7h-7v6H37v-6h-7v-7h-6v-7h-5V44h5v-8h6v-7h7z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/>' +
+        '<circle class="friend-orb" cx="50" cy="58" r="34" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/>' +
+        '<path class="friend-retro-kit" d="M30 77h40v5h-5v8H35v-8h-5z" fill="#7d1228" stroke="#3b1018" stroke-width="2.5"/><rect class="friend-retro-kit" x="45" y="81" width="10" height="8" fill="#f7d774" stroke="#3b1018" stroke-width="2"/>' +
+        '<g class="fe"><circle cx="38" cy="54" r="5" fill="' + INK + '"/><circle cx="62" cy="54" r="5" fill="' + INK + '"/><circle cx="36.5" cy="52" r="1.7" fill="#fff"/><circle cx="60.5" cy="52" r="1.7" fill="#fff"/></g>' +
+        '<ellipse cx="28" cy="66" rx="6" ry="4" fill="#ff7f98" opacity=".5"/><ellipse cx="72" cy="66" rx="6" ry="4" fill="#ff7f98" opacity=".5"/><path d="M42 68q8 8 16 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' + acc + '</g>' +
+        '<g class="friend-retro-boots"><rect x="27" y="87" width="18" height="9" fill="#3b1018"/><rect x="55" y="87" width="18" height="9" fill="#3b1018"/><rect x="27" y="94" width="18" height="3" fill="' + c[1] + '"/><rect x="55" y="94" width="18" height="3" fill="' + c[1] + '"/></g></svg>';
       const REST = 'translateX(-27%)';
       const FR = [
         { name: 'Mochi', c: ['#ffc9de', '#f06595'], acc: '<path d="M50 26q-14-10-16 2q2 10 16 0q14 10 16-2q-2-12-16-2z" fill="#f06595" stroke="#c2255c" stroke-width="1.5"/><circle cx="50" cy="28" r="3" fill="#c2255c"/>',
@@ -8386,6 +8422,8 @@ onAuth(window.mygwaFirebaseUser || null);
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
     const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
+    const rankCounts = new Map();
+    list.forEach((e) => rankCounts.set(e.rank, (rankCounts.get(e.rank) || 0) + 1));
     const keep = new Set(shown.map((e) => e.uid));
     nodes.forEach((el, uid) => { if (!keep.has(uid)) nodes.delete(uid); });
     const items = shown.map((e, i) => {
@@ -8396,14 +8434,15 @@ onAuth(window.mygwaFirebaseUser || null);
         nodes.set(e.uid, li);
       }
       const mine = signedIn() && e.uid === myKey;
-      li.className = (i < 3 ? `pod p${i + 1}` : '') + (mine ? ' me' : '');
+      li.className = (i < 3 ? `pod p${e.rank} slot${i + 1}` : '') + (mine ? ' me' : '');
       li.children[0].textContent = e.rank;
       li.children[1].textContent = e.name;
       if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'You'; li.children[1].append(' ', you); }
       li.children[2].textContent = e.gwa.toFixed(4);
       const dq = e.dq || (mine && !!window.__mygwaBoardDq?.()); // any GWA, same as Home 
       li.dataset.tier = dq ? 'out' : tierOf(e.gwa);
-      li.children[3].textContent = dq ? 'Disqualified: has 3-5 final grade' : e.gwa > 1.74 ? 'Above cutoff' : 'GWA cutoff met';
+      li.children[3].textContent = (rankCounts.get(e.rank) > 1 ? 'Tie · ' : '')
+        + (dq ? 'Disqualified: has 3-5 final grade' : e.gwa > 1.74 ? 'Above cutoff' : 'GWA cutoff met');
       return li;
     });
     if (!items.length) {
@@ -8886,5 +8925,15 @@ html[data-retro] #whatsNew button{border:2px solid var(--r-ink);border-radius:0;
   if(hidden!==VERSION && box.showModal) box.showModal();
 })();
 </script>
+<style id="retroBadgeFix">
+/* retro: solid border on the leaderboard cutoff tag */
+html[data-retro] #tabLeaderboard .lb-list li .lb-tag:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border:2px solid var(--r-ink)!important}
+/* retro: keep the unread count badges red with a white number */
+html[data-retro] :is(.bottom-nav .nav-badge,.fb-badge):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){background:#e0243f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid var(--r-ink)!important;border-radius:0!important;box-shadow:none!important;line-height:14px!important}
+html[data-retro] .fb-badge[hidden],html[data-retro] .bottom-nav .nav-badge[hidden]{display:none!important}
+/* retro: straight colour strips (a thick coloured border is cut diagonally at the corners) */
+html[data-retro] #tabLeaderboard .lb-list li.pod:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border-bottom:3px solid var(--r-ink)!important;box-shadow:inset 0 -10px 0 var(--m),4px 4px 0 var(--r-ink)!important;padding-bottom:22px!important}
+html[data-retro] #tabLeaderboard .lb-list li:not(.pod):not(.lb-empty):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){border-left:3px solid var(--r-ink)!important;box-shadow:inset 8px 0 0 var(--t),4px 4px 0 var(--r-ink)!important}
+</style>
 </body>
 </html>
