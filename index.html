@@ -8421,7 +8421,7 @@ onAuth(window.mygwaFirebaseUser || null);
     const box = $('gwaLeaderboardRows');
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
-    const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
+    const shown = list; // every ranked student
     const rankCounts = new Map();
     list.forEach((e) => rankCounts.set(e.rank, (rankCounts.get(e.rank) || 0) + 1));
     const keep = new Set(shown.map((e) => e.uid));
