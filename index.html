@@ -1694,6 +1694,14 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
   @keyframes moneyCoinDispense{0%{opacity:0;transform:translate(-3px,10px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translate(6px,-18px) scale(1)}}
   @media(prefers-reduced-motion:reduce){#moneyPiggyArt.dispensing,#moneyPiggyArt.dispensing:after{animation:none!important}}
 </style>
+
+<style id="mygwa-chat-reply-reactions">
+.gc-replybar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin:0 0 9px;border-left:3px solid #7b1832;border-radius:10px;background:rgba(123,24,50,.07)}
+.gc-replybar[hidden]{display:none}.gc-replybar-copy{display:flex;flex-direction:column;min-width:0;gap:2px}.gc-replybar-copy b{font-size:12px;color:#7b1832}.gc-replybar-copy span{font-size:12px;color:#76666b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(72vw,520px)}.gc-replybar-close{border:0;background:transparent;font-size:23px;line-height:1;color:inherit;cursor:pointer}
+.gc-replyquote{display:flex;flex-direction:column;gap:2px;padding:7px 9px;margin-bottom:7px;border-left:3px solid #a56a7a;background:rgba(120,40,65,.08);border-radius:7px;font-size:11px}.gc-replyquote span{opacity:.82;overflow-wrap:anywhere}
+.gc-reactions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:4px 4px 0}.gc-reaction,.gc-quickreaction{border:1px solid rgba(120,80,90,.18);border-radius:999px;background:var(--gc-card, #fff);padding:3px 8px;font-size:12px;cursor:pointer}.gc-reaction.mine{border-color:#7b1832;background:rgba(123,24,50,.12)}.gc-quickreactions{display:flex;gap:2px;opacity:0;transition:opacity .15s}.gc-msg:hover .gc-quickreactions,.gc-msg:focus-within .gc-quickreactions{opacity:1}.gc-quickreaction{padding:2px 5px;border:0;background:transparent;font-size:15px}.gc-reaction-placeholder{display:flex;justify-content:flex-end;margin-top:1px}.gc-msg{touch-action:pan-y}
+@media(hover:none){.gc-quickreactions{opacity:1}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Academic Header -->
@@ -2208,7 +2216,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       <button type="button" data-go="notif">Notifications</button>
       <button type="button" id="sbHelp" onclick="document.getElementById('howTo').showModal()">How to use</button>
       
-      <button type="button" id="sbInstall" hidden>Install app</button>
+      <button type="button" id="sbInstall">Install Android app</button>
             <button type="button" data-go="announce" id="sbAnn" hidden>Manage Announcements</button>
     </dialog>
 
@@ -6564,12 +6572,61 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       return el;
     }
 
+    function syncReplyBar() {
+      let bar = document.getElementById("gcReplyBar");
+      if (!bar) {
+        bar = h("div", { id: "gcReplyBar", class: "gc-replybar", hidden: true });
+        const composer = document.getElementById("gcComposer");
+        if (composer) composer.insertBefore(bar, composer.firstChild);
+      }
+      bar.replaceChildren();
+      if (!replyTarget) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.append(
+        h("div", { class: "gc-replybar-copy" },
+          h("b", { text: "Replying to " + replyTarget.name }),
+          h("span", { text: replyTarget.text.slice(0, 180) })
+        ),
+        h("button", { type: "button", class: "gc-replybar-close", "aria-label": "Cancel reply", text: "×", onclick: () => { replyTarget = null; syncReplyBar(); } })
+      );
+    }
+    function beginReply(m) {
+      if (!user) { openSignIn(); return; }
+      if (!nickname) { openNickname({ thenSend: false }); return; }
+      replyTarget = { key: m.key, name: m.name, text: m.text };
+      syncReplyBar();
+      els.input.focus();
+    }
+    const REACTION_CHOICES = [
+      ["like", "👍"], ["heart", "❤️"], ["laugh", "😂"],
+      ["wow", "😮"], ["sad", "😢"], ["angry", "😡"]
+    ];
+    async function toggleReaction(m, emojiKey) {
+      if (!user) { openSignIn(); return; }
+      if (!initFirebase()) { banner("Chat isn't available right now."); return; }
+      const mine = REACTION_CHOICES.find(([key]) => m.reactions?.[key]?.[user.uid]);
+      try {
+        if (mine && mine[0] === emojiKey) {
+          await withTimeout(remove(ref(db, "globalChat/messages/" + m.key + "/reactions/" + emojiKey + "/" + user.uid)), 8000);
+          return;
+        }
+        if (mine) await withTimeout(remove(ref(db, "globalChat/messages/" + m.key + "/reactions/" + mine[0] + "/" + user.uid)), 8000);
+        await withTimeout(set(ref(db, "globalChat/messages/" + m.key + "/reactions/" + emojiKey + "/" + user.uid), true), 8000);
+      } catch (err) {
+        console.error("MyGWA reaction failed:", err);
+        banner(errCode(err).includes("permission")
+          ? "Reaction blocked. Please check that the latest chat database rules are published."
+          : "Couldn't update your reaction. Please try again.");
+      }
+    }
+
     // ---------- state ----------
     let app = null, auth = null, db = null;
     let user = null, nickname = null, isMod = false, profileSynced = false;
     let started = false, loaded = false, errored = false, connected = null, everConnected = false;
     let sending = false, cooldownUntil = 0, cooldownTimer = null;
     let lastText = "", lastTextAt = 0;
+    let replyTarget = null;
     let signinFlow = false;
     let unsubs = [], loadTimer = null, connTimer = null, bannerTimer = null;
     let renderQueued = false, hasPainted = false, lastPaintedKey = null, stickNext = false;
@@ -6728,11 +6785,51 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
 
         const row = h("div", { class: "gc-msg " + (own ? "own" : "other") + (cont ? " cont" : ""), "data-key": m.key });
         if (!own && !cont) row.append(h("div", { class: "gc-name", text: m.name }));
-        const bubble = h("div", { class: "gc-bubble" },
-          h("div", { class: "gc-text", text: m.text }),
+        const bubble = h("div", { class: "gc-bubble" });
+        if (m.replyToId && m.replyToText) {
+          bubble.append(h("div", { class: "gc-replyquote" },
+            h("b", { text: "Replying to " + (m.replyToName || "message") }),
+            h("span", { text: m.replyToText })
+          ));
+        }
+        bubble.append(h("div", { class: "gc-text", text: m.text }),
           h("div", { class: "gc-time", text: fmtTime(ts) }));
         const kebab = h("button", { type: "button", class: "gc-kebab", "aria-label": "Message options", onclick: () => openActions(m) }, svg("kebab"));
-        row.append(h("div", { class: "gc-bwrap" }, own ? [kebab, bubble] : [bubble, kebab]));
+        const wrap = h("div", { class: "gc-bwrap" }, own ? [kebab, bubble] : [bubble, kebab]);
+        const reactionRow = h("div", { class: "gc-reactions" });
+        let reactionCount = 0;
+        REACTION_CHOICES.forEach(([key, emoji]) => {
+          const users = m.reactions?.[key] || {};
+          const count = Object.keys(users).filter(uid => users[uid] === true).length;
+          if (!count) return;
+          reactionCount += count;
+          const mine = !!(user && users[user.uid] === true);
+          reactionRow.append(h("button", {
+            type: "button", class: "gc-reaction" + (mine ? " mine" : ""),
+            "aria-label": emoji + " reaction, " + count,
+            "aria-pressed": mine ? "true" : "false",
+            text: emoji + " " + count,
+            onclick: () => toggleReaction(m, key)
+          }));
+        });
+        const quick = h("div", { class: "gc-quickreactions", "aria-label": "React to message" });
+        REACTION_CHOICES.forEach(([key, emoji]) => quick.append(h("button", {
+          type: "button", class: "gc-quickreaction", text: emoji,
+          "aria-label": "React " + emoji, onclick: () => toggleReaction(m, key)
+        })));
+        reactionRow.append(quick);
+        row.append(wrap);
+        if (reactionCount) row.append(reactionRow);
+        else row.append(h("div", { class: "gc-reaction-placeholder" }, quick));
+        let touchX = 0, touchY = 0;
+        row.addEventListener("touchstart", (e) => {
+          const t = e.changedTouches[0]; touchX = t.clientX; touchY = t.clientY;
+        }, { passive: true });
+        row.addEventListener("touchend", (e) => {
+          const t = e.changedTouches[0], dx = t.clientX - touchX, dy = t.clientY - touchY;
+          if (dx > 65 && Math.abs(dy) < 55) beginReply(m);
+        }, { passive: true });
+        row.addEventListener("contextmenu", (e) => { e.preventDefault(); openActions(m); });
         frag.append(row);
         prev = m;
       });
@@ -6756,7 +6853,14 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
     function normalize(snap) {
       const v = snap.val() || {};
       if (typeof v.text !== "string" || typeof v.uid !== "string") return null;
-      return { key: snap.key, uid: v.uid, name: typeof v.name === "string" ? v.name : "Student", text: v.text, ts: typeof v.ts === "number" ? v.ts : null };
+      return {
+        key: snap.key, uid: v.uid, name: typeof v.name === "string" ? v.name : "Student",
+        text: v.text, ts: typeof v.ts === "number" ? v.ts : null,
+        reactions: v.reactions && typeof v.reactions === "object" ? v.reactions : {},
+        replyToId: typeof v.replyToId === "string" ? v.replyToId : "",
+        replyToName: typeof v.replyToName === "string" ? v.replyToName : "",
+        replyToText: typeof v.replyToText === "string" ? v.replyToText : ""
+      };
     }
     function teardown() { unsubs.forEach((u) => { try { u(); } catch (e) {} }); unsubs = []; started = false; }
     function failLoad(message) {
@@ -7262,6 +7366,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
       const own = !!(user && m.uid === user.uid);
       openSheet((s) => {
         s.append(h("div", { class: "gc-quote" }, h("small", { text: (own ? "You" : m.name) + " · " + fmtTime(m.ts ?? Date.now()) }), m.text.length > 220 ? m.text.slice(0, 220) + "…" : m.text));
+        s.append(btn("Reply", "ghost row", () => { closeSheet(); beginReply(m); }, "copy"));
         s.append(btn("Copy text", "ghost row", async () => {
           try { await navigator.clipboard.writeText(m.text); banner("Message copied.", "info", 2500); } catch (e) { banner("Couldn't copy on this browser."); }
           closeSheet();
@@ -7346,7 +7451,14 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
         }
         const key = push(ref(db, "globalChat/messages")).key;
         const updates = {};
-        updates["messages/" + key] = { uid: user.uid, name: nickname, text, ts: serverTimestamp() };
+        updates["messages/" + key] = {
+          uid: user.uid, name: nickname, text, ts: serverTimestamp(),
+          ...(replyTarget ? {
+            replyToId: replyTarget.key,
+            replyToName: replyTarget.name.slice(0, 20),
+            replyToText: replyTarget.text.slice(0, 180)
+          } : {})
+        };
         updates["profiles/" + user.uid + "/lastSent"] = serverTimestamp();
         stickNext = true;
         await withTimeout(update(ref(db, "globalChat"), updates), 12000);
@@ -7367,6 +7479,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
     }
     function clearAfterSend(text) {
       els.input.value = ""; autosize();
+      replyTarget = null; syncReplyBar();
       lastText = text; lastTextAt = Date.now();
       cooldownUntil = Date.now() + COOLDOWN_MS;
       startCooldownTicker(); els.banner.hidden = true;
@@ -7754,7 +7867,7 @@ html[data-theme="dark"] #sumStack .ih-year>div,html[data-theme="dark"] #sumStack
 
 <script>
 (() => {
-  const CURRENT_BUILD_VERSION = "2.1";
+  const CURRENT_BUILD_VERSION = "2.2";
   const VERSION_FILE = "./version.json";
   const POLL_INTERVAL_MS = 120000;
   let updateAvailable = false;
@@ -8311,15 +8424,26 @@ onAuth(window.mygwaFirebaseUser || null);
 })();
 </script>
 <script>
-/* MyGWA PWA: service worker, install button, offline notice */
+/* MyGWA: GitHub latest APK downloader + service worker + offline notice */
 (function () {
   var toastEl;
+  var RELEASE_API = 'https://api.github.com/repos/gwaapp/Mygwa/releases/latest';
+  var MANIFEST_URL = 'https://raw.githubusercontent.com/gwaapp/Mygwa/main/update.json';
+
   function toast(msg) {
-    if (!toastEl) { toastEl = document.createElement('div'); toastEl.id = 'pwaToast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
-    toastEl.textContent = msg; toastEl.classList.add('on');
-    clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('on'); }, 5500);
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.id = 'pwaToast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { toastEl.classList.remove('on'); }, 5500);
   }
-  // --- Service worker (relative path: works under https://USER.github.io/REPO/) ---
+
+  // --- Service worker ---
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
@@ -8332,25 +8456,156 @@ onAuth(window.mygwaFirebaseUser || null);
       if (e.data && e.data.type === 'mygwa-open-tab' && typeof window.switchTab === 'function') window.switchTab(e.data.tab || 'chat');
     });
   }
-  // --- Install button in the side menu ---
-  var deferred = null, btn;
-  var standalone = function () { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true; };
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-  window.addEventListener('appinstalled', function () { deferred = null; if (btn) btn.hidden = true; toast('MyGWA was added to your home screen.'); });
+
+  function createDownloadDialog() {
+    if (document.getElementById('mygwaApkDialog')) return;
+    var style = document.createElement('style');
+    style.textContent = `
+      #mygwaApkDialog{width:min(92vw,430px);border:1px solid #eadde0;border-radius:22px;padding:0;color:#32131c;background:#fff;box-shadow:0 24px 80px #1b0b1240}
+      #mygwaApkDialog::backdrop{background:#16091099;backdrop-filter:blur(3px)}
+      #mygwaApkDialog .apk-inner{padding:24px}
+      #mygwaApkDialog h3{font-size:20px;font-weight:800;margin:0 0 5px}
+      #mygwaApkDialog p{font-size:13px;color:#76636a;margin:0}
+      #mygwaApkDialog .apk-version{font-size:27px;font-weight:850;margin:16px 0 3px}
+      #mygwaApkDialog .apk-track{height:10px;border-radius:99px;background:#f1e8eb;overflow:hidden;margin:17px 0 8px}
+      #mygwaApkDialog .apk-fill{height:100%;width:0;background:#7b1832;border-radius:99px;transition:width .15s}
+      #mygwaApkDialog .apk-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#806d73}
+      #mygwaApkDialog .apk-actions{display:flex;gap:9px;margin-top:20px}
+      #mygwaApkDialog button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer}
+      #mygwaApkDialog .apk-primary{background:#74152e;color:white;flex:1}
+      #mygwaApkDialog .apk-secondary{background:#f5eef0;color:#542b37}
+      #mygwaApkDialog .apk-note{margin-top:13px;line-height:1.5}
+      #mygwaApkDialog .apk-error{color:#a32626}
+    `;
+    document.head.appendChild(style);
+    var dlg = document.createElement('dialog');
+    dlg.id = 'mygwaApkDialog';
+    dlg.innerHTML = `
+      <div class="apk-inner">
+        <h3>Download MyGWA for Android</h3>
+        <p id="mygwaApkStatus">Checking the latest release…</p>
+        <div class="apk-version" id="mygwaApkVersion">MyGWA</div>
+        <p id="mygwaApkDetails">Finding the newest APK on GitHub.</p>
+        <div class="apk-track" id="mygwaApkTrack"><div class="apk-fill" id="mygwaApkFill"></div></div>
+        <div class="apk-meta"><span id="mygwaApkPercent">0%</span><span id="mygwaApkSize">Waiting…</span></div>
+        <p class="apk-note" id="mygwaApkNote">The APK will be downloaded to your device. Open the downloaded file to install it.</p>
+        <div class="apk-actions">
+          <button type="button" class="apk-secondary" id="mygwaApkClose">Close</button>
+          <button type="button" class="apk-primary" id="mygwaApkRetry" hidden>Try again</button>
+        </div>
+      </div>`;
+    document.body.appendChild(dlg);
+    dlg.querySelector('#mygwaApkClose').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('#mygwaApkRetry').addEventListener('click', function () { startDownload(); });
+  }
+
+  function setDownloadUI(status, percent, size, note, error) {
+    var dlg = document.getElementById('mygwaApkDialog');
+    if (!dlg) return;
+    dlg.querySelector('#mygwaApkStatus').textContent = status;
+    dlg.querySelector('#mygwaApkPercent').textContent = percent == null ? '—' : Math.round(percent) + '%';
+    dlg.querySelector('#mygwaApkSize').textContent = size || '';
+    dlg.querySelector('#mygwaApkFill').style.width = percent == null ? '35%' : Math.max(0, Math.min(100, percent)) + '%';
+    dlg.querySelector('#mygwaApkFill').style.opacity = percent == null ? '.55' : '1';
+    dlg.querySelector('#mygwaApkNote').textContent = note || '';
+    dlg.querySelector('#mygwaApkNote').classList.toggle('apk-error', !!error);
+    dlg.querySelector('#mygwaApkRetry').hidden = !error;
+  }
+
+  function formatBytes(n) {
+    if (!Number.isFinite(n) || n <= 0) return '';
+    return n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  }
+
+  async function getLatestApk() {
+    // Prefer the update manifest used by the Android app; use GitHub's latest release API as fallback.
+    try {
+      var response = await fetch(MANIFEST_URL, { cache: 'no-store' });
+      if (response.ok) {
+        var data = await response.json();
+        if (data.apkUrl) return { version: data.latestVersion || 'Latest', url: data.apkUrl, message: data.updateMessage || '' };
+      }
+    } catch (e) { console.warn('MyGWA update manifest unavailable; checking GitHub Releases.', e); }
+
+    var releaseResponse = await fetch(RELEASE_API, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (!releaseResponse.ok) throw new Error('Could not retrieve the latest GitHub release.');
+    var release = await releaseResponse.json();
+    var asset = (release.assets || []).find(function (a) { return /\.apk$/i.test(a.name || ''); });
+    if (!asset) throw new Error('The latest GitHub release does not contain an APK file.');
+    return { version: (release.tag_name || '').replace(/^v/i, '') || 'Latest', url: asset.browser_download_url, message: release.name || '' , size: asset.size };
+  }
+
+  async function startDownload() {
+    var dlg = document.getElementById('mygwaApkDialog');
+    var versionEl = dlg.querySelector('#mygwaApkVersion');
+    var detailsEl = dlg.querySelector('#mygwaApkDetails');
+    dlg.querySelector('#mygwaApkRetry').hidden = true;
+    setDownloadUI('Checking the latest version…', null, 'Please wait', 'Connecting to the MyGWA release source.');
+    try {
+      var latest = await getLatestApk();
+      versionEl.textContent = 'v' + latest.version;
+      detailsEl.textContent = latest.message || 'Latest official Android release';
+      setDownloadUI('Preparing your download…', null, latest.size ? formatBytes(latest.size) : 'APK ready', 'Your download will start shortly.');
+
+      // Stream the APK when cross-origin access is allowed so the meter can show real progress.
+      try {
+        var response = await fetch(latest.url, { cache: 'no-store' });
+        if (!response.ok) throw new Error('APK download request failed.');
+        var total = Number(response.headers.get('content-length')) || Number(latest.size) || 0;
+        if (!response.body || !response.body.getReader || !total) throw new Error('Progress streaming is unavailable.');
+        var reader = response.body.getReader(), chunks = [], received = 0, part;
+        while (!(part = await reader.read()).done) {
+          chunks.push(part.value);
+          received += part.value.length;
+          setDownloadUI('Downloading MyGWA…', total ? received / total * 100 : null,
+            formatBytes(received) + (total ? ' / ' + formatBytes(total) : ''),
+            'Keep this page open until the download finishes.');
+        }
+        var blob = new Blob(chunks, { type: 'application/vnd.android.package-archive' });
+        var objectUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = objectUrl; a.download = 'MyGWA-' + latest.version + '.apk';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 60000);
+        setDownloadUI('Download complete!', 100, formatBytes(received), 'Open the downloaded APK to install MyGWA. Android may ask you to allow installs from your browser or file manager.');
+      } catch (streamError) {
+        // GitHub may block browser-side streaming on a redirect. Use the official release URL instead.
+        console.warn('Progress download unavailable; using direct GitHub APK download.', streamError);
+        var link = document.createElement('a');
+        link.href = latest.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.download = 'MyGWA-' + latest.version + '.apk';
+        document.body.appendChild(link); link.click(); link.remove();
+        setDownloadUI('Download started', null, latest.size ? formatBytes(latest.size) : 'APK', 'Your browser is downloading the APK from the official MyGWA release. If the download does not start, use Try again or check your browser downloads.');
+      }
+    } catch (err) {
+      console.error('MyGWA APK download failed:', err);
+      setDownloadUI('Unable to get the latest APK', 0, '', err.message || 'Please check your internet connection and try again.', true);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    btn = document.getElementById('sbInstall');
-    if (!btn) return;
-    btn.hidden = standalone();
-    btn.addEventListener('click', function () {
-      if (deferred) { var p = deferred; deferred = null; p.prompt(); return; }
-      toast('Open your browser menu (⋮) and tap “Install app” or “Add to Home screen”.');
+    createDownloadDialog();
+    var btn = document.getElementById('sbInstall');
+    if (btn) btn.addEventListener('click', function () {
+      var dlg = document.getElementById('mygwaApkDialog');
+      dlg.showModal();
+      startDownload();
     });
   });
+
   // --- Offline notice ---
-  var pill = document.createElement('div'); pill.id = 'pwaOffline'; pill.setAttribute('role', 'status');
+  var pill = document.createElement('div');
+  pill.id = 'pwaOffline';
+  pill.setAttribute('role', 'status');
   pill.textContent = 'You’re offline. Some features need a connection.';
   var sync = function () { pill.classList.toggle('on', !navigator.onLine); };
-  window.addEventListener('online', sync); window.addEventListener('offline', sync);
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
   document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(pill); sync(); });
 })();
 </script>
@@ -8375,7 +8630,7 @@ onAuth(window.mygwaFirebaseUser || null);
         const live = window.__mygwaBoardGwa?.();
         return live === undefined ? e : { ...e, gwa: live === null ? NaN : Number(live.toFixed(4)), dq: !!window.__mygwaBoardDq?.() };
       })
-      .filter((e) => e.uid.length === 20 && e.gwa >= 1 && e.gwa <= 5 && e.name)
+      .filter((e) => e.gwa >= 1 && e.gwa <= 5 && e.name)
       .sort((a, b) => a.gwa - b.gwa || a.uid.localeCompare(b.uid));
     list.forEach((e, i) => { e.rank = i && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
     return list;
