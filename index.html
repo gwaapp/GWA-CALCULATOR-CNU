@@ -8007,7 +8007,7 @@ const SEEN_KEY = "mygwa_seen_announcements";
 let seenAnn = {}; const freshAnn = new Set();
 try { seenAnn = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch { seenAnn = {}; }
 const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenAnn)); } catch {} };
-const liveAnn = () => Object.entries(pub).filter(([, a]) => a && a.expiresAt > Date.now());
+const liveAnn = () => Object.entries(pub).filter(([, a]) => a && a.platform !== "app" && a.expiresAt > Date.now());
 const unseenAnn = ([id, a]) => !(seenAnn[id] >= (a.updatedAt || 1));
 function ago(ts) {
   if (!ts) return "";
@@ -8098,6 +8098,7 @@ async function submit(publish) {
   const a = read(); if (!a || !mod) return;
   const id = editing || push(child(root, "announcements/all")).key;
   const keep = publish || !!all[id]?.published;
+  if (all[id]?.platform) a.platform = all[id].platform;
   if (await save(id, a, keep, keep ? "Published." : "Draft saved.")) { const msg = $("anStatus").textContent; fill(null); $("anStatus").textContent = msg; }
 }
 $("anDraft").onclick = () => submit(false);
@@ -8421,7 +8422,7 @@ onAuth(window.mygwaFirebaseUser || null);
     const box = $('gwaLeaderboardRows');
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
-    const shown = list; // every ranked student
+    const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
     const rankCounts = new Map();
     list.forEach((e) => rankCounts.set(e.rank, (rankCounts.get(e.rank) || 0) + 1));
     const keep = new Set(shown.map((e) => e.uid));
