@@ -8677,7 +8677,7 @@ onAuth(window.mygwaFirebaseUser || null);
     const box = $('gwaLeaderboardRows');
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
-    const shown = list;
+    const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
     const rankCounts = new Map();
     list.forEach((e) => rankCounts.set(e.rank, (rankCounts.get(e.rank) || 0) + 1));
     const keep = new Set(shown.map((e) => e.uid));
@@ -9147,9 +9147,10 @@ choose({});
 #whatsNew ul{list-style:disc;padding-left:20px;margin:0 0 16px;font-size:14px;line-height:1.5}
 #whatsNew li{margin-bottom:6px}
 #whatsNew button{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:12px;border:2px solid var(--theme-main,#6b1d2b);font-weight:700;cursor:pointer;background:transparent;color:inherit}
-#whatsNew #wnOk{background:var(--theme-main,#6b1d2b);color:#fff}
+#whatsNew #wnDownload{background:var(--theme-main,#6b1d2b);color:#fff}
+#whatsNew #wnNotNow{border-color:#d7c5ca}
 html[data-theme="dark"] #whatsNew{background:#241419;color:#f6e9ec;border-color:#4a2a33}
-html[data-theme="dark"] #whatsNew #wnNever{border-color:#d2bcc2}
+html[data-theme="dark"] #whatsNew #wnNotNow{border-color:#80636c}
 html[data-retro] #whatsNew{background:var(--r-paper);color:var(--r-ink);border:3px solid var(--r-ink);border-radius:0;box-shadow:6px 6px 0 var(--r-ink)}
 html[data-retro] #whatsNew button{border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 var(--r-ink)}
 #whatsNew[open]{display:flex;flex-direction:column;overflow:hidden;max-height:85vh;max-height:85dvh}
@@ -9157,27 +9158,25 @@ html[data-retro] #whatsNew button{border:2px solid var(--r-ink);border-radius:0;
 #whatsNew ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 </style>
 <dialog id="whatsNew" aria-labelledby="wnTitle">
-  <h2 id="wnTitle">What’s new</h2>
-  <!-- Edit this list for each update -->
-  <ul>
-    <li>GWA Leaderboard: see where you rank using a nickname.</li>
-    <li>Latin honors: check your standing and honor tiers.</li>
-    <li>Prospectus upload: add your subjects faster.</li>
-    <li>Global Chat: talk with other students.</li>
-    <li>Themes: pick a color, dark mode or retro style.</li>
-    <li>Budget &amp; savings: set a weekly or monthly budget and track expenses.</li>
-  </ul>
-  <button type="button" id="wnOk" autofocus>OK</button>
-  <button type="button" id="wnNever">Don’t show this again</button>
+  <h2 id="wnTitle">MyGWA is now available on Android devices!</h2>
+  <p style="font-size:14px;line-height:1.55;margin:0 0 12px">Take MyGWA with you. Download the Android app now and access your academic tracker right from your device.</p>
+  <button type="button" id="wnDownload" autofocus>Download now</button>
+  <button type="button" id="wnNotNow">Not now</button>
 </dialog>
 <script>
 (()=>{
-  const VERSION='2026-12-24'; // change this to show the window again to everyone
+  const VERSION='2026-12-30'; // change this to show the announcement again to everyone
   const KEY='mygwa_whatsnew_hidden';
   const box=document.getElementById('whatsNew');
   let hidden=null; try{hidden=localStorage.getItem(KEY)}catch(e){}
-  document.getElementById('wnOk').onclick=()=>box.close();
-  document.getElementById('wnNever').onclick=()=>{try{localStorage.setItem(KEY,VERSION)}catch(e){} box.close()};
+  const dismiss=()=>{try{localStorage.setItem(KEY,VERSION)}catch(e){} box.close()};
+  document.getElementById('wnNotNow').onclick=dismiss;
+  document.getElementById('wnDownload').onclick=()=>{
+    dismiss();
+    const installButton=document.getElementById('sbInstall');
+    if(installButton) installButton.click();
+    else alert('The Android download option is currently unavailable. Please try again later.');
+  };
   if(hidden!==VERSION && box.showModal) box.showModal();
 })();
 </script>
