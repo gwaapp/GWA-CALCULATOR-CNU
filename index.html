@@ -8631,8 +8631,9 @@ onAuth(window.mygwaFirebaseUser || null);
         return live === undefined ? e : { ...e, gwa: live === null ? NaN : Number(live.toFixed(4)), dq: !!window.__mygwaBoardDq?.() };
       })
       .filter((e) => e.gwa >= 1 && e.gwa <= 5 && e.name)
-      .sort((a, b) => a.gwa - b.gwa || a.uid.localeCompare(b.uid));
-    list.forEach((e, i) => { e.rank = i && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
+      .map((e) => (signedIn() && e.uid === myKey && window.__mygwaBoardDq?.() ? { ...e, dq: true } : e))
+      .sort((a, b) => a.dq - b.dq || a.gwa - b.gwa || a.uid.localeCompare(b.uid));
+    list.forEach((e, i) => { e.rank = i && e.dq === list[i - 1].dq && e.gwa === list[i - 1].gwa ? list[i - 1].rank : i + 1; });
     return list;
   }
 
@@ -8655,10 +8656,10 @@ onAuth(window.mygwaFirebaseUser || null);
     else if (!me) hint = 'Add a grade and save to get your rank.';
     else {
       rank = '#' + me.rank;
-      const above = list.filter((e) => e.gwa < me.gwa).pop();
-      const tied = list.filter((e) => e.gwa === me.gwa).length - 1;
+      const above = list.filter((e) => e.rank < me.rank).pop();
+      const tied = list.filter((e) => e.rank === me.rank).length - 1;
       const gap = above ? (me.gwa - above.gwa).toFixed(4) : '';
-      hint = (above ? `#${above.rank} is just ${gap} ahead of you.` : 'No one is ahead of you.')
+      hint = (me.dq ? 'Disqualified students are listed last.' : above ? `#${above.rank} is just ${gap} ahead of you.` : 'No one is ahead of you.')
         + (tied ? ` You’re tied with ${tied} other${tied === 1 ? '' : 's'}.` : '')
         + ` Your GWA: ${me.gwa.toFixed(4)}, out of ${list.length} ranked.`;
       if (me.dq || window.__mygwaBoardDq?.()) hint += ' Disqualified: you have a final grade of 3.00 or worse.';
@@ -8677,7 +8678,7 @@ onAuth(window.mygwaFirebaseUser || null);
     const box = $('gwaLeaderboardRows');
     if (!box) return;
     const before = new Map([...nodes].map(([uid, el]) => [uid, el.getBoundingClientRect()]));
-    const shown = list.filter((e, i) => i < 50 || e.uid === myKey);
+    const shown = list;
     const rankCounts = new Map();
     list.forEach((e) => rankCounts.set(e.rank, (rankCounts.get(e.rank) || 0) + 1));
     const keep = new Set(shown.map((e) => e.uid));
@@ -8690,7 +8691,7 @@ onAuth(window.mygwaFirebaseUser || null);
         nodes.set(e.uid, li);
       }
       const mine = signedIn() && e.uid === myKey;
-      li.className = (i < 3 ? `pod p${e.rank} slot${i + 1}` : '') + (mine ? ' me' : '');
+      li.className = (i < 3 && !e.dq ? `pod p${e.rank} slot${i + 1}` : '') + (mine ? ' me' : '');
       li.children[0].textContent = e.rank;
       li.children[1].textContent = e.name;
       if (mine) { const you = document.createElement('span'); you.className = 'lb-you'; you.textContent = 'You'; li.children[1].append(' ', you); }
